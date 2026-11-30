@@ -1,42 +1,27 @@
 # 项目统一事实索引
 
-初始化日期：2026-11-30
+更新日期：2026-11-30。技术基线固定于 `8a650eb7bea84fc7965f6a5083fcb006d6967ac3`；本轮扩展仅形成申报配套材料。
 
-## 基线
+## 定位与申报准备口径
 
-- 项目：智哨防灾（GEO-SENTRY），延续 ICT 项目技术积累。
-- 仓库：[Mason1035/ict-2026](https://github.com/Mason1035/ict-2026)。
-- 初始化前读取的 main 提交：`ed22a1712ec2593b36308e5d41b1e850f71c6c5f`。
-- 技术资料入口：[项目状态报告](../PROJECT_STATUS_AND_READINESS.md)、[团队共同契约](../00_TEAM_SHARED_CONTRACT.pdf)、[技术文档](../docs/)。
-- 本文件仅为初始事实索引，不替代团队契约与实际实验记录。
+项目全称：智哨防灾——基于昇腾与边缘计算的地质灾害多模态早期预警系统（GEO-SENTRY）。学校：四川师范大学；学院：计算机科学学院。
 
-## 申报讨论方案
+当前范围为降雨诱发浅层土质边坡的实验室多源监测与研究原型。早期预警为研发目标，效果需独立验证。集体作品、科技发明制作 A 类、B 信息技术仍为准备口径，最终类别、资格、作者排序和教师名单待学院及团队确认。
 
-集体作品、科技发明制作 A 类、B 信息技术；实验室阶段。以上均为待确认方案，不代表学院已批准。
+## 技术与证据入口
 
-## 研究定位
+| 事项 | 当前可支持的范围 | 证据入口 |
+|---|---|---|
+| 节点配置 | 设计为 ESP32-S3、双 IMU、三路土壤及 ADS1115；实物型号和批次仍需照片核对 | [节点代码](../firmware/node01/)、[团队契约](../docs/00_TEAM_SHARED_CONTRACT.pdf)、[BOM](11_cost_analysis/) |
+| 采集与存储 | 有 11 月 26–27 日短时 UART 诊断；持续采集与最终完整持久化分开判断 | [诊断归档](../docs/devlog/李青原/evidence/2026-11-26-live-sd-decoupled/)、[台账](05_evidence/ledger_public/) |
+| 端边接收 | 消息身份、去重、冲突与来源隔离有实现；真实端到端闭环仍需逐条对账 | [平台](../platform_backend/)、[测试方案](10_testing/) |
+| 研究数据 | 四场历史报告合计 172559 行；原始三件套待补。研究触发与独立物理失稳真值不同 | [WP4](../docs/research/stage1-wp4/)、[实验方案](09_experiment_design/) |
+| 模型与昇腾 | soil 与 motion 为研究任务；归档黄金窗有数值误差，ACL 执行段时间不代表预警时延 | [部署归档](../experiments/atlas_public_sensor_v1/deployment_results_2026-10-20.md)、[研究报告](04_research/) |
+| 风险与视觉 | 在线风险入口仍为占位，UNARMED；视觉提供质量与像素变化，尚无正式灾害评分 | [logic.cpp](../firmware/node01/components/node_logic/logic.cpp)、[vision.py](../platform_backend/src/geohazard_platform/vision.py) |
+| 扩展与成本 | LoRa、太阳能、无人机、多节点及共享资源为后续方向；300–600 元为 V2 目标 | [成本报告](11_cost_analysis/)、[创新论证](08_innovation/) |
 
-以降雨诱发浅层土质边坡失稳为研究场景，探索多源监测、可信采集、边缘计算及弱网条件下的数据可靠性。实验室原型与未来工程化方案应分开表述。
+详细数值、对应版本、公开出处、复核等级和待补项以 [技术成果与证据台账](05_evidence/ledger_public/) 为主入口。原四份初稿中的上一轮离线复核不等于本轮再次进行了实板测试。
 
-## 历史证据线索
+## 状态使用
 
-来源：[PROJECT_STATUS_AND_READINESS.md（初始化基线）](https://github.com/Mason1035/ict-2026/blob/ed22a1712ec2593b36308e5d41b1e850f71c6c5f/PROJECT_STATUS_AND_READINESS.md)。
-
-| 事项 | 状态 | 表述边界 |
-| --- | --- | --- |
-| 2026-11-16 MQTT 测试遥测 10/10 入库 | UNVERIFIED_HISTORY | 项目报告记载为 MOCK/TEST_ONLY，IMU/soil 为 null；原始结果包待核对 |
-| 2026-11-19 NODE-01 MQTT 握手 | BLOCKED（历史记录） | 当时未完成 CONNECT；后续状态待核对 |
-| TinyQuake 实验 | UNVERIFIED_HISTORY | P/S/Noise 实验与参考窗评估不等于滑坡预警效果 |
-| 本地 FastAPI、SQLite、MQTT 与视觉处理 | IMPLEMENTED_UNVERIFIED（待审计） | 代码实现与真实设备、灾害效果验证分开 |
-| 多节点、LoRa、低功耗及工程化扩展 | PLANNED（待复核） | 未有充分证据前，不列为已完成成果 |
-
-## 状态口径
-
-- VERIFIED：证据及验证条件充分。
-- IMPLEMENTED_UNVERIFIED：已实现但尚未充分验证。
-- UNVERIFIED_HISTORY：历史记录待复核。
-- DOCUMENT_ONLY：仅有设计或文档。
-- PLANNED：未来计划。
-- BLOCKED：缺少前置条件。
-
-新增技术主张须附文件路径、版本、测试或实验依据、适用范围和限制。原始数据未核验前，不发布正式实验结果。
+已实现、历史记录、离线核验、拟开展和阻塞事项分别记录。每项主张同时写明来源、条件与限制；哈希核对证明文件一致性，不单独证明传感器准确、场景真实或科研效果。新增独立结果进入后同步更新台账、申报书、说明书、研究报告和答辩材料。

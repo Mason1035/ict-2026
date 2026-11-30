@@ -1,0 +1,2 @@
+﻿execution_id,case_id,execution_date,executor_role,reviewer_role,code_commit,firmware_sha256,config_sha256,runtime_versions,device_id,boot_id,sd_identity,preconditions_met,input_manifest_sha256,actual_command_or_steps,expected_result,actual_result,evidence_paths_and_sha256,exit_code,status,defect_id,retest_of,limitations
+,,,,,,,,,,,,,,,,,,,,,,

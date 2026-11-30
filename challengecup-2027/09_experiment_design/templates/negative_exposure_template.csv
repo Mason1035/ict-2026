@@ -1,0 +1,2 @@
+﻿run_id,method_id,negative_condition,truth_negative_hours,method_evaluable_negative_hours,common_evaluable_hours,all_unmatched_alarm_episodes,common_unmatched_alarm_episodes,false_alarm_duration_s,excluded_hours,exclusion_reasons,truth_version,merge_rule_sha256
+,,,,,,,,,,,,

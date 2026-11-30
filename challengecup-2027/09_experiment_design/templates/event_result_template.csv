@@ -1,0 +1,2 @@
+﻿run_id,method_id,method_config_sha256,event_id,alarm_episode_id,truth_lower_s,truth_upper_s,alarm_confirmation_lower_s,alarm_confirmation_upper_s,lead_lower_s,lead_upper_s,match_status,timing_status,no_detection_reason,quality_coverage,source_result_sha256
+,,,,,,,,,,,,,,,
