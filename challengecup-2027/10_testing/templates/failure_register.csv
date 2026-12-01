@@ -1,0 +1,2 @@
+﻿defect_id,case_id,first_execution_id,severity,observed_behavior,expected_behavior,reproduction_conditions,evidence_sha256,affected_scope,owner_role,status,fix_commit,retest_execution_id,review_result
+,,,,,,,,,,,,,

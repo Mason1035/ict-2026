@@ -1,0 +1,2 @@
+﻿freeze_id,hypothesis,primary_comparison,sample_size_reason,run_grouping_rule,randomization_seed_or_schedule_hash,methods_and_configs_sha256,truth_rule_version,matching_pre_window_s,matching_late_window_s,alarm_merge_gap_s,primary_metric,uncertainty_method,stop_rule,reviewer_role,frozen_at,changes_after_freeze
+,,,,,,,,,,,,,,,,

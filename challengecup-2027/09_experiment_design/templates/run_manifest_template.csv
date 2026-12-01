@@ -1,0 +1,2 @@
+﻿run_id,experiment_id,physical_group_id,soil_batch,dataset_role,planned_order,actual_order,date,operator_role,slope_angle_deg,soil_dry_mass_kg,soil_volume_m3,reference_water_content,reference_method,probe_ids_and_depth_mm,imu_orientation,pump_setting,measured_rain_mm_h,rain_spatial_variation,code_commit,firmware_sha256,config_sha256,device_id,boot_id,sync_error_lower_s,sync_error_upper_s,planned_end_rule,actual_stop_reason,raw_manifest_path,reviewer_role
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,

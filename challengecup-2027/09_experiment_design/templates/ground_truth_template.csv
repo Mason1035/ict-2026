@@ -1,0 +1,2 @@
+﻿run_id,event_id,target_type,video_file_sha256,annotator_a_role,a_last_absent_video_s,a_first_present_video_s,annotator_b_role,b_last_absent_video_s,b_first_present_video_s,adjudication_reason,truth_lower_acquisition_s,truth_upper_acquisition_s,truth_version,censoring_status,evidence_locator
+,,,,,,,,,,,,,,,
