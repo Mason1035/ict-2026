@@ -53,3 +53,12 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run([args.cc, "-std=gnu11", "-Wall", "-Werror", "-I", str(work),
                     str(here / "write_test.c"), "-o", str(exe)], check=True)
     subprocess.run([str(exe)], check=True)
+
+    wr_funcs = [definition(transaction, "make_hw_cmd")]
+    for name in ("r1_read_err_to_esp_err", "shift_cmd_response", "poll_busy_detail", "start_command_write_blocks"):
+        wr_funcs.append(definition(host, name))
+    (work / "write_rsp.inc").write_text("\n\n".join(wr_funcs), encoding="utf8")
+    exe = work / ("write_rsp_test.exe" if os.name == "nt" else "write_rsp_test")
+    subprocess.run([args.cc, "-std=gnu11", "-Wall", "-Werror", "-I", str(work),
+                    str(here / "write_rsp_test.c"), "-o", str(exe)], check=True)
+    subprocess.run([str(exe)], check=True)

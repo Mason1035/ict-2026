@@ -1,6 +1,16 @@
 # NODE-01 V0.1 集成固件
 
-## 当前状态（2026-12-01：`0.2.5-sandisk-1mhz-hotreset`）
+## 当前状态（2026-12-01 晚：`0.2.6-sandisk-1mhz-writefix`）
+
+- **当前已上板验证基线（离线采集配置 `config/sd-retest-offline.defaults`）**：`0.2.6-sandisk-1mhz-writefix`（ESP-IDF v5.5.3，BIN `374,176 B` SHA-256 `993732621d778a5e70284c5ad709ac099bdc46a9ac247348cc4dbe63edc8203a`，ELF SHA-256 `48666a6a6fd76be533b7db7345b5640acae68aaef946df861b0ca16fe8e26742`）。65 秒热启回归原始串口日志归档见 [2026-12-01-sandisk-s1c3-writefix](../../docs/devlog/李青原/evidence/2026-12-01-sandisk-s1c3-writefix/README.md)；叠加自当日 `0.2.5` 28 分 15 秒耐久基线（[2026-12-01-sandisk-s1c2-verified](../../docs/devlog/李青原/evidence/2026-12-01-sandisk-s1c2-verified/README.md)）。
+- **在 `0.2.5` 基础上新增的 5 项深层驱动与取证修复**：
+  1. **写后 Data Response Token 延迟轮询（`sdspi_host.c`）**：写完 2 B CRC16 后若首字节为 `0xFF`，按 SD SPI 规范继续轮询最多 `8` 字节（`SDSPI_RESPONSE_MAX_DELAY`）等待 `0xE5`，消除闪迪偶发 `< 5 ms` `WR_DATA_RSP_BAD` 误报（新增 7 项驱动单测 `tests/sdspi_read_abort/write_rsp_test.c`，总计 **36/36 PASS**）。
+  2. **`CMD0` 失败主动 `CS=LOW` 排空与 `CMD12` 复位（`sdspi_host.c`）**：新增 `spi_drain_interrupted_transfer()`，仅在 `CMD0 (R1)` 首次失败时触发（正常冷启零开销），拉低 `CS` 刷出 `576 B 0xFF` + `CMD12` + 忙等待 + 160 时钟空闲脉冲，彻底解决热复位打断传输后的 SPI 状态机残留。
+  3. **`CMD52` 初始化忙等待截断为 `100 ms`（`sdspi_host.c`）**：避免纯存储卡热启时在未支持的 SDIO 探测上空等 `1000 ms`（实板 `SD_MOUNT` 仅耗时 `278.6 ms`）。
+  4. **`CMD13` 与 `CMD17/CMD18` SPI 超时对齐至 `5000 ms`（`sdmmc_cmd.c`）**：防止闪迪 `> 1 s` 内部垃圾回收写尾导致紧随其后的 `CMD13` 状态查询或 `CMD18` 回读校验临界误超时。
+  5. **周期健康日志新增 `SD_SPI_DIAG` 持久取证行（`runtime.cpp`）**：每 10 s 输出 `cmd24/18/17/13/12` 计数、`post_cs`、`wr_busy_max_us` 与 `last_fail=(cmd/stage/r1/rx/rc)`。实板 65 s 回归测得 `cmd24=3054/0`、`cmd13=3056/0`、`cmd18=259/0`、`cmd17=400/0`、`cmd12=259/0`、`files_verified=2`、`queue_drop=0`、`SD_FAILURE` 全 `0`。
+
+## 当日耐久基线（2026-12-01：`0.2.5-sandisk-1mhz-hotreset`）
 
 - **当前已上板冻结采集基线（离线全速压测配置 `config/sd-retest-offline.defaults`）**：`0.2.5-sandisk-1mhz-hotreset`（ESP-IDF v5.5.3，BIN `372,880 B` SHA-256 `a5f27e72462b128e922bb1f706a7bad7e8627eb6621f606e81d24ba044e966bd`，ELF SHA-256 `060aaf7331b9124df3024528344940e646aa9145026447f2be9e7da0d6312146`）。完整实板复位、耐久与 PC 端逐文件读卡核验归档见 [2026-12-01-sandisk-s1c2-verified](../../docs/devlog/李青原/evidence/2026-12-01-sandisk-s1c2-verified/README.md) 及 [2026-12-01 开发日志](../../docs/devlog/李青原/2026-12-01.md)。
 - **针对闪迪 `SK64G` 长时读写与热复位的 5 项源码修复（保留 `0.2.2-live-sd-decoupled` 全部 `node_logic` 骨架与联网解耦能力）**：

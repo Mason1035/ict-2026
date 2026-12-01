@@ -278,6 +278,45 @@ static void go_idle_clockout(slot_info_t *slot)
     // don't care if this failed
 }
 
+/// Active SPI mid-transfer drain when CMD0 fails after a hot reset or aborted transfer.
+/// Clocks >512 bytes of 0xFF with CS=LOW to finish any partial CMD24/CMD17 data phase,
+/// issues CMD12 (STOP_TRANSMISSION) to halt any active CMD18 read stream, waits for busy
+/// completion, then releases CS and sends 160 idle clocks.
+static void spi_drain_interrupted_transfer(slot_info_t *slot)
+{
+    uint8_t ff_buf[64];
+    memset(ff_buf, 0xff, sizeof(ff_buf));
+    cs_low(slot);
+    for (int chunk = 0; chunk < 9; ++chunk) {
+        spi_transaction_t t = {
+            .length = sizeof(ff_buf) * 8,
+            .tx_buffer = ff_buf,
+            .rx_buffer = ff_buf,
+        };
+        if (spi_device_polling_transmit(slot->spi_handle, &t) != ESP_OK) {
+            break;
+        }
+        memset(ff_buf, 0xff, sizeof(ff_buf));
+    }
+    uint8_t stop_seq[16];
+    memset(stop_seq, 0xff, sizeof(stop_seq));
+    stop_seq[0] = 0x40 | MMC_STOP_TRANSMISSION;
+    stop_seq[1] = 0x00;
+    stop_seq[2] = 0x00;
+    stop_seq[3] = 0x00;
+    stop_seq[4] = 0x00;
+    stop_seq[5] = 0x61; // valid CRC7 + stop bit for CMD12 arg=0
+    spi_transaction_t t_stop = {
+        .length = sizeof(stop_seq) * 8,
+        .tx_buffer = stop_seq,
+        .rx_buffer = stop_seq,
+    };
+    (void)spi_device_polling_transmit(slot->spi_handle, &t_stop);
+    (void)poll_busy(slot, 300, true);
+    cs_high(slot);
+    go_idle_clockout(slot);
+}
+
 /**
  * (Re)Configure SPI device. Used to change clock speed.
  * @param slot Pointer to the slot to be configured
@@ -605,7 +644,10 @@ esp_err_t sdspi_host_start_command(sdspi_dev_handle_t handle, sdspi_hw_cmd_t *cm
     cs_low(slot);
     if (cmd_index != MMC_GO_IDLE_STATE && cmd_index != MMC_STOP_TRANSMISSION) {
         sdspi_busy_info_t post_cs = {0};
-        const int busy_timeout_ms = cmd->timeout_ms > 0 ? cmd->timeout_ms : 500;
+        int busy_timeout_ms = cmd->timeout_ms > 0 ? cmd->timeout_ms : 500;
+        if (cmd_index == SD_IO_RW_DIRECT && busy_timeout_ms > 100) {
+            busy_timeout_ms = 100;
+        }
         const esp_err_t post_cs_rc = poll_busy_detail(slot, busy_timeout_ms, true, &post_cs);
         if (post_cs.non_ff_bytes > 0) {
             ++s_diag.post_cs_busy_waits;
@@ -633,6 +675,13 @@ esp_err_t sdspi_host_start_command(sdspi_dev_handle_t handle, sdspi_hw_cmd_t *cm
         }
     }
     cs_high(slot);
+
+    if (cmd_index == MMC_GO_IDLE_STATE && (flags & SDSPI_CMD_FLAG_RSP_R1) &&
+            (ret != ESP_OK || cmd->r1 != SD_SPI_R1_IDLE_STATE)) {
+        ESP_LOGW(TAG, "SD_SPI_CMD0_RESYNC rc=0x%x r1=0x%02x; draining interrupted SPI transfer",
+                 ret, cmd->r1);
+        spi_drain_interrupted_transfer(slot);
+    }
 
     release_bus(slot);
     spi_device_release_bus(slot->spi_handle);
@@ -1340,6 +1389,20 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
         }
 
         uint8_t data_rsp = t_crc_rsp.rx_data[2];
+        for (int rsp_wait = 0; data_rsp == 0xff && rsp_wait < SDSPI_RESPONSE_MAX_DELAY; ++rsp_wait) {
+            spi_transaction_t t_rsp_poll = {
+                .length = 8,
+                .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA,
+                .tx_data = {SDSPI_MOSI_IDLE_VAL},
+            };
+            ret = spi_device_polling_transmit(slot->spi_handle, &t_rsp_poll);
+            if (ret != ESP_OK) {
+                record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_CRC_SPI_TX",
+                                 cmd->r1, NULL, 0, write_start_us, ret);
+                return ret;
+            }
+            data_rsp = t_rsp_poll.rx_data[0];
+        }
         s_diag.last_write_data_rsp = data_rsp;
         if (!SD_SPI_DATA_RSP_VALID(data_rsp)) {
             record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_DATA_RSP_BAD",

@@ -1,0 +1,8 @@
+{
+  "app_sha256": "993732621d778a5e70284c5ad709ac099bdc46a9ac247348cc4dbe63edc8203a",
+  "elf_sha256": "48666a6a6fd76be533b7db7345b5640acae68aaef946df861b0ca16fe8e26742",
+  "factory_after_sha256": "60ef35e2541cfe454b6fdf4187c1425126eb124ad252b2d799d56dfb5f52e526",
+  "protected_prefix_unchanged": true,
+  "factory_tail_unchanged": true,
+  "manual_reset_pending": true
+}

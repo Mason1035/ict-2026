@@ -412,7 +412,8 @@ esp_err_t sdmmc_send_cmd_send_status(sdmmc_card_t* card, uint32_t* out_status)
     sdmmc_command_t cmd = {
             .opcode = MMC_SEND_STATUS,
             .arg = MMC_ARG_RCA(card->rca),
-            .flags = SCF_CMD_AC | SCF_RSP_R1
+            .flags = SCF_CMD_AC | SCF_RSP_R1,
+            .timeout_ms = host_is_spi(card) ? SDMMC_WRITE_CMD_TIMEOUT_MS : 0
     };
     esp_err_t err = sdmmc_send_cmd(card, &cmd);
     if (err != ESP_OK) {
@@ -665,6 +666,7 @@ esp_err_t sdmmc_read_sectors_dma(sdmmc_card_t* card, void* dst,
             .data = (void*) dst,
             .datalen = block_count * block_size,
             .buflen = buffer_len,
+            .timeout_ms = host_is_spi(card) ? SDMMC_WRITE_CMD_TIMEOUT_MS : 0,
     };
     if (block_count == 1) {
         cmd.opcode = MMC_READ_BLOCK_SINGLE;
