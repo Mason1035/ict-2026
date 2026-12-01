@@ -1,0 +1,5 @@
+# Driver/SD bench with the live sensor load, without radio or MQTT startup.
+CONFIG_NODE01_NETWORK_ENABLE=n
+CONFIG_NODE01_SD_OPTIONAL_FOR_LIVE=n
+CONFIG_NODE01_WIFI_ONLY=n
+CONFIG_NODE01_MQTT_ONLY=n

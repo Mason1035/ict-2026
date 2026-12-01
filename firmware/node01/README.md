@@ -1,6 +1,27 @@
 # NODE-01 V0.1 集成固件
 
-## 当前状态（2026-11-26：`0.2.2-live-sd-decoupled`）
+## 当前状态（2026-12-01：`0.2.5-sandisk-1mhz-hotreset`）
+
+- **当前已上板冻结采集基线（离线全速压测配置 `config/sd-retest-offline.defaults`）**：`0.2.5-sandisk-1mhz-hotreset`（ESP-IDF v5.5.3，BIN `372,880 B` SHA-256 `a5f27e72462b128e922bb1f706a7bad7e8627eb6621f606e81d24ba044e966bd`，ELF SHA-256 `060aaf7331b9124df3024528344940e646aa9145026447f2be9e7da0d6312146`）。完整实板复位、耐久与 PC 端逐文件读卡核验归档见 [2026-12-01-sandisk-s1c2-verified](../../docs/devlog/李青原/evidence/2026-12-01-sandisk-s1c2-verified/README.md) 及 [2026-12-01 开发日志](../../docs/devlog/李青原/2026-12-01.md)。
+- **针对闪迪 `SK64G` 长时读写与热复位的 5 项源码修复（保留 `0.2.2-live-sd-decoupled` 全部 `node_logic` 骨架与联网解耦能力）**：
+  1. **SPI 单扇区 `CMD24` 拆分写（`components/sdmmc/sdmmc_cmd.c`）**：在 SPI 模式下将多扇区写拆分为单扇区 `CMD24`（DMA 对齐时零额外拷贝），彻底规避闪迪 `SK64G` 在 `CMD25` 多扇区流中的偶发挂死；同时对 `CMD0` 增加最多 2 次 `R1 == 0x01`（`SD_SPI_R1_IDLE_STATE`）校验。
+  2. **`CMD18` 多扇区读异常强制 `CMD12` 收尾与 160 时钟热复位排空（`components/esp_driver_sdspi/src/sdspi_host.c`）**：任何读块阶段失败均统一跳至 `finish_read` 发送 `CMD12`（`MMC_STOP_TRANSMISSION`）并校验 `stop_cmd.r1`，防止卡片滞留读流状态；`go_idle_clockout()` 由 80 时钟增至 **160 时钟（20 字节 `0xFF`，`CS=HIGH`）**，确保写/校验中途按 `RST` 后可靠清空卡内残余 SPI 事务。
+  3. **编译期 256 项 `constexpr` CRC32 查表（`components/node_storage/diagnostic_log.cpp`）**：由半字节两次查表升级为单字节一次查表，实板单行 CRC 均值降至 `~17.8 us`。
+  4. **I2C 主线复位与上电有界重试（`components/node_drivers/i2c_bus.{hpp,cpp}`、`components/node_runtime/runtime.cpp`、`runtime_config.hpp`）**：新增串行化 `I2cBus::reset_bus()`（调用 `i2c_master_bus_reset`），为 `IMU_TOP`、`IMU_TOE`、`ADS1115` 启动初始化增加最多 3 次有界重试（间隔 `20 ms`），并将 `startup_timeout_ms` 放宽至 `12000 ms`，消除热 `RST` 瞬间从机软复位未稳导致的偶发 `ESP_ERR_INVALID_STATE (259)` 启动阻塞。
+  5. **新增 SDSPI 驱动异常注入与 PC 对账测试（`tests/sdspi_read_abort/*`、`tests/compare_csv_crc.py`）**：覆盖 `CMD18` 读中止、`CMD0` 初始化恢复、单扇区 `CMD24` 拆分写共 **29/29** 项驱动单测及 CSV 行级 CRC32 对拍工具。
+- **`COM7` + 闪迪 `SK64G` 实板验证结果（`REAL_SENSOR_DIAGNOSTIC`，离线模式 `network=0`）**：
+  - **冷/热复位压力复测**：3 次冷上电 + 6 次热 `RST`（含 `verify_4KiB` 读盘中途打断）共 **`9/9`（100%）一次挂载成功**，`errors=0`、`queue_drop=0`。
+  - **28 分 15 秒连续采存 + PC 读卡核验**：连续生成 **88 个 CSV（`N0000228.CSV..N0000315.CSV`，`47,923,522 B`）**，保存 **`348,256` 条严格连续记录（`0..348255`）**，覆盖 **`1,695.007 s`**（`IMU_TOP 169,503` 条、`IMU_TOE 168,582` 条、三路 `SOIL 3,391 / 3,390 / 3,390` 条，全部 `Valid` 且 `0` 异常）；串口监听窗口内完成读回或启动读回的 **30/30 段 CSV** 与 PC 实算字节数、行数、CRC32 逐位一致。
+  - **诚实边界**：本次 `0.2.5` 实板冻结针对离线全速采存压测（`sd-retest-offline.defaults`）；线上 `RiskTask / AlarmTask` 在三方会签与装盒标定冻结前继续维持 `UNARMED`、`hardware_enabled=false`、`risk.* = null`；联网 `live-mqtt-r4-fix.defaults` 配置已同步通过 ESP-IDF 编译校验，待装盒联调时结合隧道核对 Atlas HTTP 入库回执。
+- **可复现校验入口**：
+  - SDSPI 驱动单测（29 项）：`python tests/sdspi_read_abort/run.py`
+  - Host C++17 回归测试：`powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-Host.ps1`
+  - 离线 SD 压测固件隔离编译：`idf.py -B build-offline-check -DSDKCONFIG="build-offline-check/sdkconfig" -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;config/live-mqtt-r4-fix.defaults;config/sd-retest-offline.defaults" build`
+  - 实时 Wi-Fi/MQTT 解耦固件隔离编译：`idf.py -B build-live-check -DSDKCONFIG="build-live-check/sdkconfig" -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;config/live-mqtt-r4-fix.defaults" build`
+
+---
+
+## 上一里程碑（2026-11-26 / 11-27：`0.2.2-live-sd-decoupled`）
 
 - **已上板实测基线**：`0.2.1-live-mqtt-r4-fix`（含 `StorageTask` 10 KiB 栈修复、`RecoveryWriter` 退避保留与目录缓存重置、Wi-Fi 射频门控等待及实板冷启动 ~100 s + Atlas `real-test` 连通性验证）。
 - **当前代码版本**：`0.2.2-live-sd-decoupled`（Host 单元测试 + 跨语言 C++↔Python `TEST_ONLY` 对拍 + 独立 ESP-IDF 隔离编译 + **`COM7` App-only 实板有卡/无卡/RTS软复位/真冷启动全场景验证，5 份原始无密钥串口日志已归档于 [2026-11-26-live-sd-decoupled](../../docs/devlog/李青原/evidence/2026-11-26-live-sd-decoupled/README.md)**；注意：旧金士顿卡真冷启虽在 `t=8.38s` 后台自动恢复并零错写入 5008 行，45 s 截断时刻处于 `verifying=1` 未跨过完整读回、新闪迪/铠侠 SD 卡长时有卡回读及 Atlas HTTP 入库回执待隧道开启复查、`node_logic` 待物理装盒与会签启用 [`NEED_HARDWARE_RETEST`]）：

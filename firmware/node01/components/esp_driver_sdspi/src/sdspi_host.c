@@ -262,14 +262,15 @@ static void release_bus(slot_info_t *slot)
     // don't care if this failed
 }
 
-/// Clock out 80 cycles (10 bytes) before GO_IDLE command
+/// Clock out 160 cycles (20 bytes) before GO_IDLE command
 static void go_idle_clockout(slot_info_t *slot)
 {
-    //actually we need 10, declare 12 to meet requirement of RXDMA
-    uint8_t data[12];
+    // Extra clocks (>=80 cycles required; 160 cycles helps clear SanDisk hot-reset state).
+    // 20 bytes is a 4-byte multiple to satisfy RXDMA alignment.
+    uint8_t data[20];
     memset(data, 0xff, sizeof(data));
     spi_transaction_t t = {
-        .length = 10 * 8,
+        .length = 20 * 8,
         .tx_buffer = data,
         .rx_buffer = data,
     };
@@ -1056,7 +1057,8 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
             if (b != 0xff && b != 0) {
                 record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "PRESCAN_ERR",
                                  cmd->r1, pre_scan_data_ptr, pre_scan_data_size, read_start_us, ESP_ERR_INVALID_RESPONSE);
-                return ESP_ERR_INVALID_RESPONSE;
+                ret = ESP_ERR_INVALID_RESPONSE;
+                goto finish_read;
             }
         }
 
@@ -1069,7 +1071,7 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
                                     (ret == ESP_ERR_INVALID_RESPONSE) ? "TOKEN_ERR" : "TOKEN_SPI_TX";
                 record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, stage,
                                  cmd->r1, poll_rx, sizeof(poll_rx), read_start_us, ret);
-                return ret;
+                goto finish_read;
             }
         }
 
@@ -1079,7 +1081,7 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
         uint8_t* rx_data;
         ret = get_block_buf(slot, &rx_data);
         if (ret != ESP_OK) {
-            return ret;
+            goto finish_read;
         }
 
         if (block_len < sizeof(extra_saved) &&
@@ -1100,7 +1102,7 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
                 if (ret != ESP_OK) {
                     record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "DATA_SPI_TX",
                                      cmd->r1, NULL, 0, read_start_us, ret);
-                    return ret;
+                    goto finish_read;
                 }
             }
             uint16_t crc = UINT16_MAX;
@@ -1114,7 +1116,8 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
                     ESP_LOG_BUFFER_HEX(TAG, data, 16);
                     record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "DATA_CRC",
                                      cmd->r1, rx_data, receive_extra_bytes, read_start_us, ESP_ERR_INVALID_CRC);
-                    return ESP_ERR_INVALID_CRC;
+                    ret = ESP_ERR_INVALID_CRC;
+                    goto finish_read;
                 }
             }
         } else {
@@ -1132,7 +1135,7 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
             if (ret != ESP_OK) {
                 record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "DATA_SPI_TX",
                                  cmd->r1, NULL, 0, read_start_us, ret);
-                return ret;
+                goto finish_read;
             }
 
             // CRC bytes need to be received even if CRC is not enabled
@@ -1160,7 +1163,8 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
                     ESP_LOG_BUFFER_HEX(TAG, data, 16);
                     record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "DATA_CRC",
                                      cmd->r1, rx_data + will_receive, receive_extra_bytes, read_start_us, ESP_ERR_INVALID_CRC);
-                    return ESP_ERR_INVALID_CRC;
+                    ret = ESP_ERR_INVALID_CRC;
+                    goto finish_read;
                 }
             }
         }
@@ -1170,12 +1174,27 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
         ++blk_idx;
     }
 
+finish_read:
     if (need_stop_command) {
-        // To end multi block transfer, send stop command and wait for the
-        // card to process it
+        // CMD18 was accepted. Stop the stream before the caller releases CS,
+        // including when the first block's start token never arrived.
+        const esp_err_t read_rc = ret;
         sdspi_hw_cmd_t stop_cmd;
         make_hw_cmd(MMC_STOP_TRANSMISSION, 0, cmd->timeout_ms, &stop_cmd);
         ret = start_command_default(slot, SDSPI_CMD_FLAG_RSP_R1B, &stop_cmd);
+        if (ret == ESP_OK && stop_cmd.r1 != 0) {
+            ret = r1_read_err_to_esp_err(stop_cmd.r1);
+        }
+        if (read_rc != ESP_OK) {
+            if (ret == ESP_OK) {
+                ++s_diag.cmd12_ok;
+            } else {
+                ++s_diag.cmd12_err;
+            }
+            ESP_LOGW(TAG, "SD_READ_ABORT cmd=%d blk=%" PRIu32 " read_rc=0x%x stop_rc=0x%x stop_r1=0x%02x",
+                     tx_opcode, blk_idx, read_rc, ret, stop_cmd.r1);
+            return read_rc;
+        }
         if (ret == ESP_OK) {
             ++s_diag.cmd12_ok;
         } else {
@@ -1186,9 +1205,6 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
                              stop_cmd.r1, w, 8, read_start_us, ret);
             return ret;
         }
-        if (stop_cmd.r1 != 0) {
-            ESP_LOGD(TAG, "%s: STOP_TRANSMISSION response 0x%02x", __func__, stop_cmd.r1);
-        }
         uint8_t last_busy_rx = 0xff;
         ret = poll_busy_ex(slot, cmd->timeout_ms, use_polling, &last_busy_rx);
         if (ret != ESP_OK) {
@@ -1197,7 +1213,7 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
             return ret;
         }
     }
-    return ESP_OK;
+    return ret;
 }
 
 /* For CMD53, we can send in byte mode, or block mode

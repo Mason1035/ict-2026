@@ -43,7 +43,7 @@ inline constexpr auto startup_plan = startup::Plan::Concurrent;
 #endif
 inline constexpr bool startup_probe = sensors_enabled && startup::probes_enabled(startup_plan,
     diagnostic_mode == diagnostic::Mode::SensorsOnly);
-inline constexpr unsigned startup_timeout_ms = 5000;
+inline constexpr unsigned startup_timeout_ms = 12000;
 
 #ifdef CONFIG_NODE01_IMU_DRDY
 inline constexpr bool imu_drdy_enabled = sensors_enabled;

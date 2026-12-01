@@ -20,6 +20,7 @@ public:
     // Explicit isolation-mode startup diagnostic only: fixed configured
     // addresses, one probe per caller request, no scan/retry or sample repair.
     esp_err_t probe(std::uint8_t address);
+    esp_err_t reset_bus();
     esp_err_t close(); // only before sampling tasks are released / after they stop
     esp_err_t read(std::uint8_t, std::uint8_t, std::uint8_t*, std::size_t) override;
     esp_err_t write(std::uint8_t, std::uint8_t, const std::uint8_t*, std::size_t) override;
