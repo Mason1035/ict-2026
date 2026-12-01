@@ -1,0 +1,192 @@
+2026-12-01T16:04:08.837422+08:00 LISTEN_START tag=endurance_6m max_s=420 expected_boots=0 elf=060aaf733
+2026-12-01T16:04:08.956719+08:00 RX_OPEN part=1 file=uart-endurance_6m.bin
+2026-12-01T16:04:14.967186+08:00 KEY :: I (411559) node_runtime: FLOW produced=83962 enqueued=83962 dequeued=83961 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=1 peak=789 rate_produced=205.55 rate_enqueued=205.55 rate_dequeued=218.69 rate_appended=218.69
+2026-12-01T16:04:14.984957+08:00 KEY :: I (411579) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=83960 flush_accepted=83840 files_verified=20 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:04:14.994748+08:00 KEY :: I (411599) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:04:15.067672+08:00 KEY :: I (411659) node_runtime: SD_FILE /sdcard/N0000249.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:04:15.173259+08:00 KEY :: I (411779) node_runtime: SD_IO op=verify_4KiB calls=2644 fail=0 total_us=105483136 max_us=74730
+2026-12-01T16:04:25.717825+08:00 KEY :: I (422319) node_runtime: FLOW produced=86172 enqueued=86172 dequeued=86003 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=169 peak=789 rate_produced=205.39 rate_enqueued=205.39 rate_dequeued=189.78 rate_appended=189.78
+2026-12-01T16:04:25.734344+08:00 KEY :: I (422329) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=86002 flush_accepted=85792 files_verified=20 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:04:25.739966+08:00 KEY :: I (422349) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:04:26.010585+08:00 KEY :: I (422619) node_runtime: SD_IO op=verify_4KiB calls=2770 fail=0 total_us=110574965 max_us=74730
+2026-12-01T16:04:34.483080+08:00 KEY :: I (431099) node_runtime: SD_FILE /sdcard/N0000250.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:04:36.557645+08:00 KEY :: I (433149) node_runtime: FLOW produced=88400 enqueued=88400 dequeued=88319 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=81 peak=789 rate_produced=205.54 rate_enqueued=205.54 rate_dequeued=213.65 rate_appended=213.65
+2026-12-01T16:04:36.575747+08:00 KEY :: I (433169) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=88318 flush_accepted=88256 files_verified=21 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:04:36.580411+08:00 KEY :: I (433189) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:04:36.830556+08:00 KEY :: I (433439) node_runtime: SD_IO op=verify_4KiB calls=2798 fail=0 total_us=111654472 max_us=74730
+2026-12-01T16:04:47.366280+08:00 KEY :: I (443959) node_runtime: FLOW produced=90622 enqueued=90622 dequeued=90622 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.54 rate_enqueued=205.54 rate_dequeued=213.04 rate_appended=213.13
+2026-12-01T16:04:47.382648+08:00 KEY :: I (443979) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=90622 flush_accepted=90560 files_verified=22 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:04:47.388716+08:00 KEY :: I (443999) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:04:47.561338+08:00 KEY :: I (444169) node_runtime: SD_IO op=verify_4KiB calls=2911 fail=0 total_us=116078099 max_us=74730
+2026-12-01T16:04:53.953150+08:00 KEY :: I (450569) node_runtime: SD_FILE /sdcard/N0000251.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:04:58.097039+08:00 KEY :: I (454689) node_runtime: FLOW produced=92825 enqueued=92825 dequeued=92705 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=120 peak=789 rate_produced=205.32 rate_enqueued=205.32 rate_dequeued=194.13 rate_appended=194.04
+2026-12-01T16:04:58.114282+08:00 KEY :: I (454709) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=92704 flush_accepted=92512 files_verified=22 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:04:58.119676+08:00 KEY :: I (454729) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:04:58.370541+08:00 KEY :: I (454979) node_runtime: SD_IO op=verify_4KiB calls=2955 fail=0 total_us=117843323 max_us=74730
+2026-12-01T16:04:58.382075+08:00 KEY :: W (454989) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=22917
+2026-12-01T16:05:08.906038+08:00 KEY :: I (465499) node_runtime: FLOW produced=95047 enqueued=95047 dequeued=95047 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.54 rate_enqueued=205.54 rate_dequeued=216.65 rate_appended=216.74
+2026-12-01T16:05:08.924006+08:00 KEY :: I (465519) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=95047 flush_accepted=94816 files_verified=23 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:05:08.929308+08:00 KEY :: I (465539) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:05:09.100824+08:00 KEY :: I (465709) node_runtime: SD_IO op=verify_4KiB calls=3042 fail=0 total_us=121289051 max_us=74730
+2026-12-01T16:05:13.433020+08:00 KEY :: I (470049) node_runtime: SD_FILE /sdcard/N0000252.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:05:19.647382+08:00 KEY :: I (476239) node_runtime: FLOW produced=97252 enqueued=97252 dequeued=97105 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=147 peak=789 rate_produced=205.31 rate_enqueued=205.31 rate_dequeued=191.63 rate_appended=191.53
+2026-12-01T16:05:19.664174+08:00 KEY :: I (476259) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=97104 flush_accepted=97024 files_verified=23 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:05:19.670360+08:00 KEY :: I (476279) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:05:19.920834+08:00 KEY :: I (476529) node_runtime: SD_IO op=verify_4KiB calls=3111 fail=0 total_us=124131575 max_us=74730
+2026-12-01T16:05:19.932161+08:00 KEY :: W (476539) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=15939
+2026-12-01T16:05:30.455358+08:00 KEY :: I (487049) node_runtime: FLOW produced=99474 enqueued=99474 dequeued=99474 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.54 rate_enqueued=205.54 rate_dequeued=219.14 rate_appended=219.24
+2026-12-01T16:05:30.472829+08:00 KEY :: I (487069) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=99474 flush_accepted=99328 files_verified=24 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:05:30.478306+08:00 KEY :: I (487089) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:05:30.649890+08:00 KEY :: I (487259) node_runtime: SD_IO op=verify_4KiB calls=3176 fail=0 total_us=126657980 max_us=74730
+2026-12-01T16:05:32.922010+08:00 KEY :: I (489539) node_runtime: SD_FILE /sdcard/N0000253.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:05:41.186749+08:00 KEY :: I (497779) node_runtime: FLOW produced=101677 enqueued=101677 dequeued=101536 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=141 peak=789 rate_produced=205.32 rate_enqueued=205.32 rate_dequeued=192.18 rate_appended=192.18
+2026-12-01T16:05:41.203444+08:00 KEY :: I (497799) node_runtime: SD active=1 pending=1 verifying=1 append_accepted=101536 flush_accepted=101280 files_verified=24 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:05:41.209581+08:00 KEY :: I (497819) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:05:41.458386+08:00 KEY :: I (498069) node_runtime: SD_IO op=verify_4KiB calls=3272 fail=0 total_us=130549225 max_us=74730
+2026-12-01T16:05:41.470112+08:00 KEY :: W (498079) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=23904
+2026-12-01T16:05:51.996192+08:00 KEY :: I (508589) node_runtime: FLOW produced=103900 enqueued=103900 dequeued=103900 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.64 rate_enqueued=205.64 rate_dequeued=218.69 rate_appended=218.69
+2026-12-01T16:05:52.012913+08:00 KEY :: I (508609) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=103900 flush_accepted=103840 files_verified=25 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:05:52.024035+08:00 KEY :: I (508629) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:05:52.191089+08:00 KEY :: I (508799) node_runtime: SD_IO op=verify_4KiB calls=3310 fail=0 total_us=132019518 max_us=74730
+2026-12-01T16:05:52.432398+08:00 KEY :: I (509049) node_runtime: SD_FILE /sdcard/N0000254.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:06:02.747773+08:00 KEY :: I (519339) node_runtime: FLOW produced=106107 enqueued=106107 dequeued=105942 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=165 peak=789 rate_produced=205.29 rate_enqueued=205.29 rate_dequeued=189.95 rate_appended=189.85
+2026-12-01T16:06:02.764263+08:00 KEY :: I (519359) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=105941 flush_accepted=105792 files_verified=25 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:06:02.775476+08:00 KEY :: I (519379) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:06:03.021484+08:00 KEY :: I (519629) node_runtime: SD_IO op=verify_4KiB calls=3432 fail=0 total_us=137015915 max_us=74730
+2026-12-01T16:06:11.841999+08:00 KEY :: I (528459) node_runtime: SD_FILE /sdcard/N0000255.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:06:13.572724+08:00 KEY :: I (530169) node_runtime: FLOW produced=108332 enqueued=108332 dequeued=108241 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=91 peak=789 rate_produced=205.52 rate_enqueued=205.52 rate_dequeued=212.35 rate_appended=212.35
+2026-12-01T16:06:13.589569+08:00 KEY :: I (530189) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=108240 flush_accepted=108000 files_verified=26 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:06:13.600870+08:00 KEY :: I (530209) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:06:13.844319+08:00 KEY :: I (530449) node_runtime: SD_IO op=verify_4KiB calls=3458 fail=0 total_us=138054748 max_us=74730
+2026-12-01T16:06:13.855168+08:00 KEY :: W (530469) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=2571
+2026-12-01T16:06:24.385859+08:00 KEY :: I (540979) node_runtime: FLOW produced=110555 enqueued=110555 dequeued=110550 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=5 peak=789 rate_produced=205.58 rate_enqueued=205.58 rate_dequeued=213.53 rate_appended=213.53
+2026-12-01T16:06:24.402461+08:00 KEY :: I (540999) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=110549 flush_accepted=110304 files_verified=27 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:06:24.413205+08:00 KEY :: I (541019) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:06:24.579690+08:00 KEY :: I (541189) node_runtime: SD_IO op=verify_4KiB calls=3577 fail=0 total_us=142828504 max_us=74730
+2026-12-01T16:06:31.312131+08:00 KEY :: I (547929) node_runtime: SD_FILE /sdcard/N0000256.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:06:35.126931+08:00 KEY :: I (551719) node_runtime: FLOW produced=112760 enqueued=112760 dequeued=112641 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=119 peak=789 rate_produced=205.31 rate_enqueued=205.31 rate_dequeued=194.69 rate_appended=194.69
+2026-12-01T16:06:35.144124+08:00 KEY :: I (551739) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=112640 flush_accepted=112512 files_verified=27 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:06:35.155026+08:00 KEY :: I (551759) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:06:35.399834+08:00 KEY :: I (552009) node_runtime: SD_IO op=verify_4KiB calls=3617 fail=0 total_us=144431544 max_us=74730
+2026-12-01T16:06:35.417357+08:00 KEY :: W (552029) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=16907
+2026-12-01T16:06:45.953540+08:00 KEY :: I (562549) node_runtime: FLOW produced=114986 enqueued=114986 dequeued=114986 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.57 rate_enqueued=205.57 rate_dequeued=216.56 rate_appended=216.66
+2026-12-01T16:06:45.970019+08:00 KEY :: I (562569) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=114986 flush_accepted=114816 files_verified=28 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:06:45.980968+08:00 KEY :: I (562589) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:06:46.147074+08:00 KEY :: I (562759) node_runtime: SD_IO op=verify_4KiB calls=3711 fail=0 total_us=148084307 max_us=74730
+2026-12-01T16:06:50.772668+08:00 KEY :: I (567389) node_runtime: SD_FILE /sdcard/N0000257.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:06:56.686660+08:00 KEY :: I (573289) node_runtime: FLOW produced=117189 enqueued=117189 dequeued=117041 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=148 peak=789 rate_produced=205.28 rate_enqueued=205.28 rate_dequeued=191.49 rate_appended=191.39
+2026-12-01T16:06:56.703666+08:00 KEY :: I (573299) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=117040 flush_accepted=117024 files_verified=28 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:06:56.714448+08:00 KEY :: I (573319) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:06:56.959008+08:00 KEY :: I (573569) node_runtime: SD_IO op=verify_4KiB calls=3776 fail=0 total_us=150744786 max_us=74730
+2026-12-01T16:06:56.970007+08:00 KEY :: W (573589) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=32411
+2026-12-01T16:07:07.495707+08:00 KEY :: I (584089) node_runtime: FLOW produced=119412 enqueued=119412 dequeued=119412 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.64 rate_enqueued=205.64 rate_dequeued=219.33 rate_appended=219.43
+2026-12-01T16:07:07.512574+08:00 KEY :: I (584109) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=119412 flush_accepted=119328 files_verified=29 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:07:07.524073+08:00 KEY :: I (584129) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:07:07.690097+08:00 KEY :: I (584299) node_runtime: SD_IO op=verify_4KiB calls=3845 fail=0 total_us=153410365 max_us=74730
+2026-12-01T16:07:10.262115+08:00 KEY :: I (586879) node_runtime: SD_FILE /sdcard/N0000258.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:07:18.235440+08:00 KEY :: I (594829) node_runtime: FLOW produced=121617 enqueued=121617 dequeued=121473 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=144 peak=789 rate_produced=205.31 rate_enqueued=205.31 rate_dequeued=191.90 rate_appended=191.81
+2026-12-01T16:07:18.251642+08:00 KEY :: I (594859) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=121472 flush_accepted=121280 files_verified=29 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:07:18.263373+08:00 KEY :: I (594869) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:07:18.508345+08:00 KEY :: I (595119) node_runtime: SD_IO op=verify_4KiB calls=3937 fail=0 total_us=157134708 max_us=74730
+2026-12-01T16:07:18.525050+08:00 KEY :: W (595129) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=2778
+2026-12-01T16:07:29.044670+08:00 KEY :: I (605639) node_runtime: FLOW produced=123839 enqueued=123839 dequeued=123831 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=8 peak=789 rate_produced=205.55 rate_enqueued=205.55 rate_dequeued=218.13 rate_appended=218.13
+2026-12-01T16:07:29.061554+08:00 KEY :: I (605659) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=123830 flush_accepted=123584 files_verified=30 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:07:29.072785+08:00 KEY :: I (605679) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:07:29.239407+08:00 KEY :: I (605849) node_runtime: SD_IO op=verify_4KiB calls=3978 fail=0 total_us=158690441 max_us=74730
+2026-12-01T16:07:29.751501+08:00 KEY :: I (606369) node_runtime: SD_FILE /sdcard/N0000259.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:07:39.787619+08:00 KEY :: I (616379) node_runtime: FLOW produced=126044 enqueued=126044 dequeued=125884 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=160 peak=789 rate_produced=205.28 rate_enqueued=205.28 rate_dequeued=191.13 rate_appended=191.13
+2026-12-01T16:07:39.804492+08:00 KEY :: I (616409) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=125883 flush_accepted=125792 files_verified=30 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:07:39.815661+08:00 KEY :: I (616419) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:07:40.059703+08:00 KEY :: I (616669) node_runtime: SD_IO op=verify_4KiB calls=4096 fail=0 total_us=163453759 max_us=74730
+2026-12-01T16:07:49.181972+08:00 KEY :: I (625799) node_runtime: SD_FILE /sdcard/N0000260.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:07:50.595383+08:00 KEY :: I (627189) node_runtime: FLOW produced=128266 enqueued=128266 dequeued=128193 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=73 peak=789 rate_produced=205.57 rate_enqueued=205.57 rate_dequeued=213.62 rate_appended=213.62
+2026-12-01T16:07:50.610792+08:00 KEY :: I (627209) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=128192 flush_accepted=128000 files_verified=31 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:07:50.623149+08:00 KEY :: I (627229) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:07:50.867265+08:00 KEY :: I (627479) node_runtime: SD_IO op=verify_4KiB calls=4123 fail=0 total_us=164470044 max_us=74730
+2026-12-01T16:07:50.878712+08:00 KEY :: W (627499) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=11662
+2026-12-01T16:08:01.406773+08:00 KEY :: I (637999) node_runtime: FLOW produced=130488 enqueued=130488 dequeued=130485 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=3 peak=789 rate_produced=205.52 rate_enqueued=205.52 rate_dequeued=211.99 rate_appended=211.99
+2026-12-01T16:08:01.422895+08:00 KEY :: I (638019) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=130484 flush_accepted=130304 files_verified=32 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:08:01.434486+08:00 KEY :: I (638039) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:08:01.600791+08:00 KEY :: I (638209) node_runtime: SD_IO op=verify_4KiB calls=4244 fail=0 total_us=169271011 max_us=74730
+2026-12-01T16:08:08.631908+08:00 KEY :: I (645249) node_runtime: SD_FILE /sdcard/N0000261.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:08:12.146459+08:00 KEY :: I (648739) node_runtime: FLOW produced=132693 enqueued=132693 dequeued=132561 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=132 peak=789 rate_produced=205.34 rate_enqueued=205.34 rate_dequeued=193.32 rate_appended=193.32
+2026-12-01T16:08:12.162923+08:00 KEY :: I (648769) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=132560 flush_accepted=132512 files_verified=32 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:08:12.174109+08:00 KEY :: I (648779) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:08:12.418883+08:00 KEY :: I (649029) node_runtime: SD_IO op=verify_4KiB calls=4279 fail=0 total_us=170789687 max_us=74730
+2026-12-01T16:08:12.430149+08:00 KEY :: W (649039) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=6994
+2026-12-01T16:08:22.954671+08:00 KEY :: I (659549) node_runtime: FLOW produced=134916 enqueued=134916 dequeued=134906 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=10 peak=789 rate_produced=205.64 rate_enqueued=205.64 rate_dequeued=216.93 rate_appended=217.02
+2026-12-01T16:08:22.972113+08:00 KEY :: I (659569) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=134906 flush_accepted=134816 files_verified=33 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:08:22.983522+08:00 KEY :: I (659589) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:08:23.149464+08:00 KEY :: I (659759) node_runtime: SD_IO op=verify_4KiB calls=4380 fail=0 total_us=174776245 max_us=74730
+2026-12-01T16:08:28.121959+08:00 KEY :: I (664739) node_runtime: SD_FILE /sdcard/N0000262.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:08:33.686390+08:00 KEY :: I (670279) node_runtime: FLOW produced=137119 enqueued=137119 dequeued=136977 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=142 peak=789 rate_produced=205.31 rate_enqueued=205.31 rate_dequeued=193.00 rate_appended=192.91
+2026-12-01T16:08:33.703869+08:00 KEY :: I (670299) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=136976 flush_accepted=136768 files_verified=33 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:08:33.715796+08:00 KEY :: I (670329) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:08:33.960951+08:00 KEY :: I (670569) node_runtime: SD_IO op=verify_4KiB calls=4441 fail=0 total_us=177294402 max_us=74730
+2026-12-01T16:08:33.977634+08:00 KEY :: W (670589) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=687
+2026-12-01T16:08:44.504447+08:00 KEY :: I (681099) node_runtime: FLOW produced=139343 enqueued=139343 dequeued=139328 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=15 peak=789 rate_produced=205.56 rate_enqueued=205.56 rate_dequeued=217.30 rate_appended=217.39
+2026-12-01T16:08:44.521239+08:00 KEY :: I (681119) node_runtime: SD active=1 pending=1 verifying=0 append_accepted=139328 flush_accepted=139072 files_verified=34 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:08:44.532514+08:00 KEY :: I (681139) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:08:44.699140+08:00 KEY :: I (681309) node_runtime: SD_IO op=verify_4KiB calls=4516 fail=0 total_us=180247987 max_us=74730
+2026-12-01T16:08:47.591830+08:00 KEY :: I (684209) node_runtime: SD_FILE /sdcard/N0000263.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:08:55.245788+08:00 KEY :: I (691839) node_runtime: FLOW produced=141548 enqueued=141548 dequeued=141377 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=171 peak=789 rate_produced=205.31 rate_enqueued=205.31 rate_dequeued=190.78 rate_appended=190.69
+2026-12-01T16:08:55.262434+08:00 KEY :: I (691859) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=141376 flush_accepted=141280 files_verified=34 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:08:55.273521+08:00 KEY :: I (691879) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:08:55.580566+08:00 KEY :: I (692189) node_runtime: SD_IO op=verify_4KiB calls=4602 fail=0 total_us=183759448 max_us=74730
+2026-12-01T16:08:55.591620+08:00 KEY :: W (692209) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=16990
+2026-12-01T16:09:06.124161+08:00 KEY :: I (702719) node_runtime: FLOW produced=143784 enqueued=143784 dequeued=143784 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.51 rate_enqueued=205.51 rate_dequeued=221.23 rate_appended=221.32
+2026-12-01T16:09:06.140713+08:00 KEY :: I (702739) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=143784 flush_accepted=143584 files_verified=35 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:09:06.152932+08:00 KEY :: I (702759) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:09:06.319159+08:00 KEY :: I (702929) node_runtime: SD_IO op=verify_4KiB calls=4653 fail=0 total_us=185768403 max_us=74730
+2026-12-01T16:09:07.051984+08:00 KEY :: I (703669) node_runtime: SD_FILE /sdcard/N0000264.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:09:16.866150+08:00 KEY :: I (713459) node_runtime: FLOW produced=145992 enqueued=145992 dequeued=145792 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=200 peak=789 rate_produced=205.59 rate_enqueued=205.59 rate_dequeued=186.97 rate_appended=186.97
+2026-12-01T16:09:16.881603+08:00 KEY :: I (713479) node_runtime: SD active=1 pending=1 verifying=1 append_accepted=145792 flush_accepted=145536 files_verified=35 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:09:16.893206+08:00 KEY :: I (713499) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:09:17.137587+08:00 KEY :: I (713749) node_runtime: SD_IO op=verify_4KiB calls=4766 fail=0 total_us=190439786 max_us=74730
+2026-12-01T16:09:26.510926+08:00 KEY :: I (723129) node_runtime: SD_FILE /sdcard/N0000265.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:09:27.673992+08:00 KEY :: I (724269) node_runtime: FLOW produced=148212 enqueued=148212 dequeued=148138 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=74 peak=789 rate_produced=205.36 rate_enqueued=205.36 rate_dequeued=217.02 rate_appended=216.93
+2026-12-01T16:09:27.691049+08:00 KEY :: I (724289) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=148137 flush_accepted=148000 files_verified=36 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:09:27.702587+08:00 KEY :: I (724309) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:09:27.946921+08:00 KEY :: I (724559) node_runtime: SD_IO op=verify_4KiB calls=4798 fail=0 total_us=191692676 max_us=74730
+2026-12-01T16:09:38.516549+08:00 KEY :: I (735109) node_runtime: FLOW produced=150434 enqueued=150434 dequeued=150304 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=130 peak=789 rate_produced=205.55 rate_enqueued=205.55 rate_dequeued=200.37 rate_appended=200.46
+2026-12-01T16:09:38.535300+08:00 KEY :: I (735129) node_runtime: SD active=1 pending=1 verifying=0 append_accepted=150304 flush_accepted=150048 files_verified=37 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:09:38.547004+08:00 KEY :: I (735159) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:09:38.721392+08:00 KEY :: I (735329) node_runtime: SD_IO op=verify_4KiB calls=4926 fail=0 total_us=196776450 max_us=74730
+2026-12-01T16:09:45.991146+08:00 KEY :: I (742609) node_runtime: SD_FILE /sdcard/N0000266.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:09:49.272737+08:00 KEY :: I (745869) node_runtime: FLOW produced=152648 enqueued=152648 dequeued=152542 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=106 peak=789 rate_produced=205.25 rate_enqueued=205.25 rate_dequeued=207.47 rate_appended=207.38
+2026-12-01T16:09:49.289343+08:00 KEY :: I (745899) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=152541 flush_accepted=152512 files_verified=37 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:09:49.300563+08:00 KEY :: I (745909) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:09:49.544968+08:00 KEY :: I (746149) node_runtime: SD_IO op=verify_4KiB calls=4960 fail=0 total_us=198148348 max_us=74730
+2026-12-01T16:10:00.084683+08:00 KEY :: I (756679) node_runtime: FLOW produced=154871 enqueued=154871 dequeued=154871 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.58 rate_enqueued=205.58 rate_dequeued=215.38 rate_appended=215.47
+2026-12-01T16:10:00.101312+08:00 KEY :: I (756699) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=154871 flush_accepted=154816 files_verified=38 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:10:00.112337+08:00 KEY :: I (756719) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:10:00.278304+08:00 KEY :: I (756889) node_runtime: SD_IO op=verify_4KiB calls=5063 fail=0 total_us=202132213 max_us=74730
+2026-12-01T16:10:05.431335+08:00 KEY :: I (762049) node_runtime: SD_FILE /sdcard/N0000267.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:10:10.825425+08:00 KEY :: I (767419) node_runtime: FLOW produced=157077 enqueued=157077 dequeued=156945 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=132 peak=789 rate_produced=205.38 rate_enqueued=205.38 rate_dequeued=193.09 rate_appended=193.00
+2026-12-01T16:10:10.842542+08:00 KEY :: I (767439) node_runtime: SD active=1 pending=1 verifying=1 append_accepted=156944 flush_accepted=156768 files_verified=38 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:10:10.853365+08:00 KEY :: I (767459) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:10:11.097678+08:00 KEY :: I (767709) node_runtime: SD_IO op=verify_4KiB calls=5123 fail=0 total_us=204567312 max_us=74730
+2026-12-01T16:10:21.633828+08:00 KEY :: I (778229) node_runtime: FLOW produced=159298 enqueued=159298 dequeued=159298 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.48 rate_enqueued=205.48 rate_dequeued=217.70 rate_appended=217.79
+2026-12-01T16:10:21.649995+08:00 KEY :: I (778249) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=159298 flush_accepted=159072 files_verified=39 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:10:21.662012+08:00 KEY :: I (778269) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:10:21.828676+08:00 KEY :: I (778439) node_runtime: SD_IO op=verify_4KiB calls=5199 fail=0 total_us=207514687 max_us=74730
+2026-12-01T16:10:24.911383+08:00 KEY :: I (781529) node_runtime: SD_FILE /sdcard/N0000268.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:10:32.375220+08:00 KEY :: I (788969) node_runtime: FLOW produced=161506 enqueued=161506 dequeued=161370 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=136 peak=789 rate_produced=205.59 rate_enqueued=205.59 rate_dequeued=192.92 rate_appended=192.83
+2026-12-01T16:10:32.391951+08:00 KEY :: I (788989) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=161369 flush_accepted=161280 files_verified=39 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:10:32.403374+08:00 KEY :: I (789009) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:10:32.647034+08:00 KEY :: I (789259) node_runtime: SD_IO op=verify_4KiB calls=5285 fail=0 total_us=210990961 max_us=74730
+2026-12-01T16:10:43.184504+08:00 KEY :: I (799779) node_runtime: FLOW produced=163726 enqueued=163726 dequeued=163726 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=789 rate_produced=205.37 rate_enqueued=205.37 rate_dequeued=217.95 rate_appended=218.04
+2026-12-01T16:10:43.201710+08:00 KEY :: I (799799) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=163726 flush_accepted=163584 files_verified=40 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:10:43.212715+08:00 KEY :: I (799819) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:10:43.379521+08:00 KEY :: I (799989) node_runtime: SD_IO op=verify_4KiB calls=5335 fail=0 total_us=212948979 max_us=74730
+2026-12-01T16:10:44.390206+08:00 KEY :: I (801009) node_runtime: SD_FILE /sdcard/N0000269.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:10:53.925939+08:00 KEY :: I (810519) node_runtime: FLOW produced=165934 enqueued=165934 dequeued=165744 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=190 peak=789 rate_produced=205.57 rate_enqueued=205.57 rate_dequeued=187.88 rate_appended=187.88
+2026-12-01T16:10:53.943296+08:00 KEY :: I (810539) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=165744 flush_accepted=165536 files_verified=40 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:10:53.953929+08:00 KEY :: I (810559) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:10:54.198826+08:00 KEY :: I (810809) node_runtime: SD_IO op=verify_4KiB calls=5444 fail=0 total_us=217487849 max_us=74730
+2026-12-01T16:11:03.860373+08:00 KEY :: I (820479) node_runtime: SD_FILE /sdcard/N0000270.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:11:04.736930+08:00 KEY :: I (821329) node_runtime: FLOW produced=168153 enqueued=168153 dequeued=168080 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=73 peak=789 rate_produced=205.29 rate_enqueued=205.29 rate_dequeued=216.12 rate_appended=216.02
+2026-12-01T16:11:04.753296+08:00 KEY :: I (821349) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=168079 flush_accepted=168000 files_verified=41 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:11:04.763929+08:00 KEY :: I (821369) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:11:05.009326+08:00 KEY :: I (821629) node_runtime: SD_IO op=verify_4KiB calls=5477 fail=0 total_us=218784205 max_us=74730
+2026-12-01T16:11:09.029531+08:00 LISTEN_END tag=endurance_6m parts=1 boots=0
