@@ -33,6 +33,7 @@
 #include "node/i2c_lock_trace.hpp"
 #include "esp_heap_caps.h"
 #include "node/sd_card.hpp"
+#include "driver/sdspi_host.h"
 #include "node/network.hpp"
 #include "esp_app_desc.h"
 #ifdef CONFIG_NODE01_I2C_LOCK_DIAG_TRACE
@@ -525,9 +526,21 @@ void imu_task(void*) {
     std::array<bool, 2> initialized{};
     for (unsigned i = 0; i < 2; ++i) {
         const auto stage = i ? StartupStage::Toe : StartupStage::Top;
+        constexpr unsigned kImuStartupMaxAttempts = 3;
+        esp_err_t e = ESP_FAIL;
         startup_phase_begin(stage);
-        const auto e = imus.initialize(static_cast<sampling::ImuSite>(i), drivers::imu_odr_hz, imu_irqs_ready);
-        startup_phase_end(stage, e);
+        for (unsigned attempt = 1; attempt <= kImuStartupMaxAttempts; ++attempt) {
+            e = imus.initialize(static_cast<sampling::ImuSite>(i), drivers::imu_odr_hz, imu_irqs_ready);
+            startup_phase_end(stage, e);
+            if (e == ESP_OK || attempt == kImuStartupMaxAttempts) break;
+            ESP_LOGW(tag, "IMU_%s_INIT_RETRY attempt=%u/%u rc=%s; resetting I2C bus",
+                i ? "TOE" : "TOP", attempt, kImuStartupMaxAttempts, esp_err_to_name(e));
+            const auto reset_err = sensor_bus.reset_bus();
+            if (reset_err != ESP_OK) {
+                ESP_LOGW(tag, "IMU_%s_BUS_RESET rc=%s", i ? "TOE" : "TOP", esp_err_to_name(reset_err));
+            }
+            vTaskDelay(pdMS_TO_TICKS(20));
+        }
         initialized[i] = e == ESP_OK;
         imu_startup[i] = initialized[i] ? startup::InitState::Ready : startup::InitState::Failed;
         portENTER_CRITICAL(&irq_lock);
@@ -832,9 +845,21 @@ void slow_task(void*) {
             abort_startup("IMU_PREREQUISITE_FAILED"); park_startup(TaskId::SlowSensor, "IMU_PREREQUISITE_FAILED");
         }
     }
+    constexpr unsigned kAdsStartupMaxAttempts = 3;
+    esp_err_t init = ESP_FAIL;
     startup_phase_begin(StartupStage::Ads);
-    const auto init = adc.initialize();
-    startup_phase_end(StartupStage::Ads, init);
+    for (unsigned attempt = 1; attempt <= kAdsStartupMaxAttempts; ++attempt) {
+        init = adc.initialize();
+        startup_phase_end(StartupStage::Ads, init);
+        if (init == ESP_OK || attempt == kAdsStartupMaxAttempts) break;
+        ESP_LOGW(tag, "ADS1115_INIT_RETRY attempt=%u/%u rc=%s; resetting I2C bus",
+            attempt, kAdsStartupMaxAttempts, esp_err_to_name(init));
+        const auto reset_err = sensor_bus.reset_bus();
+        if (reset_err != ESP_OK) {
+            ESP_LOGW(tag, "ADS1115_BUS_RESET rc=%s", esp_err_to_name(reset_err));
+        }
+        vTaskDelay(pdMS_TO_TICKS(20));
+    }
     slow_startup = init == ESP_OK ? startup::InitState::Ready : startup::InitState::Failed;
     ESP_LOGI(tag, "ADS1115_INIT %s PGA=+/-%umV SPS=%u calibration=TODO_CALIBRATION",
         esp_err_to_name(init), drivers::ads_pga_mv, drivers::ads_sps);
@@ -2107,6 +2132,23 @@ void health_task(void*) {
             st.verification_backpressure_steps);
         ESP_LOGI(tag, "SD_FAILURE write=%" PRIu64 " flush=%" PRIu64 " verify=%" PRIu64 " open=%" PRIu64 " recovery=%" PRIu64 " unavailable_drop=0",
             st.write_failures, st.flush_failures, st.verify_failures, st.open_failures, st.recovery_failures);
+        {
+            sdspi_diag_stats_t spi_diag{};
+            sdspi_host_get_diag_stats(&spi_diag);
+            ESP_LOGI(tag, "SD_SPI_DIAG cmd24=%lu/%lu cmd18=%lu/%lu cmd17=%lu/%lu cmd13=%lu/%lu cmd12=%lu/%lu post_cs=%lu/%lu wr_busy_max_us=%lu last_fail=(cmd=%d stage=%s r1=0x%02x rx=%02x%02x%02x%02x rc=0x%x)",
+                static_cast<unsigned long>(spi_diag.cmd24_ok), static_cast<unsigned long>(spi_diag.cmd24_err),
+                static_cast<unsigned long>(spi_diag.cmd18_ok), static_cast<unsigned long>(spi_diag.cmd18_err),
+                static_cast<unsigned long>(spi_diag.cmd17_ok), static_cast<unsigned long>(spi_diag.cmd17_err),
+                static_cast<unsigned long>(spi_diag.cmd13_ok), static_cast<unsigned long>(spi_diag.cmd13_err),
+                static_cast<unsigned long>(spi_diag.cmd12_ok), static_cast<unsigned long>(spi_diag.cmd12_err),
+                static_cast<unsigned long>(spi_diag.post_cs_busy_waits), static_cast<unsigned long>(spi_diag.post_cs_busy_err),
+                static_cast<unsigned long>(spi_diag.write_busy_max_us),
+                spi_diag.last_fail_cmd, spi_diag.last_fail_stage[0] ? spi_diag.last_fail_stage : "NONE",
+                static_cast<unsigned>(spi_diag.last_fail_r1),
+                static_cast<unsigned>(spi_diag.last_fail_rx[0]), static_cast<unsigned>(spi_diag.last_fail_rx[1]),
+                static_cast<unsigned>(spi_diag.last_fail_rx[2]), static_cast<unsigned>(spi_diag.last_fail_rx[3]),
+                static_cast<unsigned>(spi_diag.last_fail_rc));
+        }
         ESP_LOGI(tag, "STORAGE_SCHED explicit_yields=%lu sleep_us=%lu append_budget=%u wall_budget_us=%u flush_rows=%u segment_rows=%u queue_capacity=%u readback_stride_rows=%u; budget excludes queue wait, checked AFTER each I/O",
             static_cast<unsigned long>(service_yields), static_cast<unsigned long>(service_sleep),
             config::storage_append_yield_rows, config::storage_work_budget_us, config::storage_flush_rows, config::effective_storage_segment_rows,

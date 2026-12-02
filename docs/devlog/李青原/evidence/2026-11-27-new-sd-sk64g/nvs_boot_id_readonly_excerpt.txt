@@ -1,0 +1,27 @@
+# Read-only NVS `node01_id/last_boot` Counter Excerpt — New SD Card `SK64G` (`2026-11-27`)
+# Generated from host-side read-only snapshot of flash region `0x9000..0xf000` (24576 bytes).
+# Only namespace `node01_id`, key `last_boot` was extracted via ESP-IDF v5.5.3 `nvs_parser.py`.
+# Credentials (`node01_net`, `nvs.net80211`), Wi-Fi passwords, MQTT usernames/passwords, and raw NVS `.bin` files are strictly omitted and never committed.
+
+## 1. Snapshot Records (`node01_id/last_boot`)
+1. Prior baseline from `docs/devlog/李青原/evidence/2026-11-26-live-sd-decoupled/`:
+   - `nvs_after_cold_with_sd.bin[0x0:0x6000]` (old Kingston `SD32G` final run)
+   - NVS partition slice size: 24576 bytes
+   - NVS partition slice SHA-256: `2bad5273468383e0d6558d3a2d9bcf509f012f9a3a5a67d4df286d49019bdaa1`
+   - Extracted `node01_id/last_boot`: `[(2, 21)]` -> `last_boot = 21`
+
+2. `nvs_after_new_sd_wdtfix.bin[0x0:0x6000]`
+   - Point in time: Read immediately after 2026-11-27 Phase 2 RTS-reset 55.16 s capture (`uart_022_wdtfix_new_sd_sk64g_55s.log`) on the new 64 GB `SK64G` card (`NODE01SD`)
+   - NVS partition slice size: 24576 bytes
+   - NVS partition slice SHA-256: `875fccf7a1d601b91e2556eb518aa74d1121cde52cbc3291b017eb6b7b0d34cb`
+   - Extracted `node01_id/last_boot`: `[(2, 24)]` -> `last_boot = 24`
+   - Progression trace:
+     - `21`: Prior cold-boot with old Kingston `SD32G` (`docs/devlog/李青原/evidence/2026-11-26-live-sd-decoupled/`).
+     - `22` (inferred): Consumed by `--after hard_reset` following the preceding `esptool read_flash` of `21`.
+     - `23` (inferred): First power-on cold boot after inserting new `SK64G` card (observed during `uart_022_wdtfix_new_sd_sk64g_cold_passive_25s.log` at `t=131..152 s`).
+     - `24` (measured from NVS): Phase 2 RTS-reset 55.16 s run (`uart_022_wdtfix_new_sd_sk64g_55s.log`).
+
+## 2. Boundary & Non-Reuse Conclusion
+- Confirmed monotonic `boot_id` progression (`21 -> 22[inf] -> 23[inf] -> 24`) with zero reuse of historically consumed `1 / 3 / 4`.
+- Provisioned telemetry identity verified directly in UART (`MQTT_PROVISIONED`): `site_id=NODE01-STAGE23-TEST`, `device_id=NODE-01-REAL-TEST`, `topic=zhifang/v2/NODE01-STAGE23-TEST/NODE-01-REAL-TEST/telemetry`, `uri=mqtt://10.75.156.148:1883` (Broker offline during this 2026-11-27 17:13 capture).
+- Milestone marker: **Starting from 2026-11-27 (`boot_id=23/24`), all subsequent hardware tests use the new 64 GB MicroSD card `SK64G` (`NODE01SD`, 30 GiB FAT32).**

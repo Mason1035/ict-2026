@@ -74,8 +74,27 @@ esp_err_t sdmmc_send_cmd_go_idle_state(sdmmc_card_t* card)
         (void) err;
         vTaskDelay(SDMMC_GO_IDLE_DELAY_MS / portTICK_PERIOD_MS);
 
-        cmd.flags |= SCF_RSP_R1;
-        err = sdmmc_send_cmd(card, &cmd);
+        const sdmmc_command_t reset = {
+            .opcode = MMC_GO_IDLE_STATE,
+            .flags = SCF_CMD_BC | SCF_RSP_R1,
+            .response = { 0xff },
+        };
+        for (unsigned attempt = 1; attempt <= 2; ++attempt) {
+            cmd = reset;
+            err = sdmmc_send_cmd(card, &cmd);
+            if (err == ESP_OK && cmd.response[0] != SD_SPI_R1_IDLE_STATE) {
+                err = ESP_ERR_INVALID_RESPONSE;
+            }
+            if (err == ESP_OK) {
+                break;
+            }
+            ESP_LOGW(TAG, "SD_SPI_CMD0 attempt=%u rc=0x%x r1=0x%02" PRIx32,
+                     attempt, err, cmd.response[0] & 0xff);
+            if (attempt == 2 || (err != ESP_ERR_TIMEOUT && err != ESP_ERR_INVALID_RESPONSE)) {
+                return err;
+            }
+            vTaskDelay(SDMMC_GO_IDLE_DELAY_MS / portTICK_PERIOD_MS);
+        }
     }
     if (err == ESP_OK) {
         vTaskDelay(SDMMC_GO_IDLE_DELAY_MS / portTICK_PERIOD_MS);
@@ -393,7 +412,8 @@ esp_err_t sdmmc_send_cmd_send_status(sdmmc_card_t* card, uint32_t* out_status)
     sdmmc_command_t cmd = {
             .opcode = MMC_SEND_STATUS,
             .arg = MMC_ARG_RCA(card->rca),
-            .flags = SCF_CMD_AC | SCF_RSP_R1
+            .flags = SCF_CMD_AC | SCF_RSP_R1,
+            .timeout_ms = host_is_spi(card) ? SDMMC_WRITE_CMD_TIMEOUT_MS : 0
     };
     esp_err_t err = sdmmc_send_cmd(card, &cmd);
     if (err != ESP_OK) {
@@ -452,44 +472,49 @@ esp_err_t sdmmc_write_sectors(sdmmc_card_t* card, const void* src,
         return ESP_OK;
     }
 
-    esp_err_t err = ESP_OK;
-    size_t block_size = card->csd.sector_size;
-    bool is_aligned = card->host.check_buffer_alignment(card->host.slot, src, block_size * block_count);
+    const size_t block_size = card->csd.sector_size;
+    if (start_block >= card->csd.capacity || block_count > card->csd.capacity - start_block ||
+            block_size == 0 || block_count > SIZE_MAX / block_size) {
+        return ESP_ERR_INVALID_SIZE;
+    }
+    const size_t total_bytes = block_size * block_count;
+    bool direct_dma = card->host.check_buffer_alignment(card->host.slot, src, total_bytes);
+#if !SOC_SDMMC_PSRAM_DMA_CAPABLE
+    direct_dma = direct_dma && !esp_ptr_external_ram(src);
+#endif
+    // This SanDisk candidate issues one SPI write command per sector so it
+    // never starts the multi-block transfer that stalled in the cold test.
+    if (direct_dma && (!host_is_spi(card) || block_count == 1)) {
+        return sdmmc_write_sectors_dma(card, src, start_block, block_count, total_bytes);
+    }
 
-    if (is_aligned
-        #if !SOC_SDMMC_PSRAM_DMA_CAPABLE
-            && !esp_ptr_external_ram(src)
-        #endif
-    ) {
-        err = sdmmc_write_sectors_dma(card, src, start_block, block_count, block_size * block_count);
-    } else {
-        // SDMMC peripheral needs DMA-capable buffers. Split the write into
-        // separate single block writes, if needed, and allocate a temporary
-        // DMA-capable buffer.
-        void *tmp_buf = NULL;
-        size_t actual_size = 0;
-        // We don't want to force the allocation into SPIRAM, the allocator
-        // will decide based on the buffer size and memory availability.
+    void *tmp_buf = NULL;
+    size_t buffer_len = block_size;
+    if (!direct_dma) {
         tmp_buf = heap_caps_malloc(block_size, MALLOC_CAP_DMA);
         if (!tmp_buf) {
             ESP_LOGE(TAG, "%s: not enough mem, err=0x%x", __func__, ESP_ERR_NO_MEM);
             return ESP_ERR_NO_MEM;
         }
-        actual_size = heap_caps_get_allocated_size(tmp_buf);
-
-        const uint8_t* cur_src = (const uint8_t*) src;
-        for (size_t i = 0; i < block_count; ++i) {
-            memcpy(tmp_buf, cur_src, block_size);
-            cur_src += block_size;
-            err = sdmmc_write_sectors_dma(card, tmp_buf, start_block + i, 1, actual_size);
-            if (err != ESP_OK) {
-                ESP_LOGD(TAG, "%s: error 0x%x writing block %d+%d",
-                        __func__, err, start_block, i);
-                break;
-            }
-        }
-        free(tmp_buf);
+        buffer_len = heap_caps_get_allocated_size(tmp_buf);
     }
+
+    esp_err_t err = ESP_OK;
+    const uint8_t *cur_src = src;
+    for (size_t i = 0; i < block_count; ++i) {
+        const void *block = cur_src;
+        if (tmp_buf) {
+            memcpy(tmp_buf, cur_src, block_size);
+            block = tmp_buf;
+        }
+        err = sdmmc_write_sectors_dma(card, block, start_block + i, 1, buffer_len);
+        if (err != ESP_OK) {
+            ESP_LOGD(TAG, "%s: error 0x%x writing block %zu+%zu", __func__, err, start_block, i);
+            break;
+        }
+        cur_src += block_size;
+    }
+    free(tmp_buf);
     return err;
 }
 
@@ -641,6 +666,7 @@ esp_err_t sdmmc_read_sectors_dma(sdmmc_card_t* card, void* dst,
             .data = (void*) dst,
             .datalen = block_count * block_size,
             .buflen = buffer_len,
+            .timeout_ms = host_is_spi(card) ? SDMMC_WRITE_CMD_TIMEOUT_MS : 0,
     };
     if (block_count == 1) {
         cmd.opcode = MMC_READ_BLOCK_SINGLE;

@@ -1,0 +1,285 @@
+2026-12-01T15:53:13.575838+08:00 LISTEN_START tag=reset_stress max_s=420 expected_boots=0 elf=060aaf733
+2026-12-01T15:55:05.648377+08:00 RX_OPEN part=1 file=uart-reset_stress.bin
+2026-12-01T15:55:05.708983+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:55:05.853808+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:55:06.004260+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:55:06.459075+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:55:06.465256+08:00 KEY :: W (1749) sdspi_host: SD_R1_MISSING cmd=52 rx=ffffffffffffffff
+2026-12-01T15:55:06.476185+08:00 KEY :: W (1749) sdspi_host: SD_CMD_FAIL cmd=52 arg=0x80000c08 len=0 preselect_rc=0x0 rc=0x107
+2026-12-01T15:55:06.553518+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:55:06.570198+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:55:06.581650+08:00 KEY :: I (1859) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:55:06.659537+08:00 KEY :: I (1939) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:55:06.781327+08:00 KEY :: I (2049) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:55:07.012234+08:00 KEY :: I (2299) node_runtime: SD_FILE /sdcard/N0000218.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:55:07.101831+08:00 KEY :: I (2389) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290270 first_end_us=387236 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:07.113664+08:00 KEY :: I (2389) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447253 first_end_us=547241 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:07.130320+08:00 KEY :: I (2399) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589176 first_end_us=590406 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:07.141631+08:00 KEY :: I (2419) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026237 first_end_us=1358962 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:07.152572+08:00 KEY :: I (2429) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1358984 first_end_us=1578541 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:16.969259+08:00 KEY :: W (12239) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=1776465 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:55:16.985277+08:00 KEY :: W (12259) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=1778624 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:55:17.202282+08:00 KEY :: I (12469) node_runtime: FLOW produced=1963 enqueued=1963 dequeued=1963 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=23 rate_produced=178.11 rate_enqueued=178.11 rate_dequeued=178.11 rate_appended=178.11
+2026-12-01T15:55:17.219127+08:00 KEY :: I (12489) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=1963 flush_accepted=1792 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:55:17.230553+08:00 KEY :: I (12509) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:55:17.468953+08:00 KEY :: I (12749) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:55:26.961478+08:00 KEY :: I (22249) node_runtime: SD_FILE /sdcard/N0000219.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:55:27.995113+08:00 KEY :: I (23269) node_runtime: FLOW produced=4185 enqueued=4185 dequeued=4113 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=72 peak=76 rate_produced=205.36 rate_enqueued=205.36 rate_dequeued=198.71 rate_appended=198.61
+2026-12-01T15:55:28.017977+08:00 KEY :: I (23289) node_runtime: SD active=1 pending=1 verifying=1 append_accepted=4112 flush_accepted=4000 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:55:28.023028+08:00 KEY :: I (23299) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:55:28.261725+08:00 KEY :: I (23539) node_runtime: SD_IO op=verify_4KiB calls=8 fail=0 total_us=336947 max_us=49754
+2026-12-01T15:55:36.156227+08:00 KEY :: rst:0x1 (POWERON),boot:0x9 (SPI_FAST_FLASH_BOOT)
+2026-12-01T15:55:36.820868+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:55:36.831810+08:00 BOOT_SEEN count=1 part=1 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:55:36.939480+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:55:37.145265+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:55:37.295220+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:55:37.439838+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:55:37.900484+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:55:37.972079+08:00 KEY :: I (1799) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:55:37.989927+08:00 KEY :: I (1819) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:55:38.000741+08:00 KEY :: I (1839) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:55:38.083475+08:00 KEY :: I (1919) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:55:38.909084+08:00 KEY :: W (2759) sdspi_host: SD_READ_FAIL cmd=52 arg=0x80000c08 blocks=0 blk=0 stage=POST_CS_BUSY r1=0xff rx=66ffffffffffffff rx_len=1 elapsed_us=1004169 rc=0x107
+2026-12-01T15:55:38.916094+08:00 KEY :: W (2759) sdspi_host: SD_CMD_FAIL cmd=52 arg=0x80000c08 len=0 preselect_rc=0x0 rc=0x107
+2026-12-01T15:55:39.035259+08:00 KEY :: I (2889) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:55:39.256039+08:00 KEY :: I (3109) node_runtime: SD_FILE /sdcard/N0000220.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:55:39.335895+08:00 KEY :: I (3179) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290275 first_end_us=387241 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:39.347546+08:00 KEY :: I (3179) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447258 first_end_us=547248 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:39.363471+08:00 KEY :: I (3199) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589181 first_end_us=590410 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:39.375062+08:00 KEY :: I (3209) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026242 first_end_us=2175150 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:39.386442+08:00 KEY :: I (3219) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=2175175 first_end_us=2382907 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:48.386844+08:00 KEY :: W (12219) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=2566470 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:55:48.404072+08:00 KEY :: W (12239) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=2568621 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:55:48.620123+08:00 KEY :: I (12449) node_runtime: FLOW produced=1796 enqueued=1796 dequeued=1792 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=4 peak=23 rate_produced=163.25 rate_enqueued=163.25 rate_dequeued=162.89 rate_appended=162.89
+2026-12-01T15:55:48.636918+08:00 KEY :: I (12469) node_runtime: SD active=1 pending=1 verifying=0 append_accepted=1792 flush_accepted=1536 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:55:48.648454+08:00 KEY :: I (12489) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:55:48.886150+08:00 KEY :: I (12729) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:55:49.456712+08:00 KEY :: rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+2026-12-01T15:55:50.122044+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:55:50.132935+08:00 BOOT_SEEN count=2 part=1 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:55:50.241094+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:55:50.446382+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:55:50.595606+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:55:50.740758+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:55:51.201802+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:55:51.284866+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:55:51.301587+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:55:51.312805+08:00 KEY :: I (1849) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:55:51.363201+08:00 KEY :: I (1899) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:55:51.418518+08:00 KEY :: I (1959) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:55:51.607839+08:00 KEY :: I (2159) node_runtime: SD_FILE /sdcard/N0000221.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:55:51.671043+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290275 first_end_us=387241 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:51.682806+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447257 first_end_us=547248 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:51.699468+08:00 KEY :: I (2229) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589181 first_end_us=590410 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:51.710570+08:00 KEY :: I (2239) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026241 first_end_us=1202126 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:55:51.721478+08:00 KEY :: I (2259) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1202149 first_end_us=1433588 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:01.729029+08:00 KEY :: W (12259) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=1606470 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:56:01.745736+08:00 KEY :: W (12279) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=1608633 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:56:02.132966+08:00 KEY :: rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+2026-12-01T15:56:02.797452+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:56:02.808725+08:00 BOOT_SEEN count=3 part=1 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:56:02.916610+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:56:03.121849+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:56:03.271178+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:03.416475+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:03.876736+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:56:03.960165+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:56:03.977512+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:56:03.988681+08:00 KEY :: I (1849) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:56:04.016382+08:00 KEY :: I (1869) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:56:04.094021+08:00 KEY :: I (1959) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:56:04.263797+08:00 KEY :: I (2139) node_runtime: SD_FILE /sdcard/N0000222.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:56:04.346735+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290276 first_end_us=387243 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:04.358027+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447259 first_end_us=547248 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:04.374646+08:00 KEY :: I (2229) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589182 first_end_us=590412 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:04.385799+08:00 KEY :: I (2239) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026243 first_end_us=1180254 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:04.397136+08:00 KEY :: I (2259) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1180277 first_end_us=1413672 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:14.404769+08:00 KEY :: W (12259) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=1606471 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:56:14.420902+08:00 KEY :: W (12279) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=1608632 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:56:14.638001+08:00 KEY :: I (12489) node_runtime: FLOW produced=2001 enqueued=2001 dequeued=2001 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=24 rate_produced=181.22 rate_enqueued=181.22 rate_dequeued=181.22 rate_appended=181.22
+2026-12-01T15:56:14.654224+08:00 KEY :: I (12509) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=2001 flush_accepted=1792 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:56:14.665698+08:00 KEY :: I (12529) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:56:14.904763+08:00 KEY :: I (12769) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:56:15.523583+08:00 KEY :: rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+2026-12-01T15:56:16.188435+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:56:16.199994+08:00 BOOT_SEEN count=4 part=1 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:56:16.308117+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:56:16.512557+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:56:16.662558+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:16.807352+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:17.267999+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:56:17.351706+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:56:17.368672+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:56:17.380059+08:00 KEY :: I (1849) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:56:17.407137+08:00 KEY :: I (1869) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:56:17.485339+08:00 KEY :: I (1959) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:56:17.654703+08:00 KEY :: I (2139) node_runtime: SD_FILE /sdcard/N0000223.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:56:17.718543+08:00 KEY :: I (2199) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290278 first_end_us=387245 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:17.729820+08:00 KEY :: I (2199) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447261 first_end_us=547250 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:17.745916+08:00 KEY :: I (2209) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589184 first_end_us=590413 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:17.757582+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026245 first_end_us=1180255 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:17.768716+08:00 KEY :: I (2239) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1180279 first_end_us=1413703 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:27.994004+08:00 KEY :: rst:0x1 (POWERON),boot:0x8 (SPI_FAST_FLASH_BOOT)
+2026-12-01T15:56:28.657722+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:56:28.670168+08:00 BOOT_SEEN count=5 part=1 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:56:28.778039+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:56:28.983558+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:56:29.133595+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:29.278125+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:29.739000+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:56:29.822445+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:56:29.839078+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:56:29.850035+08:00 KEY :: I (1849) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:56:29.899938+08:00 KEY :: I (1889) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:56:29.955216+08:00 KEY :: I (1959) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:56:30.144668+08:00 KEY :: I (2159) node_runtime: SD_FILE /sdcard/N0000224.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:56:30.229055+08:00 KEY :: I (2239) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290281 first_end_us=387248 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:30.241188+08:00 KEY :: I (2239) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447264 first_end_us=547254 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:30.257582+08:00 KEY :: I (2249) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589187 first_end_us=590416 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:30.269011+08:00 KEY :: I (2269) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026248 first_end_us=1202131 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:30.279684+08:00 KEY :: I (2279) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1202151 first_end_us=1433632 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:40.465427+08:00 KEY :: rst:0x1 (POWERON),boot:0x29 (SPI_FAST_FLASH_BOOT)
+2026-12-01T15:56:41.129358+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:56:41.140928+08:00 BOOT_SEEN count=6 part=1 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:56:41.248638+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:56:41.453606+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:56:41.603990+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:41.748429+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:42.209338+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:56:42.292817+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:56:42.309965+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:56:42.321349+08:00 KEY :: I (1849) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:56:42.370061+08:00 KEY :: I (1899) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:56:42.426617+08:00 KEY :: I (1959) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:56:42.616161+08:00 KEY :: I (2159) node_runtime: SD_FILE /sdcard/N0000225.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:56:42.679094+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290283 first_end_us=387249 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:42.690336+08:00 KEY :: I (2219) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447265 first_end_us=547256 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:42.707501+08:00 KEY :: I (2229) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589189 first_end_us=590418 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:42.718771+08:00 KEY :: I (2239) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026250 first_end_us=1202135 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:42.729652+08:00 KEY :: I (2259) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1202157 first_end_us=1433691 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:42.943622+08:00 UART_DISCONNECT_WAIT ClearCommError failed (PermissionError(13, '拒绝访问。', None, 5))
+2026-12-01T15:56:50.911929+08:00 RX_OPEN part=2 file=uart-reset_stress-part02.bin
+2026-12-01T15:56:50.988034+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:56:51.193195+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:56:51.342976+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:51.488082+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:56:51.948575+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:56:51.954753+08:00 KEY :: W (1749) sdspi_host: SD_R1_MISSING cmd=52 rx=ffffffffffffffff
+2026-12-01T15:56:51.960121+08:00 KEY :: W (1749) sdspi_host: SD_CMD_FAIL cmd=52 arg=0x80000c08 len=0 preselect_rc=0x0 rc=0x107
+2026-12-01T15:56:52.043711+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:56:52.060454+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:56:52.065813+08:00 KEY :: I (1859) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:56:52.149210+08:00 KEY :: I (1939) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:56:52.260783+08:00 KEY :: I (2039) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:56:52.504070+08:00 KEY :: I (2309) node_runtime: SD_FILE /sdcard/N0000226.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:56:52.580342+08:00 KEY :: I (2379) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290283 first_end_us=387249 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:52.591918+08:00 KEY :: I (2379) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447265 first_end_us=547257 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:52.608507+08:00 KEY :: I (2389) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589189 first_end_us=590418 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:52.619477+08:00 KEY :: I (2409) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026250 first_end_us=1348212 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:56:52.630689+08:00 KEY :: I (2419) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1348234 first_end_us=1583113 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:57:02.463433+08:00 KEY :: W (12249) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=1766478 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:57:02.479637+08:00 KEY :: W (12259) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=1768638 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:57:02.696727+08:00 KEY :: I (12479) node_runtime: FLOW produced=1966 enqueued=1966 dequeued=1966 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=25 rate_produced=178.27 rate_enqueued=178.27 rate_dequeued=178.27 rate_appended=178.27
+2026-12-01T15:57:02.713421+08:00 KEY :: I (12499) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=1966 flush_accepted=1792 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:57:02.724772+08:00 KEY :: I (12519) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:57:02.963254+08:00 KEY :: I (12759) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:57:12.449263+08:00 KEY :: I (22249) node_runtime: SD_FILE /sdcard/N0000227.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:57:13.056133+08:00 UART_DISCONNECT_WAIT ClearCommError failed (PermissionError(13, '拒绝访问。', None, 5))
+2026-12-01T15:57:24.001664+08:00 RX_OPEN part=3 file=uart-reset_stress-part03.bin
+2026-12-01T15:57:24.054908+08:00 KEY :: I (665) app_init: App version:      0.2.5-sandisk-1mhz-hotreset
+2026-12-01T15:57:24.066991+08:00 BOOT_SEEN count=7 part=3 :: I (675) app_init: ELF file SHA256:  060aaf733...
+2026-12-01T15:57:24.174824+08:00 KEY :: I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.5-sandisk-1mhz-hotreset ESP-IDF=v5.5.3
+2026-12-01T15:57:24.379870+08:00 KEY :: I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+2026-12-01T15:57:24.529477+08:00 KEY :: I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:57:24.674225+08:00 KEY :: I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+2026-12-01T15:57:25.135626+08:00 KEY :: I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+2026-12-01T15:57:25.141176+08:00 KEY :: W (1749) sdspi_host: SD_R1_MISSING cmd=52 rx=ffffffffffffffff
+2026-12-01T15:57:25.146838+08:00 KEY :: W (1749) sdspi_host: SD_CMD_FAIL cmd=52 arg=0x80000c08 len=0 preselect_rc=0x0 rc=0x107
+2026-12-01T15:57:25.230014+08:00 KEY :: I (1819) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+2026-12-01T15:57:25.246856+08:00 KEY :: I (1839) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:57:25.252383+08:00 KEY :: I (1859) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:57:25.334718+08:00 KEY :: I (1939) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:57:25.446557+08:00 KEY :: I (2039) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+2026-12-01T15:57:25.691035+08:00 KEY :: I (2309) node_runtime: SD_FILE /sdcard/N0000228.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:57:25.767623+08:00 KEY :: I (2379) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290282 first_end_us=387248 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:57:25.778611+08:00 KEY :: I (2379) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447264 first_end_us=547252 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:57:25.794445+08:00 KEY :: I (2389) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589187 first_end_us=590417 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:57:25.806897+08:00 KEY :: I (2409) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1026248 first_end_us=1348211 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:57:25.817569+08:00 KEY :: I (2419) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1348232 first_end_us=1583146 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+2026-12-01T15:57:35.642088+08:00 KEY :: W (12239) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=1766476 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:57:35.659340+08:00 KEY :: W (12259) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=1768637 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+2026-12-01T15:57:35.875652+08:00 KEY :: I (12469) node_runtime: FLOW produced=1965 enqueued=1965 dequeued=1965 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=25 rate_produced=178.29 rate_enqueued=178.29 rate_dequeued=178.29 rate_appended=178.29
+2026-12-01T15:57:35.891779+08:00 KEY :: I (12489) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=1965 flush_accepted=1792 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:57:35.903362+08:00 KEY :: I (12509) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:57:36.142089+08:00 KEY :: I (12749) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+2026-12-01T15:57:45.624942+08:00 KEY :: I (22239) node_runtime: SD_FILE /sdcard/N0000229.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:57:46.669614+08:00 KEY :: I (23259) node_runtime: FLOW produced=4187 enqueued=4187 dequeued=4111 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=76 peak=87 rate_produced=205.33 rate_enqueued=205.33 rate_dequeued=198.31 rate_appended=198.22
+2026-12-01T15:57:46.685570+08:00 KEY :: I (23289) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=4110 flush_accepted=4000 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:57:46.697323+08:00 KEY :: I (23299) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:57:46.935264+08:00 KEY :: I (23539) node_runtime: SD_IO op=verify_4KiB calls=7 fail=0 total_us=318008 max_us=51095
+2026-12-01T15:57:57.472525+08:00 KEY :: I (34069) node_runtime: FLOW produced=6407 enqueued=6407 dequeued=6407 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=153 rate_produced=205.50 rate_enqueued=205.50 rate_dequeued=212.53 rate_appended=212.63
+2026-12-01T15:57:57.494241+08:00 KEY :: I (34089) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=6407 flush_accepted=6304 files_verified=1 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:57:57.500116+08:00 KEY :: I (34109) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:57:57.666492+08:00 KEY :: I (34269) node_runtime: SD_IO op=verify_4KiB calls=131 fail=0 total_us=5149768 max_us=51095
+2026-12-01T15:58:05.096862+08:00 KEY :: I (41709) node_runtime: SD_FILE /sdcard/N0000230.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:58:08.194690+08:00 KEY :: I (44789) node_runtime: FLOW produced=8608 enqueued=8608 dequeued=8497 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=111 peak=153 rate_produced=205.37 rate_enqueued=205.37 rate_dequeued=195.01 rate_appended=194.92
+2026-12-01T15:58:08.211459+08:00 KEY :: I (44809) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=8496 flush_accepted=8256 files_verified=1 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:58:08.216945+08:00 KEY :: I (44819) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:58:08.461264+08:00 KEY :: I (45069) node_runtime: SD_IO op=verify_4KiB calls=162 fail=0 total_us=6485800 max_us=51095
+2026-12-01T15:58:08.473023+08:00 KEY :: W (45079) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=756
+2026-12-01T15:58:18.995839+08:00 KEY :: I (55589) node_runtime: FLOW produced=10829 enqueued=10829 dequeued=10816 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=13 peak=166 rate_produced=205.63 rate_enqueued=205.63 rate_dequeued=214.70 rate_appended=214.80
+2026-12-01T15:58:19.013070+08:00 KEY :: I (55609) node_runtime: SD active=1 pending=1 verifying=0 append_accepted=10816 flush_accepted=10560 files_verified=2 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:58:19.018334+08:00 KEY :: I (55629) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:58:19.184884+08:00 KEY :: I (55789) node_runtime: SD_IO op=verify_4KiB calls=264 fail=0 total_us=10418133 max_us=51095
+2026-12-01T15:58:24.555849+08:00 KEY :: I (61169) node_runtime: SD_FILE /sdcard/N0000231.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:58:29.714171+08:00 KEY :: I (66309) node_runtime: FLOW produced=13029 enqueued=13029 dequeued=12892 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=137 peak=166 rate_produced=205.28 rate_enqueued=205.28 rate_dequeued=193.71 rate_appended=193.62
+2026-12-01T15:58:29.730630+08:00 KEY :: I (66329) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=12891 flush_accepted=12768 files_verified=2 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:58:29.736514+08:00 KEY :: I (66339) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:58:29.980685+08:00 KEY :: I (66589) node_runtime: SD_IO op=verify_4KiB calls=320 fail=0 total_us=12760519 max_us=51203
+2026-12-01T15:58:40.513487+08:00 KEY :: I (77109) node_runtime: FLOW produced=15250 enqueued=15250 dequeued=15250 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=190 rate_produced=205.65 rate_enqueued=205.65 rate_dequeued=218.33 rate_appended=218.43
+2026-12-01T15:58:40.529881+08:00 KEY :: I (77129) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=15250 flush_accepted=15072 files_verified=3 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:58:40.536659+08:00 KEY :: I (77139) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:58:40.702067+08:00 KEY :: I (77309) node_runtime: SD_IO op=verify_4KiB calls=397 fail=0 total_us=15804035 max_us=52995
+2026-12-01T15:58:44.044297+08:00 KEY :: I (80659) node_runtime: SD_FILE /sdcard/N0000232.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:58:51.234169+08:00 KEY :: I (87829) node_runtime: FLOW produced=17451 enqueued=17451 dequeued=17311 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=140 peak=190 rate_produced=205.32 rate_enqueued=205.32 rate_dequeued=192.26 rate_appended=192.16
+2026-12-01T15:58:51.250820+08:00 KEY :: I (87849) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=17310 flush_accepted=17280 files_verified=3 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:58:51.255922+08:00 KEY :: I (87859) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:58:51.527741+08:00 KEY :: I (88139) node_runtime: SD_IO op=verify_4KiB calls=479 fail=0 total_us=19111993 max_us=54217
+2026-12-01T15:59:02.063187+08:00 KEY :: I (98659) node_runtime: FLOW produced=19677 enqueued=19677 dequeued=19677 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=190 rate_produced=205.53 rate_enqueued=205.53 rate_dequeued=218.45 rate_appended=218.45
+2026-12-01T15:59:02.080192+08:00 KEY :: I (98679) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=19676 flush_accepted=19584 files_verified=4 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:59:02.085806+08:00 KEY :: I (98689) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:59:02.251503+08:00 KEY :: I (98859) node_runtime: SD_IO op=verify_4KiB calls=531 fail=0 total_us=21130529 max_us=54217
+2026-12-01T15:59:03.515895+08:00 KEY :: I (100129) node_runtime: SD_FILE /sdcard/N0000233.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:59:12.784083+08:00 KEY :: I (109379) node_runtime: FLOW produced=21878 enqueued=21878 dequeued=21729 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=149 peak=190 rate_produced=205.33 rate_enqueued=205.33 rate_dequeued=191.43 rate_appended=191.43
+2026-12-01T15:59:12.805996+08:00 KEY :: I (109399) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=21728 flush_accepted=21536 files_verified=4 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:59:12.811704+08:00 KEY :: I (109419) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:59:13.059615+08:00 KEY :: I (109659) node_runtime: SD_IO op=verify_4KiB calls=639 fail=0 total_us=25488127 max_us=54217
+2026-12-01T15:59:13.076734+08:00 KEY :: W (109679) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=13611
+2026-12-01T15:59:22.975877+08:00 KEY :: I (119589) node_runtime: SD_FILE /sdcard/N0000234.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:59:23.591980+08:00 KEY :: I (120189) node_runtime: FLOW produced=24100 enqueued=24100 dequeued=24033 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=67 peak=190 rate_produced=205.55 rate_enqueued=205.55 rate_dequeued=213.14 rate_appended=213.14
+2026-12-01T15:59:23.614841+08:00 KEY :: I (120209) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=24032 flush_accepted=24000 files_verified=5 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:59:23.620380+08:00 KEY :: I (120229) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:59:23.864441+08:00 KEY :: I (120469) node_runtime: SD_IO op=verify_4KiB calls=664 fail=0 total_us=26433759 max_us=54217
+2026-12-01T15:59:23.881398+08:00 KEY :: W (120489) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=24261
+2026-12-01T15:59:34.405285+08:00 KEY :: I (130999) node_runtime: FLOW produced=26322 enqueued=26322 dequeued=26293 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=29 peak=190 rate_produced=205.64 rate_enqueued=205.64 rate_dequeued=209.15 rate_appended=209.15
+2026-12-01T15:59:34.421966+08:00 KEY :: I (131019) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=26292 flush_accepted=26048 files_verified=6 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:59:34.433757+08:00 KEY :: I (131039) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:59:34.600227+08:00 KEY :: I (131209) node_runtime: SD_IO op=verify_4KiB calls=794 fail=0 total_us=31578282 max_us=54217
+2026-12-01T15:59:42.434999+08:00 KEY :: I (139049) node_runtime: SD_FILE /sdcard/N0000235.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T15:59:45.133076+08:00 KEY :: I (141729) node_runtime: FLOW produced=28525 enqueued=28525 dequeued=28433 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=92 peak=190 rate_produced=205.23 rate_enqueued=205.23 rate_dequeued=199.36 rate_appended=199.36
+2026-12-01T15:59:45.154545+08:00 KEY :: I (141749) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=28432 flush_accepted=28256 files_verified=6 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:59:45.160112+08:00 KEY :: I (141769) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:59:45.404792+08:00 KEY :: I (142009) node_runtime: SD_IO op=verify_4KiB calls=821 fail=0 total_us=32679987 max_us=54217
+2026-12-01T15:59:45.421658+08:00 KEY :: W (142029) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=13028
+2026-12-01T15:59:55.942542+08:00 KEY :: I (152539) node_runtime: FLOW produced=30748 enqueued=30748 dequeued=30743 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=5 peak=190 rate_produced=205.64 rate_enqueued=205.64 rate_dequeued=213.69 rate_appended=213.69
+2026-12-01T15:59:55.963850+08:00 KEY :: I (152559) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=30742 flush_accepted=30560 files_verified=7 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T15:59:55.970520+08:00 KEY :: I (152579) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T15:59:56.136903+08:00 KEY :: I (152749) node_runtime: SD_IO op=verify_4KiB calls=926 fail=0 total_us=36762162 max_us=54217
+2026-12-01T16:00:01.905429+08:00 KEY :: I (158519) node_runtime: SD_FILE /sdcard/N0000236.CSV engineering diagnostic; replay may retain acquisition_index
+2026-12-01T16:00:06.679490+08:00 KEY :: I (163279) node_runtime: FLOW produced=32951 enqueued=32951 dequeued=32817 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=134 peak=190 rate_produced=205.19 rate_enqueued=205.19 rate_dequeued=193.18 rate_appended=193.18
+2026-12-01T16:00:06.702201+08:00 KEY :: I (163299) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=32816 flush_accepted=32768 files_verified=7 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+2026-12-01T16:00:06.708306+08:00 KEY :: I (163319) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+2026-12-01T16:00:06.981098+08:00 KEY :: I (163589) node_runtime: SD_IO op=verify_4KiB calls=977 fail=0 total_us=38866370 max_us=54217
+2026-12-01T16:00:06.997960+08:00 KEY :: W (163609) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=2568
+2026-12-01T16:00:13.587644+08:00 LISTEN_END tag=reset_stress parts=3 boots=7

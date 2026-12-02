@@ -70,6 +70,12 @@ esp_err_t perform_probe(void* p) {
     probe.executed = true;
     return i2c_master_probe(probe.bus, probe.address, transfer_timeout_ms);
 }
+struct BusReset {
+    i2c_master_bus_handle_t bus;
+};
+esp_err_t perform_bus_reset(void* p) {
+    return i2c_master_bus_reset(static_cast<BusReset*>(p)->bus);
+}
 }
 esp_err_t I2cBus::initialize(Executor executor) {
     if (bus_ || !executor) return ESP_ERR_INVALID_STATE;
@@ -107,6 +113,11 @@ esp_err_t I2cBus::probe(std::uint8_t address) {
         execute_(perform_probe, &request);
     diagnostics_.record_probe(address, request.executed, error);
     return error;
+}
+esp_err_t I2cBus::reset_bus() {
+    if (!bus_ || !execute_) return ESP_ERR_INVALID_STATE;
+    BusReset request{bus_};
+    return execute_(perform_bus_reset, &request);
 }
 esp_err_t I2cBus::close() {
     // No further transfer is allowed once cleanup begins. Retain any handle

@@ -1,0 +1,461 @@
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x2b (SPI_FAST_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1668
+load:0x403c8700,len:0xec0
+load:0x403cb700,len:0x317c
+entry 0x403c894c
+I (25) boot: ESP-IDF v5.5.3 2nd stage bootloader
+I (25) boot: compile time Nov 18 2026 15:03:05
+I (25) boot: Multicore bootloader
+I (25) boot: chip revision: v0.2
+I (28) boot: efuse block revision: v1.3
+I (31) qio_mode: Enabling default flash chip QIO
+I (36) boot.esp32s3: Boot SPI Speed : 80MHz
+I (40) boot.esp32s3: SPI Mode       : QIO
+I (43) boot.esp32s3: SPI Flash Size : 8MB
+I (47) boot: Enabling RNG early entropy source...
+I (52) boot: Partition Table:
+I (54) boot: ## Label            Usage          Type ST Offset   Length
+I (60) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (67) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (74) boot:  2 factory          factory app      00 00 00010000 00100000
+I (80) boot: End of partition table
+I (83) esp_image: segment 0: paddr=00010020 vaddr=3c040020 size=13a64h ( 80484) map
+I (103) esp_image: segment 1: paddr=00023a8c vaddr=3fc95700 size=05194h ( 20884) load
+I (107) esp_image: segment 2: paddr=00028c28 vaddr=40374000 size=073f0h ( 29680) load
+I (113) esp_image: segment 3: paddr=00030020 vaddr=42000020 size=312ech (201452) map
+I (144) esp_image: segment 4: paddr=00061314 vaddr=4037b3f0 size=0a240h ( 41536) load
+I (152) esp_image: segment 5: paddr=0006b55c vaddr=50000000 size=00020h (    32) load
+I (160) boot: Loaded app from partition at offset 0x10000
+I (160) boot: Disabling RNG early entropy source...
+I (170) octal_psram: vendor id    : 0x0d (AP)
+I (170) octal_psram: dev id       : 0x02 (generation 3)
+I (170) octal_psram: density      : 0x03 (64 Mbit)
+I (172) octal_psram: good-die     : 0x01 (Pass)
+I (177) octal_psram: Latency      : 0x01 (Fixed)
+I (181) octal_psram: VCC          : 0x01 (3V)
+I (185) octal_psram: SRF          : 0x01 (Fast Refresh)
+I (190) octal_psram: BurstType    : 0x01 (Hybrid Wrap)
+I (195) octal_psram: BurstLen     : 0x01 (32 Byte)
+I (199) octal_psram: Readlatency  : 0x02 (10 cycles@Fixed)
+I (205) octal_psram: DriveStrength: 0x00 (1/1)
+I (209) MSPI Timing: Enter psram timing tuning
+I (214) esp_psram: Found 8MB PSRAM device
+I (217) esp_psram: Speed: 80MHz
+I (220) cpu_start: Multicore app
+I (645) esp_psram: SPI SRAM memory test OK
+I (654) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (655) cpu_start: Pro cpu start user code
+I (655) cpu_start: cpu freq: 160000000 Hz
+I (657) app_init: Application information:
+I (660) app_init: Project name:     zhishao_node01
+I (665) app_init: App version:      0.2.6-sandisk-1mhz-writefix
+I (671) app_init: Compile time:     Dec  1 2026 21:46:02
+I (676) app_init: ELF file SHA256:  48666a6a6...
+I (680) app_init: ESP-IDF:          v5.5.3
+I (684) efuse_init: Min chip rev:     v0.0
+I (688) efuse_init: Max chip rev:     v0.99 
+I (692) efuse_init: Chip rev:         v0.2
+I (695) heap_init: Initializing. RAM available for dynamic allocation:
+I (702) heap_init: At 3FC9EED8 len 0004A838 (298 KiB): RAM
+I (707) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (712) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (717) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (723) esp_psram: Adding pool of 8192K of PSRAM memory to heap allocator
+I (730) spi_flash: detected chip: generic
+I (733) spi_flash: flash io: qio
+I (736) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (742) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (749) main_task: Started on CPU0
+I (779) esp_psram: Reserving pool of 32K of internal memory for DMA/internal allocations
+I (779) main_task: Calling app_main()
+I (779) NODE-01: Zhishao disaster prevention / NODE-01 firmware=0.2.6-sandisk-1mhz-writefix ESP-IDF=v5.5.3
+I (789) NODE-01: board=ESP32-S3-DevKitC-1 v1.1 / WROOM-1 N8R8 target=esp32s3 reset_reason=1
+I (799) NODE-01: DIAG_V6 app_elf_sha256=48666a6a6fd76be533b7db7345b5640acae68aaef946df861b0ca16fe8e26742; gated DRDY startup + 4KiB writer/phase timing/256-row tail buffer; hardware NEED_HARDWARE_RETEST
+W (819) NODE-01: Formal publication requires enabled network + provisioned persistent identity; no auto-seeding
+W (829) NODE-01: Outputs high impedance, polarity/external bias: TBD_HARDWARE_TEST
+I (829) node_runtime: STORAGE_QUEUE_ALLOC rows=16384 record_bytes=120 payload_bytes=1966080 internal_free_before=349991 internal_largest_before=253952 internal_free_after=349991 internal_largest_after=253952 allocated=1 payload_memory=PSRAM sync_journal_rows=256
+W (859) node_runtime: DIAGNOSTIC_MODE mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC sensors=1 storage=1; not experiment/algorithm data
+W (869) node_runtime: STARTUP_EXPERIMENT plan=B_IMU_FIRST probes=0 duration_s=0; TEST_ONLY, no root-cause claim
+W (879) node_runtime: IMU_SERVICE_POLICY revision=R9 read_limit_per_site_per_frame=1 notification_claims_per_site_per_frame=1; raw GPIO ISR counts retained, pending latched edges carried to next frame; physical storm cause NOT_CONFIRMED
+W (899) i2c.master: Please check pull-up resistances whether be connected properly. Otherwise unexpected behavior would happen. For more detailed information, please read docs
+I (909) node_i2c: I2C_INIT configured=100000 Hz target=400000 Hz api_timeout_ms=20 min_wait_ms=10 tick_hz=100; reliability NEED_HARDWARE_RETEST
+I (929) node_runtime: ImuTask CREATED core=1 priority=7 stack_bytes=4096 PROVISIONAL/TBD-15
+I (929) node_runtime: RiskTask CREATED core=1 priority=6 stack_bytes=4096 PROVISIONAL/TBD-15
+I (939) node_runtime: AlarmTask CREATED core=1 priority=6 stack_bytes=3072 PROVISIONAL/TBD-15
+I (949) node_runtime: SlowSensorTask CREATED core=1 priority=5 stack_bytes=4096 PROVISIONAL/TBD-15
+I (959) node_runtime: CommSupervisorTask DISABLED by capability/configuration/diagnostic mode (LoRa NOT_IMPLEMENTED)
+I (969) node_runtime: LoRaTask DISABLED by capability/configuration/diagnostic mode (LoRa NOT_IMPLEMENTED)
+I (979) node_runtime: StorageTask CREATED core=0 priority=3 stack_bytes=10240 PROVISIONAL/TBD-15
+I (989) node_runtime: UiHealthTask CREATED core=0 priority=2 stack_bytes=5120 PROVISIONAL/TBD-15
+W (999) node_runtime: IMU_DRDY_SETUP ESP_OK GPIO_TOP=4 GPIO_TOE=5; ODR100; registered pins remain disabled until per-site init/readback/status clear; IRQ rate != sample rate; fallback=timeout_counted
+I (1019) node_runtime: DIAG_V6 mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC observed_us=290328 window_us=0 risk=null calibration=NOT_READY event_bits=0x0 heap_free=6672596
+I (1029) node_runtime: CAPTURE started=0 stop_requested=0 producers_done=0x0 start_us=0 requested_stop_us=0 duration_s=0 storage_finished=0; do not disconnect before finalized/explicit blocked
+I (1049) node_runtime: IMU_TOP valid=0 error=0 no_new_data=0 observed_hz=0.00 max_gap_us=0 read_max_us=0 rate_basis=HEALTH_INTERVAL
+I (1059) node_runtime: IMU_TOE valid=0 error=0 no_new_data=0 observed_hz=0.00 max_gap_us=0 read_max_us=0 rate_basis=HEALTH_INTERVAL
+I (1069) node_runtime: IMU_READ_STAGE site=TOP latest=not_ready status_seen=0 status=0x00 attempts=0 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (1079) node_runtime: IMU_IRQ site=TOP enabled=0 observed_edges=0 startup_edges=0 capture_edges=0 suppressed_unarmed=0 edge_hz=0.00 serviced=0 irq_empty=0 fallback=0 coalesced_edges=0 last_edge_us=0; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (1109) node_runtime: IMU_IRQ_BUDGET site=TOP notify_claims=0 notify_coalesced=0 stale_notifications=0 deferred_notifications=0 consumed_edges=0 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (1109) node_runtime: IMU_TOP_INIT ESP_OK addr=0x68 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+I (1129) node_runtime: IMU_CAPTURE_RATE site=TOP active_overlap_us=0 health_interval_us=0 valid_count_hz=0.00 irq_count_hz=0.00; count/window estimate, zero active denominator means unavailable
+I (1139) node_runtime: IMU_READBACK site=TOP complete=1 drdy=1 gyro=0x08 accel=0x08 pwr=0x0f clk=0x91 int=0x07 clear=0x00 async=0x00 source=0x08
+I (1159) node_runtime: IMU_READ_STAGE site=TOE latest=not_ready status_seen=0 status=0x00 attempts=0 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (1179) node_runtime: IMU_IRQ site=TOE enabled=0 observed_edges=0 startup_edges=0 capture_edges=0 suppressed_unarmed=0 edge_hz=0.00 serviced=0 irq_empty=0 fallback=0 coalesced_edges=0 last_edge_us=0; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (1209) node_runtime: IMU_IRQ_BUDGET site=TOE notify_claims=0 notify_coalesced=0 stale_notifications=0 deferred_notifications=0 consumed_edges=0 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (1229) node_runtime: IMU_CAPTURE_RATE site=TOE active_overlap_us=0 health_interval_us=0 valid_count_hz=0.00 irq_count_hz=0.00; count/window estimate, zero active denominator means unavailable
+I (1249) node_runtime: IMU_SERVICE event_wakes=0 wake_hz=0.00 rate_basis=HEALTH_INTERVAL; loops below are 100Hz supervisory frames, not task wake count; cycle work excludes notification wait
+I (1259) node_runtime: IMU_TIMING loops=0 loop_hz=0.00 tick_no_delay=0 boundary=0 imu_deadline_misses=0 work_over_10ms=0 cycle_max_us=0 start_period_max_us=0
+I (1269) node_runtime: IMU_TOE_INIT ESP_OK addr=0x69 WHO_AM_I_expected=0x47 odr=100Hz FS=16g/2000dps i2c_profile=TDK_12.3 init_cause=ESP_OK bank_restore=ESP_OK
+I (1279) node_runtime: IMU_FRAME_CAPTURE_RATE active_overlap_us=0 loop_count_hz=0.00; not an ODR or deadline guarantee
+I (1289) node_runtime: IMU_READBACK site=TOE complete=1 drdy=1 gyro=0x08 accel=0x08 pwr=0x0f clk=0x91 int=0x07 clear=0x00 async=0x00 source=0x08
+I (1299) node_runtime: SOIL valid=0/0/0 error=0/0/0
+I (1309) node_runtime: IMU_INIT_TRACE site=TOP phase=complete transfers=50 who_observed=1 actual_who=0x47 first_failure=0 bank_restore_attempted=1; actual_who meaningful only if observed
+I (1329) node_runtime: IMU_INIT_ACCESS site=TOP phase=initial_bank0 op=W reg=0x76 len=1 value=0x00 value_observed=0 validation_error=0 error=0 start_us=290322 end_us=290891; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1319) node_runtime: I2C errors=0 lock_timeout=0 wait_interval_us=9 wait_max_us=5 held_interval_us=842 held_max_us=484
+I (1349) node_runtime: IMU_INIT_ACCESS site=TOP phase=reset op=W reg=0x11 len=1 value=0x01 value_observed=0 validation_error=0 error=0 start_us=290900 end_us=291288; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1389) node_runtime: IMU_INIT_ACCESS site=TOP phase=who_am_i op=R reg=0x75 len=1 value=0x47 value_observed=1 validation_error=0 error=0 start_us=306469 end_us=307092; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1369) node_runtime: I2C_DEVICE addr=0x68 req=0 sdk=0 err=0 timeout=0 state=0 max_call_us=0 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (1409) node_runtime: IMU_INIT_ACCESS site=TOP phase=select_bank1 op=W reg=0x76 len=1 value=0x01 value_observed=0 validation_error=0 error=0 start_us=307106 end_us=307524; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1439) node_runtime: IMU_INIT_ACCESS site=TOP phase=select_bank1 op=R reg=0x76 len=1 value=0x01 value_observed=1 validation_error=0 error=0 start_us=307530 end_us=308060; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1419) node_runtime: I2C_DEVICE addr=0x69 req=0 sdk=0 err=0 timeout=0 state=0 max_call_us=0 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (1459) node_runtime: IMU_INIT_ACCESS site=TOP phase=restore_bank0 op=W reg=0x76 len=1 value=0x00 value_observed=0 validation_error=0 error=0 start_us=311032 end_us=311428; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1499) node_runtime: IMU_INIT_ACCESS site=TOP phase=restore_bank0 op=R reg=0x76 len=1 value=0x00 value_observed=1 validation_error=0 error=0 start_us=311430 end_us=311957; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1479) node_runtime: I2C_DEVICE addr=0x48 req=0 sdk=0 err=0 timeout=0 state=0 max_call_us=0 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (1519) node_runtime: IMU_INIT_TRACE site=TOE phase=complete transfers=50 who_observed=1 actual_who=0x47 first_failure=0 bank_restore_attempted=1; actual_who meaningful only if observed
+I (1549) node_runtime: IMU_INIT_ACCESS site=TOE phase=initial_bank0 op=W reg=0x76 len=1 value=0x00 value_observed=0 validation_error=0 error=0 start_us=447285 end_us=447773; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1529) node_runtime: I2C_CAUSE addr=0x68 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (1569) node_runtime: IMU_INIT_ACCESS site=TOE phase=reset op=W reg=0x11 len=1 value=0x01 value_observed=0 validation_error=0 error=0 start_us=447780 end_us=448174; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1599) node_runtime: IMU_INIT_ACCESS site=TOE phase=who_am_i op=R reg=0x75 len=1 value=0x47 value_observed=1 validation_error=0 error=0 start_us=466470 end_us=467063; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1579) node_runtime: I2C_CAUSE addr=0x69 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (1629) node_runtime: IMU_INIT_ACCESS site=TOE phase=select_bank1 op=W reg=0x76 len=1 value=0x01 value_observed=0 validation_error=0 error=0 start_us=467073 end_us=467490; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1659) node_runtime: IMU_INIT_ACCESS site=TOE phase=select_bank1 op=R reg=0x76 len=1 value=0x01 value_observed=1 validation_error=0 error=0 start_us=467496 end_us=468024; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1639) node_runtime: I2C_CAUSE addr=0x48 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (1679) node_runtime: IMU_INIT_ACCESS site=TOE phase=restore_bank0 op=W reg=0x76 len=1 value=0x00 value_observed=0 validation_error=0 error=0 start_us=470988 end_us=471383; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1719) node_runtime: IMU_INIT_ACCESS site=TOE phase=restore_bank0 op=R reg=0x76 len=1 value=0x00 value_observed=1 validation_error=0 error=0 start_us=471386 end_us=471921; W value=requested, failed R has no observed value; RegisterBus boundary
+I (1699) node_runtime: I2C_RETRY addr=0x68 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (1759) node_runtime: I2C_RETRY addr=0x69 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (1309) node_runtime: ADS1115_INIT ESP_OK PGA=+/-4096mV SPS=128 calibration=TODO_CALIBRATION
+I (1779) node_runtime: I2C_RETRY addr=0x48 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (1799) node_runtime: FLOW produced=0 enqueued=0 dequeued=0 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=0 rate_produced=0.00 rate_enqueued=0.00 rate_dequeued=0.00 rate_appended=0.00
+I (1819) node_runtime: SD active=0 pending=0 verifying=0 append_accepted=0 flush_accepted=0 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+I (1839) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+I (1849) node_runtime: SD_SPI_DIAG cmd24=0/0 cmd18=0/0 cmd17=0/0 cmd13=0/0 cmd12=0/0 post_cs=0/0 wr_busy_max_us=0 last_fail=(cmd=0 stage=NONE r1=0x00 rx=00000000 rc=0x0)
+I (1859) node_runtime: STORAGE_SCHED explicit_yields=0 sleep_us=0 append_budget=32 wall_budget_us=50000 flush_rows=256 segment_rows=4000 queue_capacity=16384 readback_stride_rows=16; budget excludes queue wait, checked AFTER each I/O
+I (1879) node_runtime: STORAGE_PRESSURE sampled_high=0 threshold=384 resume=192 entries=0 recoveries=0 high_total_us=0 high_max_us=0 drops=0 late_samples=0 catchup_grants=0 catchup_at=128; at most one extra 32-row/50ms quota before blocked tick yield
+W (1899) sdspi_host: SD_READ_FAIL cmd=52 arg=0x80000c08 blocks=0 blk=0 stage=POST_CS_BUSY r1=0xff rx=82ffffffffffffff rx_len=1 elapsed_us=105790 rc=0x107
+W (1919) sdspi_host: SD_CMD_FAIL cmd=52 arg=0x80000c08 len=0 preselect_rc=0x0 rc=0x107
+I (1929) node_runtime: SD_IO op=recover_inclusive calls=0 fail=0 total_us=0 max_us=0
+I (1929) node_runtime: SD_IO op=open calls=0 fail=0 total_us=0 max_us=0
+I (1939) node_runtime: SD_IO op=append calls=0 fail=0 total_us=0 max_us=0
+I (1949) node_runtime: SD_IO op=flush calls=0 fail=0 total_us=0 max_us=0
+I (1949) node_runtime: SD_IO op=close_begin calls=0 fail=0 total_us=0 max_us=0
+I (1959) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+I (1969) sdspi_transaction: cmd=5, R1 response: command not supported
+I (1969) node_runtime: SD_IO op=queue_wait calls=0 fail=0 total_us=0 max_us=0
+I (1979) node_runtime: SD_PHASE op=format calls=0 fail=0 total_us=0 max_us=0 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (1989) node_runtime: SD_PHASE op=fwrite calls=0 fail=0 total_us=0 max_us=0 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (1999) node_runtime: SD_PHASE op=crc calls=0 fail=0 total_us=0 max_us=0 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (2019) node_runtime: SD_PHASE op=fflush calls=0 fail=0 total_us=0 max_us=0 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (2029) node_runtime: SD_PHASE op=fsync calls=0 fail=0 total_us=0 max_us=0 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (2029) node_sd: SD_MOUNT ready clock_khz=1000; target_hz=20000000; power-loss reliability TBD_HARDWARE_TEST
+Name: SK64G
+Type: SDHC
+Speed: 1.00 MHz (limit: 1.00 MHz)
+Size: 60906MB
+CSD: ver=2, sector_size=512, capacity=124735488 read_bl_len=9
+SSR: bus_width=1
+I (2069) node_runtime: TASK_PROGRESS imu=0 risk=0 alarm=1 slow=0 comm=0 storage=0 health=1 risk_miss=0 alarm_qdrop=0
+I (2079) node_runtime: STACK_HWM_BYTES imu=2104 risk=2992 alarm=2264 slow=3088 comm=0 storage=7984 health=3228 (TBD-15)
+I (1129) NODE-01: NODE-01 V0.1 tasks started; sensor/SD initialization results follow asynchronously
+W (2089) NODE-01: Patched firmware integration acceptance: NEED_HARDWARE_RETEST; prior first-board result was PARTIAL only
+W (2109) NODE-01: Risk calibration: NOT_READY; sensor_score=null level=null reason_mask=null
+W (2109) NODE-01: LoRa: NOT_IMPLEMENTED; Alarm GPIO disabled; diagnostic CSV is not an experimental dataset
+I (2119) main_task: Returned from app_main()
+I (2559) node_runtime: SD_FILE /sdcard/N0000500.CSV engineering diagnostic; replay may retain acquisition_index
+I (2619) node_runtime: STARTUP_PHASE name=IMU_TOP first_begin_us=290287 first_end_us=387328 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+I (2629) node_runtime: STARTUP_PHASE name=IMU_TOE first_begin_us=447267 first_end_us=547336 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+I (2639) node_runtime: STARTUP_PHASE name=ADS first_begin_us=589175 first_end_us=590395 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+I (2649) node_runtime: STARTUP_PHASE name=SD_MOUNT first_begin_us=1062869 first_end_us=1341445 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+I (2669) node_runtime: STARTUP_PHASE name=SD_OPEN first_begin_us=1341473 first_end_us=1840901 result=0; zero time=NOT_ATTEMPTED, wall includes preemption
+W (2679) node_runtime: IMU_IRQ_ARM site=TOP init_ok=1 result=ESP_OK startup_status_seen=1 status=0x39; failed sites stay IRQ-disabled with explicit 100Hz Error/polling diagnostics
+W (2699) node_runtime: IMU_IRQ_ARM site=TOE init_ok=1 result=ESP_OK startup_status_seen=1 status=0x39; failed sites stay IRQ-disabled with explicit 100Hz Error/polling diagnostics
+W (2709) node_runtime: CAPTURE_BEGIN monotonic_us=1986747 duration_s=0 source=REAL_SENSOR_DIAGNOSTIC; pre-start warmup is outside capture; no durability claim
+I (12089) node_runtime: DIAG_V6 mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC observed_us=11365863 window_us=11075535 risk=null calibration=NOT_READY event_bits=0x1c8 heap_free=6652752
+I (12099) node_runtime: CAPTURE started=1 stop_requested=0 producers_done=0x0 start_us=1986747 requested_stop_us=0 duration_s=0 storage_finished=0; do not disconnect before finalized/explicit blocked
+I (12109) node_runtime: IMU_TOP valid=937 error=0 no_new_data=0 observed_hz=84.60 max_gap_us=14942 read_max_us=2932 rate_basis=HEALTH_INTERVAL
+I (12129) node_runtime: IMU_TOE valid=932 error=0 no_new_data=0 observed_hz=84.15 max_gap_us=15008 read_max_us=2983 rate_basis=HEALTH_INTERVAL
+I (12139) node_runtime: IMU_READ_STAGE site=TOP latest=complete status_seen=1 status=0x08 attempts=937 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (12149) node_runtime: IMU_IRQ site=TOP enabled=1 observed_edges=938 startup_edges=1 capture_edges=937 suppressed_unarmed=0 edge_hz=84.60 serviced=936 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=11361320; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (12179) node_runtime: IMU_IRQ_BUDGET site=TOP notify_claims=903 notify_coalesced=35 stale_notifications=9 deferred_notifications=333 consumed_edges=936 pending_edges=1; raw ISR edges retained, one read/site/frame including fallback
+I (12199) node_runtime: IMU_CAPTURE_RATE site=TOP active_overlap_us=9379116 health_interval_us=11075535 valid_count_hz=99.90 irq_count_hz=99.90; count/window estimate, zero active denominator means unavailable
+I (12219) node_runtime: IMU_READ_STAGE site=TOE latest=complete status_seen=1 status=0x08 attempts=932 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (12229) node_runtime: IMU_IRQ site=TOE enabled=1 observed_edges=932 startup_edges=1 capture_edges=931 suppressed_unarmed=0 edge_hz=84.06 serviced=931 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=11358641; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (12259) node_runtime: IMU_IRQ_BUDGET site=TOE notify_claims=903 notify_coalesced=29 stale_notifications=32 deferred_notifications=0 consumed_edges=931 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (12279) node_runtime: IMU_CAPTURE_RATE site=TOE active_overlap_us=9379116 health_interval_us=11075535 valid_count_hz=99.37 irq_count_hz=99.26; count/window estimate, zero active denominator means unavailable
+W (12299) node_runtime: IMU_IRQ_FALLBACK site=TOP init_ok=1 observed_us=2001523 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+W (12309) node_runtime: IMU_IRQ_FALLBACK site=TOE init_ok=1 observed_us=2004019 deferred=UiHealthTask; inspect init/status/IRQ evidence; polling is not event acceptance
+I (12319) node_runtime: IMU_SERVICE event_wakes=1095 wake_hz=98.87 rate_basis=HEALTH_INTERVAL; loops below are 100Hz supervisory frames, not task wake count; cycle work excludes notification wait
+I (12339) node_runtime: IMU_TIMING loops=937 loop_hz=84.60 tick_no_delay=462 boundary=462 imu_deadline_misses=0 work_over_10ms=0 cycle_max_us=6088 start_period_max_us=14999
+I (12359) node_runtime: IMU_FRAME_CAPTURE_RATE active_overlap_us=9379116 loop_count_hz=99.90; not an ODR or deadline guarantee
+I (12369) node_runtime: SOIL valid=19/19/19 error=0/0/0
+I (12369) node_runtime: I2C errors=0 lock_timeout=0 wait_interval_us=343673 wait_max_us=4755 held_interval_us=4043986 held_max_us=1651
+I (12379) node_runtime: I2C_DEVICE addr=0x68 req=1925 sdk=1925 err=0 timeout=0 state=0 max_call_us=1732 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (12399) node_runtime: I2C_DEVICE addr=0x69 req=1915 sdk=1915 err=0 timeout=0 state=0 max_call_us=1722 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (12409) node_runtime: I2C_DEVICE addr=0x48 req=230 sdk=230 err=0 timeout=0 state=0 max_call_us=5387 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (12419) node_runtime: I2C_CAUSE addr=0x68 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (12439) node_runtime: I2C_CAUSE addr=0x69 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (12449) node_runtime: I2C_CAUSE addr=0x48 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (12469) node_runtime: I2C_RETRY addr=0x68 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (12489) node_runtime: I2C_RETRY addr=0x69 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (12509) node_runtime: I2C_RETRY addr=0x48 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (12529) node_runtime: FLOW produced=1926 enqueued=1926 dequeued=1926 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=0 peak=26 rate_produced=173.90 rate_enqueued=173.90 rate_dequeued=173.90 rate_appended=173.90
+I (12549) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=1926 flush_accepted=1792 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+I (12559) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+I (12569) node_runtime: SD_SPI_DIAG cmd24=547/0 cmd18=0/0 cmd17=118/0 cmd13=549/0 cmd12=0/0 post_cs=1/1 wr_busy_max_us=22300 last_fail=(cmd=52 stage=POST_CS_BUSY r1=0xff rx=82ffffff rc=0x107)
+I (12589) node_runtime: STORAGE_SCHED explicit_yields=63 sleep_us=299952 append_budget=32 wall_budget_us=50000 flush_rows=256 segment_rows=4000 queue_capacity=16384 readback_stride_rows=16; budget excludes queue wait, checked AFTER each I/O
+I (12609) node_runtime: SD_LATENCY op=append n=1926 p50_us=501..1000 p95_us=501..1000 p99_us=32001..64000 unbounded50_95_99=0/0/0 max_us=72739 over100ms=0 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (12629) node_runtime: SD_LATENCY op=flush_periodic n=7 p50_us=64001..100000 p95_us=100001..200000 p99_us=100001..200000 unbounded50_95_99=0/0/0 max_us=116504 over100ms=2 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+W (12649) node_runtime: SD_LONG_EVENT seq=1 op=open start_us=1341462 end_us=1840913 wall_us=499451 q_before=0 q_after=0 rows=0 bytes=0 phase_seen=0 format_us=0 fwrite_us=0 fflush_us=0 fsync_us=0 catchups_before=0 next_action=0 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+W (12679) node_runtime: SD_LONG_EVENT seq=2 op=recover_inclusive start_us=1062848 end_us=1899638 wall_us=836790 q_before=0 q_after=0 rows=0 bytes=0 phase_seen=0 format_us=0 fwrite_us=0 fflush_us=0 fsync_us=0 catchups_before=0 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+W (12709) node_runtime: SD_LONG_EVENT seq=3 op=flush start_us=5721826 end_us=5838330 wall_us=116504 q_before=0 q_after=22 rows=0 bytes=0 phase_seen=1 format_us=0 fwrite_us=0 fflush_us=54878 fsync_us=61586 catchups_before=0 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+W (12739) node_runtime: SD_LONG_EVENT seq=4 op=flush start_us=6979502 end_us=7085028 wall_us=105526 q_before=0 q_after=24 rows=0 bytes=0 phase_seen=1 format_us=0 fwrite_us=0 fflush_us=69627 fsync_us=35855 catchups_before=0 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+I (12769) node_runtime: SD_EVENT_RING total=4 historical_evictions=0 context_errors=0 capacity=16; eviction != unseen gap
+I (12779) node_runtime: I2C_LOCK_OWNERSHIP takes=4071 gives=4070 local_timeouts=0 observed_acquire_to_before_give_max_us=1669 give_failures=0 metadata_errors=0; legacy held_max is SDK callback wall, not whole ownership; FreeRTOS priority inheritance enabled, runtime effect requires trace
+I (12799) node_runtime: STORAGE_PRESSURE sampled_high=0 threshold=384 resume=192 entries=0 recoveries=0 high_total_us=0 high_max_us=0 drops=0 late_samples=0 catchup_grants=0 catchup_at=128; at most one extra 32-row/50ms quota before blocked tick yield
+W (12819) node_runtime: SD_LAST_LONG_IO calls=4 op=flush started_us=6979502 finished_us=7085028 wall_us=105526; last completed >=100ms, includes scheduling/wait; not full I/O history
+I (12839) node_runtime: SD_IO op=recover_inclusive calls=1 fail=0 total_us=836790 max_us=836790
+I (12849) node_runtime: SD_IO op=open calls=1 fail=0 total_us=499451 max_us=499451
+I (12859) node_runtime: SD_IO op=append calls=1926 fail=0 total_us=3773320 max_us=72739
+I (12859) node_runtime: SD_IO op=flush calls=7 fail=0 total_us=580992 max_us=116504
+I (12869) node_runtime: SD_IO op=close_begin calls=0 fail=0 total_us=0 max_us=0
+I (12879) node_runtime: SD_IO op=verify_4KiB calls=0 fail=0 total_us=0 max_us=0
+I (12879) node_runtime: SD_IO op=queue_wait calls=1110 fail=0 total_us=4604040 max_us=99986
+W (12889) node_runtime: SD_IO_IN_FLIGHT op=queue_wait age_us=27
+I (12899) node_runtime: SD_PHASE op=format calls=1926 fail=0 total_us=772520 max_us=630 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (12909) node_runtime: SD_PHASE op=fwrite calls=1929 fail=0 total_us=2911118 max_us=72237 bytes=248973; wall includes preemption/wait, not pure card or CPU time
+I (12929) node_runtime: SD_PHASE op=crc calls=1929 fail=0 total_us=32301 max_us=87 bytes=248973; wall includes preemption/wait, not pure card or CPU time
+I (12939) node_runtime: SD_PHASE op=fflush calls=8 fail=0 total_us=334334 max_us=69629 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (12949) node_runtime: SD_PHASE op=fsync calls=8 fail=0 total_us=304810 max_us=61586 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (12969) node_runtime: TASK_PROGRESS imu=937 risk=222 alarm=1 slow=19 comm=0 storage=1935 health=2 risk_miss=0 alarm_qdrop=0
+I (12979) node_runtime: STACK_HWM_BYTES imu=1656 risk=2992 alarm=2264 slow=1856 comm=0 storage=5232 health=1980 (TBD-15)
+I (22409) node_runtime: SD_VERIFY_BEGIN path=/sdcard/N0000500.CSV rows=4000 bytes=521818 crc32=eace4e3f quantum=4096 subread=4096; not VERIFIED yet
+I (22759) node_runtime: SD_FILE /sdcard/N0000501.CSV engineering diagnostic; replay may retain acquisition_index
+I (22989) node_runtime: DIAG_V6 mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC observed_us=22261475 window_us=10895612 risk=null calibration=NOT_READY event_bits=0x1c8 heap_free=6652552
+I (22989) node_runtime: CAPTURE started=1 stop_requested=0 producers_done=0x0 start_us=1986747 requested_stop_us=0 duration_s=0 storage_finished=0; do not disconnect before finalized/explicit blocked
+I (23009) node_runtime: IMU_TOP valid=2027 error=0 no_new_data=0 observed_hz=100.04 max_gap_us=14970 read_max_us=2932 rate_basis=HEALTH_INTERVAL
+I (23019) node_runtime: IMU_TOE valid=2016 error=0 no_new_data=0 observed_hz=99.49 max_gap_us=15121 read_max_us=2983 rate_basis=HEALTH_INTERVAL
+I (23039) node_runtime: IMU_READ_STAGE site=TOP latest=complete status_seen=1 status=0x08 attempts=2027 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (23049) node_runtime: IMU_IRQ site=TOP enabled=1 observed_edges=2027 startup_edges=1 capture_edges=2026 suppressed_unarmed=0 edge_hz=99.95 serviced=2026 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=22253232; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (23069) node_runtime: IMU_IRQ_BUDGET site=TOP notify_claims=1955 notify_coalesced=72 stale_notifications=18 deferred_notifications=844 consumed_edges=2026 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (23099) node_runtime: IMU_CAPTURE_RATE site=TOP active_overlap_us=10895612 health_interval_us=10895612 valid_count_hz=100.04 irq_count_hz=99.95; count/window estimate, zero active denominator means unavailable
+I (23109) node_runtime: IMU_READ_STAGE site=TOE latest=complete status_seen=1 status=0x08 attempts=2016 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (23129) node_runtime: IMU_IRQ site=TOE enabled=1 observed_edges=2016 startup_edges=1 capture_edges=2015 suppressed_unarmed=0 edge_hz=99.49 serviced=2015 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=22257006; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (23149) node_runtime: IMU_IRQ_BUDGET site=TOE notify_claims=1956 notify_coalesced=60 stale_notifications=67 deferred_notifications=5 consumed_edges=2015 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (23169) node_runtime: IMU_CAPTURE_RATE site=TOE active_overlap_us=10895612 health_interval_us=10895612 valid_count_hz=99.49 irq_count_hz=99.49; count/window estimate, zero active denominator means unavailable
+I (23189) node_runtime: IMU_SERVICE event_wakes=2407 wake_hz=120.42 rate_basis=HEALTH_INTERVAL; loops below are 100Hz supervisory frames, not task wake count; cycle work excludes notification wait
+I (23209) node_runtime: IMU_TIMING loops=2027 loop_hz=100.04 tick_no_delay=1015 boundary=1015 imu_deadline_misses=0 work_over_10ms=0 cycle_max_us=6088 start_period_max_us=14999
+I (23219) node_runtime: IMU_FRAME_CAPTURE_RATE active_overlap_us=10895612 loop_count_hz=100.04; not an ODR or deadline guarantee
+I (23239) node_runtime: SOIL valid=41/41/41 error=0/0/0
+I (23239) node_runtime: I2C errors=0 lock_timeout=0 wait_interval_us=398691 wait_max_us=4858 held_interval_us=4648390 held_max_us=1651
+I (23249) node_runtime: I2C_DEVICE addr=0x68 req=4105 sdk=4105 err=0 timeout=0 state=0 max_call_us=1732 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (23269) node_runtime: I2C_DEVICE addr=0x69 req=4083 sdk=4083 err=0 timeout=0 state=0 max_call_us=1722 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (23289) node_runtime: I2C_DEVICE addr=0x48 req=494 sdk=494 err=0 timeout=0 state=0 max_call_us=5689 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (23289) node_runtime: I2C_CAUSE addr=0x68 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (23309) node_runtime: I2C_CAUSE addr=0x69 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (23319) node_runtime: I2C_CAUSE addr=0x48 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (23339) node_runtime: I2C_RETRY addr=0x68 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (23359) node_runtime: I2C_RETRY addr=0x69 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (23379) node_runtime: I2C_RETRY addr=0x48 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (23389) node_runtime: FLOW produced=4166 enqueued=4166 dequeued=4049 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=117 peak=128 rate_produced=205.59 rate_enqueued=205.59 rate_dequeued=194.85 rate_appended=194.76
+I (23409) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=4048 flush_accepted=4000 files_verified=0 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+I (23429) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+I (23439) node_runtime: SD_SPI_DIAG cmd24=1138/0 cmd18=8/0 cmd17=238/0 cmd13=1140/0 cmd12=8/0 post_cs=1/1 wr_busy_max_us=23733 last_fail=(cmd=52 stage=POST_CS_BUSY r1=0xff rx=82ffffff rc=0x107)
+I (23459) node_runtime: STORAGE_SCHED explicit_yields=139 sleep_us=694534 append_budget=32 wall_budget_us=50000 flush_rows=256 segment_rows=4000 queue_capacity=16384 readback_stride_rows=16; budget excludes queue wait, checked AFTER each I/O
+I (23479) node_runtime: SD_LATENCY op=append n=4048 p50_us=501..1000 p95_us=501..1000 p99_us=32001..64000 unbounded50_95_99=0/0/0 max_us=77640 over100ms=0 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (23499) node_runtime: SD_LATENCY op=flush_periodic n=15 p50_us=32001..64000 p95_us=100001..200000 p99_us=100001..200000 unbounded50_95_99=0/0/0 max_us=116504 over100ms=2 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+W (23519) node_runtime: SD_LONG_EVENT seq=5 op=close_begin start_us=21511501 end_us=21690120 wall_us=178619 q_before=10 q_after=49 rows=0 bytes=0 phase_seen=0 format_us=0 fwrite_us=0 fflush_us=0 fsync_us=0 catchups_before=0 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+W (23549) node_runtime: SD_LONG_EVENT seq=6 op=open start_us=21701487 end_us=22032592 wall_us=331105 q_before=51 q_after=118 rows=0 bytes=0 phase_seen=0 format_us=0 fwrite_us=0 fflush_us=0 fsync_us=0 catchups_before=0 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+I (23579) node_runtime: SD_EVENT_RING total=6 historical_evictions=0 context_errors=0 capacity=16; eviction != unseen gap
+I (23589) node_runtime: I2C_LOCK_OWNERSHIP takes=8682 gives=8682 local_timeouts=0 observed_acquire_to_before_give_max_us=1669 give_failures=0 metadata_errors=0; legacy held_max is SDK callback wall, not whole ownership; FreeRTOS priority inheritance enabled, runtime effect requires trace
+I (23609) node_runtime: STORAGE_PRESSURE sampled_high=0 threshold=384 resume=192 entries=0 recoveries=0 high_total_us=0 high_max_us=0 drops=0 late_samples=0 catchup_grants=4 catchup_at=128; at most one extra 32-row/50ms quota before blocked tick yield
+W (23629) node_runtime: SD_LAST_LONG_IO calls=6 op=open started_us=21701487 finished_us=22032592 wall_us=331105; last completed >=100ms, includes scheduling/wait; not full I/O history
+I (23649) node_runtime: SD_IO op=recover_inclusive calls=1 fail=0 total_us=836790 max_us=836790
+I (23659) node_runtime: SD_IO op=open calls=2 fail=0 total_us=830556 max_us=499451
+I (23669) node_runtime: SD_IO op=append calls=4048 fail=0 total_us=8317504 max_us=77640
+I (23669) node_runtime: SD_IO op=flush calls=15 fail=0 total_us=983901 max_us=116504
+I (23679) node_runtime: SD_IO op=close_begin calls=1 fail=0 total_us=178619 max_us=178619
+I (23689) node_runtime: SD_IO op=verify_4KiB calls=3 fail=0 total_us=113843 max_us=41848
+I (23699) node_runtime: SD_IO op=queue_wait calls=2261 fail=0 total_us=9283207 max_us=99986
+W (23709) node_runtime: SD_IO_IN_FLIGHT op=verify_4KiB age_us=19418
+I (23709) node_runtime: SD_PHASE op=format calls=4048 fail=0 total_us=1633531 max_us=708 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (23719) node_runtime: SD_PHASE op=fwrite calls=4054 fail=0 total_us=6494940 max_us=77080 bytes=529095; wall includes preemption/wait, not pure card or CPU time
+I (23749) node_runtime: SD_PHASE op=crc calls=4054 fail=0 total_us=68673 max_us=87 bytes=529095; wall includes preemption/wait, not pure card or CPU time
+I (23749) node_runtime: SD_PHASE op=fflush calls=17 fail=0 total_us=436630 max_us=69629 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (23769) node_runtime: SD_PHASE op=fsync calls=17 fail=0 total_us=622624 max_us=61586 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (23779) node_runtime: TASK_PROGRESS imu=2027 risk=440 alarm=1 slow=41 comm=0 storage=4070 health=3 risk_miss=0 alarm_qdrop=0
+I (23789) node_runtime: STACK_HWM_BYTES imu=1656 risk=2992 alarm=2264 slow=1856 comm=0 storage=5232 health=1756 (TBD-15)
+I (33029) node_runtime: SD_READBACK verified path=/sdcard/N0000500.CSV rows=4000 bytes=521818 crc32=eace4e3f checks=length,actual_rows,crc,eof (verified != power-loss proof)
+I (33809) node_runtime: DIAG_V6 mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC observed_us=33086593 window_us=10825118 risk=null calibration=NOT_READY event_bits=0x1c8 heap_free=6652036
+I (33819) node_runtime: CAPTURE started=1 stop_requested=0 producers_done=0x0 start_us=1986747 requested_stop_us=0 duration_s=0 storage_finished=0; do not disconnect before finalized/explicit blocked
+I (33839) node_runtime: IMU_TOP valid=3109 error=0 no_new_data=0 observed_hz=99.95 max_gap_us=15059 read_max_us=2932 rate_basis=HEALTH_INTERVAL
+I (33849) node_runtime: IMU_TOE valid=3092 error=0 no_new_data=0 observed_hz=99.40 max_gap_us=15121 read_max_us=2983 rate_basis=HEALTH_INTERVAL
+I (33859) node_runtime: IMU_READ_STAGE site=TOP latest=complete status_seen=1 status=0x08 attempts=3109 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (33879) node_runtime: IMU_IRQ site=TOP enabled=1 observed_edges=3110 startup_edges=1 capture_edges=3109 suppressed_unarmed=0 edge_hz=100.05 serviced=3108 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=33085636; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (33909) node_runtime: IMU_IRQ_BUDGET site=TOP notify_claims=2996 notify_coalesced=114 stale_notifications=30 deferred_notifications=1367 consumed_edges=3108 pending_edges=1; raw ISR edges retained, one read/site/frame including fallback
+I (33919) node_runtime: IMU_CAPTURE_RATE site=TOP active_overlap_us=10825118 health_interval_us=10825118 valid_count_hz=99.95 irq_count_hz=100.05; count/window estimate, zero active denominator means unavailable
+I (33949) node_runtime: IMU_READ_STAGE site=TOE latest=complete status_seen=1 status=0x08 attempts=3093 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (33959) node_runtime: IMU_IRQ site=TOE enabled=1 observed_edges=3093 startup_edges=1 capture_edges=3092 suppressed_unarmed=0 edge_hz=99.49 serviced=3092 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=33084960; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (33979) node_runtime: IMU_IRQ_BUDGET site=TOE notify_claims=3007 notify_coalesced=86 stale_notifications=110 deferred_notifications=5 consumed_edges=3092 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (33999) node_runtime: IMU_CAPTURE_RATE site=TOE active_overlap_us=10825118 health_interval_us=10825118 valid_count_hz=99.40 irq_count_hz=99.49; count/window estimate, zero active denominator means unavailable
+I (34019) node_runtime: IMU_SERVICE event_wakes=3729 wake_hz=122.12 rate_basis=HEALTH_INTERVAL; loops below are 100Hz supervisory frames, not task wake count; cycle work excludes notification wait
+I (34039) node_runtime: IMU_TIMING loops=3109 loop_hz=99.95 tick_no_delay=1563 boundary=1563 imu_deadline_misses=0 work_over_10ms=0 cycle_max_us=6088 start_period_max_us=15002
+I (34049) node_runtime: IMU_FRAME_CAPTURE_RATE active_overlap_us=10825118 loop_count_hz=99.95; not an ODR or deadline guarantee
+I (34069) node_runtime: SOIL valid=63/63/63 error=0/0/0
+I (34069) node_runtime: I2C errors=0 lock_timeout=0 wait_interval_us=414672 wait_max_us=7315 held_interval_us=4539751 held_max_us=1675
+I (34079) node_runtime: I2C_DEVICE addr=0x68 req=6269 sdk=6269 err=0 timeout=0 state=0 max_call_us=1736 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (34099) node_runtime: I2C_DEVICE addr=0x69 req=6236 sdk=6236 err=0 timeout=0 state=0 max_call_us=1739 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (34109) node_runtime: I2C_DEVICE addr=0x48 req=758 sdk=758 err=0 timeout=0 state=0 max_call_us=8027 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (34119) node_runtime: I2C_CAUSE addr=0x68 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (34139) node_runtime: I2C_CAUSE addr=0x69 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (34149) node_runtime: I2C_CAUSE addr=0x48 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (34169) node_runtime: I2C_RETRY addr=0x68 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (34189) node_runtime: I2C_RETRY addr=0x69 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (34199) node_runtime: I2C_RETRY addr=0x48 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (34219) node_runtime: FLOW produced=6391 enqueued=6391 dequeued=6364 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=27 peak=199 rate_produced=205.54 rate_enqueued=205.54 rate_dequeued=213.85 rate_appended=213.85
+I (34239) node_runtime: SD active=1 pending=0 verifying=0 append_accepted=6363 flush_accepted=6304 files_verified=1 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+I (34259) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+I (34269) node_runtime: SD_SPI_DIAG cmd24=1787/0 cmd18=128/0 cmd17=263/0 cmd13=1789/0 cmd12=128/0 post_cs=1/1 wr_busy_max_us=38856 last_fail=(cmd=52 stage=POST_CS_BUSY r1=0xff rx=82ffffff rc=0x107)
+I (34289) node_runtime: STORAGE_SCHED explicit_yields=219 sleep_us=1135063 append_budget=32 wall_budget_us=50000 flush_rows=256 segment_rows=4000 queue_capacity=16384 readback_stride_rows=16; budget excludes queue wait, checked AFTER each I/O
+I (34309) node_runtime: SD_LATENCY op=append n=6363 p50_us=251..500 p95_us=501..1000 p99_us=32001..64000 unbounded50_95_99=0/0/0 max_us=80994 over100ms=0 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (34329) node_runtime: SD_LATENCY op=flush_periodic n=24 p50_us=32001..64000 p95_us=100001..200000 p99_us=100001..200000 unbounded50_95_99=0/0/0 max_us=116504 over100ms=2 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (34349) node_runtime: SD_EVENT_RING total=6 historical_evictions=0 context_errors=0 capacity=16; eviction != unseen gap
+I (34359) node_runtime: I2C_LOCK_OWNERSHIP takes=13265 gives=13264 local_timeouts=0 observed_acquire_to_before_give_max_us=1692 give_failures=0 metadata_errors=0; legacy held_max is SDK callback wall, not whole ownership; FreeRTOS priority inheritance enabled, runtime effect requires trace
+I (34379) node_runtime: STORAGE_PRESSURE sampled_high=0 threshold=384 resume=192 entries=0 recoveries=0 high_total_us=0 high_max_us=0 drops=0 late_samples=0 catchup_grants=71 catchup_at=128; at most one extra 32-row/50ms quota before blocked tick yield
+I (34409) node_runtime: SD_IO op=recover_inclusive calls=1 fail=0 total_us=836790 max_us=836790
+I (34409) node_runtime: SD_IO op=open calls=2 fail=0 total_us=830556 max_us=499451
+I (34419) node_runtime: SD_IO op=append calls=6363 fail=0 total_us=13014100 max_us=80994
+I (34429) node_runtime: SD_IO op=flush calls=24 fail=0 total_us=1436463 max_us=116504
+I (34439) node_runtime: SD_IO op=close_begin calls=1 fail=0 total_us=178619 max_us=178619
+I (34439) node_runtime: SD_IO op=verify_4KiB calls=129 fail=0 total_us=5182531 max_us=76686
+I (34449) node_runtime: SD_IO op=queue_wait calls=2261 fail=0 total_us=9283207 max_us=99986
+W (34459) node_runtime: SD_IO_IN_FLIGHT op=append age_us=1214
+I (34469) node_runtime: SD_PHASE op=format calls=6363 fail=0 total_us=2436916 max_us=708 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (34479) node_runtime: SD_PHASE op=fwrite calls=6369 fail=0 total_us=10301264 max_us=80636 bytes=835216; wall includes preemption/wait, not pure card or CPU time
+I (34489) node_runtime: SD_PHASE op=crc calls=6369 fail=0 total_us=103876 max_us=87 bytes=835216; wall includes preemption/wait, not pure card or CPU time
+I (34509) node_runtime: SD_PHASE op=fflush calls=26 fail=0 total_us=566028 max_us=69629 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (34519) node_runtime: SD_PHASE op=fsync calls=26 fail=0 total_us=945387 max_us=73816 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (34529) node_runtime: TASK_PROGRESS imu=3109 risk=657 alarm=1 slow=63 comm=0 storage=6520 health=4 risk_miss=0 alarm_qdrop=0
+I (34549) node_runtime: STACK_HWM_BYTES imu=1656 risk=2992 alarm=2264 slow=1856 comm=0 storage=5232 health=1756 (TBD-15)
+I (41869) node_runtime: SD_VERIFY_BEGIN path=/sdcard/N0000501.CSV rows=4000 bytes=534628 crc32=ae175b08 quantum=4096 subread=4096; not VERIFIED yet
+I (42219) node_runtime: SD_FILE /sdcard/N0000502.CSV engineering diagnostic; replay may retain acquisition_index
+I (44559) node_runtime: DIAG_V6 mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC observed_us=43831479 window_us=10744886 risk=null calibration=NOT_READY event_bits=0x1c8 heap_free=6652036
+I (44559) node_runtime: CAPTURE started=1 stop_requested=0 producers_done=0x0 start_us=1986747 requested_stop_us=0 duration_s=0 storage_finished=0; do not disconnect before finalized/explicit blocked
+I (44579) node_runtime: IMU_TOP valid=4184 error=0 no_new_data=0 observed_hz=100.05 max_gap_us=15059 read_max_us=2932 rate_basis=HEALTH_INTERVAL
+I (44589) node_runtime: IMU_TOE valid=4161 error=0 no_new_data=0 observed_hz=99.49 max_gap_us=15121 read_max_us=2983 rate_basis=HEALTH_INTERVAL
+I (44609) node_runtime: IMU_READ_STAGE site=TOP latest=complete status_seen=1 status=0x08 attempts=4184 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (44629) node_runtime: IMU_IRQ site=TOP enabled=1 observed_edges=4185 startup_edges=1 capture_edges=4184 suppressed_unarmed=0 edge_hz=100.05 serviced=4183 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=43828363; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (44639) node_runtime: IMU_IRQ_BUDGET site=TOP notify_claims=4035 notify_coalesced=150 stale_notifications=40 deferred_notifications=1848 consumed_edges=4183 pending_edges=1; raw ISR edges retained, one read/site/frame including fallback
+I (44669) node_runtime: IMU_CAPTURE_RATE site=TOP active_overlap_us=10744886 health_interval_us=10744886 valid_count_hz=100.05 irq_count_hz=100.05; count/window estimate, zero active denominator means unavailable
+I (44679) node_runtime: IMU_READ_STAGE site=TOE latest=complete status_seen=1 status=0x08 attempts=4161 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (44699) node_runtime: IMU_IRQ site=TOE enabled=1 observed_edges=4161 startup_edges=1 capture_edges=4160 suppressed_unarmed=0 edge_hz=99.40 serviced=4160 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=43822434; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (44719) node_runtime: IMU_IRQ_BUDGET site=TOE notify_claims=4050 notify_coalesced=111 stale_notifications=149 deferred_notifications=6 consumed_edges=4160 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (44739) node_runtime: IMU_CAPTURE_RATE site=TOE active_overlap_us=10744886 health_interval_us=10744886 valid_count_hz=99.49 irq_count_hz=99.40; count/window estimate, zero active denominator means unavailable
+I (44759) node_runtime: IMU_SERVICE event_wakes=4944 wake_hz=113.08 rate_basis=HEALTH_INTERVAL; loops below are 100Hz supervisory frames, not task wake count; cycle work excludes notification wait
+I (44779) node_runtime: IMU_TIMING loops=4183 loop_hz=99.95 tick_no_delay=2052 boundary=2052 imu_deadline_misses=0 work_over_10ms=0 cycle_max_us=6088 start_period_max_us=15002
+I (44799) node_runtime: IMU_FRAME_CAPTURE_RATE active_overlap_us=10744886 loop_count_hz=99.95; not an ODR or deadline guarantee
+I (44809) node_runtime: SOIL valid=84/84/84 error=0/0/0
+I (44809) node_runtime: I2C errors=0 lock_timeout=0 wait_interval_us=395039 wait_max_us=7315 held_interval_us=4556347 held_max_us=1675
+I (44819) node_runtime: I2C_DEVICE addr=0x68 req=8419 sdk=8419 err=0 timeout=0 state=0 max_call_us=1736 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (44839) node_runtime: I2C_DEVICE addr=0x69 req=8373 sdk=8373 err=0 timeout=0 state=0 max_call_us=1742 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (44849) node_runtime: I2C_DEVICE addr=0x48 req=1010 sdk=1010 err=0 timeout=0 state=0 max_call_us=8027 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (44869) node_runtime: I2C_CAUSE addr=0x68 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (44879) node_runtime: I2C_CAUSE addr=0x69 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (44899) node_runtime: I2C_CAUSE addr=0x48 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (44909) node_runtime: I2C_RETRY addr=0x68 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (44929) node_runtime: I2C_RETRY addr=0x69 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (44949) node_runtime: I2C_RETRY addr=0x48 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (44959) node_runtime: FLOW produced=8597 enqueued=8597 dequeued=8471 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=126 peak=199 rate_produced=205.31 rate_enqueued=205.31 rate_dequeued=196.09 rate_appended=196.09
+I (44989) node_runtime: SD active=1 pending=0 verifying=1 append_accepted=8470 flush_accepted=8256 files_verified=1 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+I (44999) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+I (45009) node_runtime: SD_SPI_DIAG cmd24=2385/0 cmd18=163/0 cmd17=380/0 cmd13=2387/0 cmd12=163/0 post_cs=1/1 wr_busy_max_us=38856 last_fail=(cmd=52 stage=POST_CS_BUSY r1=0xff rx=82ffffff rc=0x107)
+I (45029) node_runtime: STORAGE_SCHED explicit_yields=300 sleep_us=1536728 append_budget=32 wall_budget_us=50000 flush_rows=256 segment_rows=4000 queue_capacity=16384 readback_stride_rows=16; budget excludes queue wait, checked AFTER each I/O
+I (45049) node_runtime: SD_LATENCY op=append n=8470 p50_us=251..500 p95_us=501..1000 p99_us=32001..64000 unbounded50_95_99=0/0/0 max_us=80994 over100ms=0 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (45069) node_runtime: SD_LATENCY op=flush_periodic n=31 p50_us=32001..64000 p95_us=100001..200000 p99_us=100001..200000 unbounded50_95_99=0/0/0 max_us=116504 over100ms=2 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+W (45089) node_runtime: SD_LONG_EVENT seq=7 op=close_begin start_us=40935933 end_us=41151372 wall_us=215439 q_before=1 q_after=48 rows=0 bytes=0 phase_seen=0 format_us=0 fwrite_us=0 fflush_us=0 fsync_us=0 catchups_before=71 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+W (45119) node_runtime: SD_LONG_EVENT seq=8 op=open start_us=41161488 end_us=41492433 wall_us=330945 q_before=50 q_after=116 rows=0 bytes=0 phase_seen=0 format_us=0 fwrite_us=0 fflush_us=0 fsync_us=0 catchups_before=71 next_action=3 core=0 priority=3 ok=1 cpu_time_available=0; queue endpoints sampled, nested recover overlaps open
+I (45149) node_runtime: SD_EVENT_RING total=8 historical_evictions=0 context_errors=0 capacity=16; eviction != unseen gap
+I (45159) node_runtime: I2C_LOCK_OWNERSHIP takes=17803 gives=17802 local_timeouts=0 observed_acquire_to_before_give_max_us=1692 give_failures=0 metadata_errors=0; legacy held_max is SDK callback wall, not whole ownership; FreeRTOS priority inheritance enabled, runtime effect requires trace
+I (45189) node_runtime: STORAGE_PRESSURE sampled_high=0 threshold=384 resume=192 entries=0 recoveries=0 high_total_us=0 high_max_us=0 drops=0 late_samples=0 catchup_grants=85 catchup_at=128; at most one extra 32-row/50ms quota before blocked tick yield
+W (45209) node_runtime: SD_LAST_LONG_IO calls=8 op=open started_us=41161488 finished_us=41492433 wall_us=330945; last completed >=100ms, includes scheduling/wait; not full I/O history
+I (45219) node_runtime: SD_IO op=recover_inclusive calls=1 fail=0 total_us=836790 max_us=836790
+I (45229) node_runtime: SD_IO op=open calls=3 fail=0 total_us=1161501 max_us=499451
+I (45239) node_runtime: SD_IO op=append calls=8470 fail=0 total_us=17516386 max_us=80994
+I (45249) node_runtime: SD_IO op=flush calls=31 fail=0 total_us=1851738 max_us=116504
+I (45259) node_runtime: SD_IO op=close_begin calls=2 fail=0 total_us=394058 max_us=215439
+I (45259) node_runtime: SD_IO op=verify_4KiB calls=159 fail=0 total_us=6340995 max_us=76686
+I (45269) node_runtime: SD_IO op=queue_wait calls=3131 fail=0 total_us=12765067 max_us=99986
+W (45289) node_runtime: SD_IO_IN_FLIGHT op=append age_us=26630
+I (45289) node_runtime: SD_PHASE op=format calls=8470 fail=0 total_us=3271671 max_us=708 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (45299) node_runtime: SD_PHASE op=fwrite calls=8479 fail=0 total_us=13874584 max_us=80636 bytes=1120728; wall includes preemption/wait, not pure card or CPU time
+I (45309) node_runtime: SD_PHASE op=crc calls=8479 fail=0 total_us=139613 max_us=110 bytes=1120728; wall includes preemption/wait, not pure card or CPU time
+I (45329) node_runtime: SD_PHASE op=fflush calls=34 fail=0 total_us=748701 max_us=69629 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (45339) node_runtime: SD_PHASE op=fsync calls=34 fail=0 total_us=1232034 max_us=73816 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (45349) node_runtime: TASK_PROGRESS imu=4183 risk=871 alarm=1 slow=84 comm=0 storage=8666 health=5 risk_miss=0 alarm_qdrop=0
+I (45369) node_runtime: STACK_HWM_BYTES imu=1656 risk=2992 alarm=2264 slow=1856 comm=0 storage=5232 health=1756 (TBD-15)
+I (52739) node_runtime: SD_READBACK verified path=/sdcard/N0000501.CSV rows=4000 bytes=534628 crc32=ae175b08 checks=length,actual_rows,crc,eof (verified != power-loss proof)
+I (55379) node_runtime: DIAG_V6 mode=ACQUISITION_DIAGNOSTIC source=REAL_SENSOR_DIAGNOSTIC observed_us=54651475 window_us=10819996 risk=null calibration=NOT_READY event_bits=0x1c8 heap_free=6652036
+I (55379) node_runtime: CAPTURE started=1 stop_requested=0 producers_done=0x0 start_us=1986747 requested_stop_us=0 duration_s=0 storage_finished=0; do not disconnect before finalized/explicit blocked
+I (55399) node_runtime: IMU_TOP valid=5266 error=0 no_new_data=0 observed_hz=100.00 max_gap_us=15059 read_max_us=2932 rate_basis=HEALTH_INTERVAL
+I (55409) node_runtime: IMU_TOE valid=5237 error=0 no_new_data=0 observed_hz=99.45 max_gap_us=15121 read_max_us=2983 rate_basis=HEALTH_INTERVAL
+I (55429) node_runtime: IMU_READ_STAGE site=TOP latest=complete status_seen=1 status=0x08 attempts=5266 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (55439) node_runtime: IMU_IRQ site=TOP enabled=1 observed_edges=5267 startup_edges=1 capture_edges=5266 suppressed_unarmed=0 edge_hz=100.00 serviced=5265 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=54650710; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (55459) node_runtime: IMU_IRQ_BUDGET site=TOP notify_claims=5073 notify_coalesced=194 stale_notifications=57 deferred_notifications=2271 consumed_edges=5265 pending_edges=1; raw ISR edges retained, one read/site/frame including fallback
+I (55489) node_runtime: IMU_CAPTURE_RATE site=TOP active_overlap_us=10819996 health_interval_us=10819996 valid_count_hz=100.00 irq_count_hz=100.00; count/window estimate, zero active denominator means unavailable
+I (55509) node_runtime: IMU_READ_STAGE site=TOE latest=complete status_seen=1 status=0x08 attempts=5237 status_fail=0 ready_raw_fail=0 invalid_raw=0 empty=0
+I (55519) node_runtime: IMU_IRQ site=TOE enabled=1 observed_edges=5238 startup_edges=1 capture_edges=5237 suppressed_unarmed=0 edge_hz=99.54 serviced=5237 irq_empty=0 fallback=1 coalesced_edges=0 last_edge_us=54650392; disabled GPIO edges unobservable; latched edges cannot count hidden overruns
+I (55539) node_runtime: IMU_IRQ_BUDGET site=TOE notify_claims=5089 notify_coalesced=149 stale_notifications=194 deferred_notifications=15 consumed_edges=5237 pending_edges=0; raw ISR edges retained, one read/site/frame including fallback
+I (55559) node_runtime: IMU_CAPTURE_RATE site=TOE active_overlap_us=10819996 health_interval_us=10819996 valid_count_hz=99.45 irq_count_hz=99.54; count/window estimate, zero active denominator means unavailable
+I (55579) node_runtime: IMU_SERVICE event_wakes=6163 wake_hz=112.66 rate_basis=HEALTH_INTERVAL; loops below are 100Hz supervisory frames, not task wake count; cycle work excludes notification wait
+I (55599) node_runtime: IMU_TIMING loops=5265 loop_hz=100.00 tick_no_delay=2544 boundary=2544 imu_deadline_misses=0 work_over_10ms=0 cycle_max_us=6088 start_period_max_us=15004
+I (55619) node_runtime: IMU_FRAME_CAPTURE_RATE active_overlap_us=10819996 loop_count_hz=100.00; not an ODR or deadline guarantee
+I (55629) node_runtime: SOIL valid=106/106/106 error=0/0/0
+I (55629) node_runtime: I2C errors=0 lock_timeout=0 wait_interval_us=410916 wait_max_us=7315 held_interval_us=4557580 held_max_us=1675
+I (55639) node_runtime: I2C_DEVICE addr=0x68 req=10583 sdk=10583 err=0 timeout=0 state=0 max_call_us=1736 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (55659) node_runtime: I2C_DEVICE addr=0x69 req=10526 sdk=10526 err=0 timeout=0 state=0 max_call_us=1742 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (55669) node_runtime: I2C_DEVICE addr=0x48 req=1274 sdk=1274 err=0 timeout=0 state=0 max_call_us=8027 last_fail=W/0x00/0 err=0 sdk_entered=0 fail_us=0
+I (55689) node_runtime: I2C_CAUSE addr=0x68 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (55699) node_runtime: I2C_CAUSE addr=0x69 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (55709) node_runtime: I2C_CAUSE addr=0x48 sdk_err=0 local_err=0 sdk_state=0 local_state=0 pads_before=-1/-1 pads_after=-1/-1 probe=0 probe_error=0; pads are not a waveform
+I (55729) node_runtime: I2C_RETRY addr=0x68 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (55749) node_runtime: I2C_RETRY addr=0x69 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (55769) node_runtime: I2C_RETRY addr=0x48 first_errors=0 first_259=0 attempts=0 recovered=0 failed=0 retry_sdk=0 last=R/0x00/0 original=0 result=0 policy=SAFE_READ_ONCE; recovered is SDK read, not sample PASS
+I (55789) node_runtime: FLOW produced=10821 enqueued=10821 dequeued=10816 queue_drop=0 index_exhausted=0 internal_drop=0 storage_disabled=0 q=5 peak=201 rate_produced=205.55 rate_enqueued=205.55 rate_dequeued=216.73 rate_appended=216.82
+I (55809) node_runtime: SD active=1 pending=1 verifying=0 append_accepted=10816 flush_accepted=10560 files_verified=2 errors=0 uncertain=0 replay=0 verify_backpressure=0 (verified != power-loss proof)
+I (55819) node_runtime: SD_FAILURE write=0 flush=0 verify=0 open=0 recovery=0 unavailable_drop=0
+I (55829) node_runtime: SD_SPI_DIAG cmd24=3054/0 cmd18=259/0 cmd17=400/0 cmd13=3056/0 cmd12=259/0 post_cs=1/1 wr_busy_max_us=38856 last_fail=(cmd=52 stage=POST_CS_BUSY r1=0xff rx=82ffffff rc=0x107)
+I (55849) node_runtime: STORAGE_SCHED explicit_yields=380 sleep_us=1915784 append_budget=32 wall_budget_us=50000 flush_rows=256 segment_rows=4000 queue_capacity=16384 readback_stride_rows=16; budget excludes queue wait, checked AFTER each I/O
+I (55869) node_runtime: SD_LATENCY op=append n=10816 p50_us=251..500 p95_us=501..1000 p99_us=32001..64000 unbounded50_95_99=0/0/0 max_us=80994 over100ms=0 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (55889) node_runtime: SD_LATENCY op=flush_periodic n=40 p50_us=32001..64000 p95_us=64001..100000 p99_us=100001..200000 unbounded50_95_99=0/0/0 max_us=116504 over100ms=2 over300ms=0 over500ms=0; histogram intervals; CPU time unavailable
+I (55909) node_runtime: SD_EVENT_RING total=8 historical_evictions=0 context_errors=0 capacity=16; eviction != unseen gap
+I (55919) node_runtime: I2C_LOCK_OWNERSHIP takes=22384 gives=22383 local_timeouts=0 observed_acquire_to_before_give_max_us=1692 give_failures=0 metadata_errors=0; legacy held_max is SDK callback wall, not whole ownership; FreeRTOS priority inheritance enabled, runtime effect requires trace
+I (55949) node_runtime: STORAGE_PRESSURE sampled_high=0 threshold=384 resume=192 entries=0 recoveries=0 high_total_us=0 high_max_us=0 drops=0 late_samples=0 catchup_grants=139 catchup_at=128; at most one extra 32-row/50ms quota before blocked tick yield
+I (55969) node_runtime: SD_IO op=recover_inclusive calls=1 fail=0 total_us=836790 max_us=836790
+I (55979) node_runtime: SD_IO op=open calls=3 fail=0 total_us=1161501 max_us=499451
+I (55979) node_runtime: SD_IO op=append calls=10816 fail=0 total_us=22383661 max_us=80994
+I (55989) node_runtime: SD_IO op=flush calls=40 fail=0 total_us=2391994 max_us=116504
+I (55999) node_runtime: SD_IO op=close_begin calls=2 fail=0 total_us=394058 max_us=215439
+I (56009) node_runtime: SD_IO op=verify_4KiB calls=261 fail=0 total_us=10424142 max_us=76686
+I (56019) node_runtime: SD_IO op=queue_wait calls=3317 fail=0 total_us=13513202 max_us=99986
+W (56019) node_runtime: SD_IO_IN_FLIGHT op=flush age_us=28299
+I (56029) node_runtime: SD_PHASE op=format calls=10816 fail=0 total_us=4130261 max_us=718 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (56039) node_runtime: SD_PHASE op=fwrite calls=10825 fail=0 total_us=17790706 max_us=80636 bytes=1438309; wall includes preemption/wait, not pure card or CPU time
+I (56059) node_runtime: SD_PHASE op=crc calls=10825 fail=0 total_us=176513 max_us=110 bytes=1438309; wall includes preemption/wait, not pure card or CPU time
+I (56069) node_runtime: SD_PHASE op=fflush calls=43 fail=0 total_us=952208 max_us=69629 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (56079) node_runtime: SD_PHASE op=fsync calls=43 fail=0 total_us=1568400 max_us=73816 bytes=0; wall includes preemption/wait, not pure card or CPU time
+I (56099) node_runtime: TASK_PROGRESS imu=5265 risk=1088 alarm=1 slow=106 comm=0 storage=11123 health=6 risk_miss=0 alarm_qdrop=0
+I (56109) node_runtime: STACK_HWM_BYTES imu=1656 risk=2992 alarm=2264 slow=1856 comm=0 storage=5232 health=1756 (TBD-15)
+I (61339) node_runtime: SD_VERIFY_BEGIN path=/sdcard/N0000502.CSV rows=4000 bytes=543216 crc32=f13817c1 quantum=4096 subread=4096; not VERIFIED yet
+I (61669) node_runtime: SD_FILE /sdcard/N0000503.CSV engineering diagnostic; replay may retain acquisition_index

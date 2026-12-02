@@ -1,4 +1,5 @@
 #include "node/diagnostic_log.hpp"
+#include <array>
 #include <cerrno>
 #include <cinttypes>
 #include <cstdarg>
@@ -12,19 +13,20 @@
 
 namespace node::storage {
 namespace {
-constexpr std::uint32_t nibble[16] = {
-    0x00000000U, 0x1db71064U, 0x3b6e20c8U, 0x26d930acU,
-    0x76dc4190U, 0x6b6b51f4U, 0x4db26158U, 0x5005713cU,
-    0xedb88320U, 0xf00f9344U, 0xd6d6a3e8U, 0xcb61b38cU,
-    0x9b64c2b0U, 0x86d3d2d4U, 0xa00ae278U, 0xbdbdf21cU};
+constexpr auto crc_table = [] {
+    std::array<std::uint32_t, 256> table{};
+    for (std::uint32_t byte = 0; byte < table.size(); ++byte) {
+        auto value = byte;
+        for (unsigned bit = 0; bit < 8; ++bit) {
+            value = (value >> 1) ^ ((value & 1U) ? 0xedb88320U : 0U);
+        }
+        table[byte] = value;
+    }
+    return table;
+}();
 std::uint32_t update_crc(std::uint32_t crc, const char* p, std::size_t n) {
     for (std::size_t i = 0; i < n; ++i) {
-        crc ^= static_cast<unsigned char>(p[i]);
-        // Standard reflected CRC-32, two four-bit lookups per byte. The 64-byte
-        // read-only table avoids eight conditional bit rounds per CSV byte.
-
-        crc = (crc >> 4) ^ nibble[crc & 15U];
-        crc = (crc >> 4) ^ nibble[crc & 15U];
+        crc = (crc >> 8) ^ crc_table[(crc ^ static_cast<unsigned char>(p[i])) & 0xffU];
     }
     return crc;
 }
