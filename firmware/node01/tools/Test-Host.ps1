@@ -40,7 +40,7 @@ $storageTest = Join-Path $testBuild 'storage_test.exe'
     -Icomponents/node_storage/include -Ibuild-v01/config -I $sdkInclude `
     tests/storage_test.cpp components/node_storage/diagnostic_log.cpp -o $storageTest
 if ($LASTEXITCODE -ne 0) { throw 'Storage host compilation failed' }
-& $storageTest (Join-Path $testBuild ('storage-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')))
+& $storageTest (Join-Path $BuildDirectory ('storage-' + (Get-Date -Format 'yyyyMMdd-HHmmss-fff')))
 if ($LASTEXITCODE -ne 0) { throw "Storage tests failed: $LASTEXITCODE" }
 Write-Output 'HOST_STORAGE_TEST_PASS (TEST_ONLY host filesystem; not MicroSD hardware)'
 $telemetryTest = Join-Path $testBuild 'telemetry_test.exe'
@@ -263,3 +263,9 @@ $toeProtocolTest = Join-Path $testBuild 'toe_bench_protocol_test.exe'
 if ($LASTEXITCODE -ne 0) { throw 'TOE bench protocol test compilation failed' }
 & $toeProtocolTest
 if ($LASTEXITCODE -ne 0) { throw "TOE bench protocol tests failed: $LASTEXITCODE" }
+$gateTest = Join-Path $testBuild 'ota_health_gate_test.exe'
+& $Compiler -std=c++17 -Wall -Wextra -Werror -pedantic -Icomponents/node_reliability/include tests/ota_health_gate_test.cpp -o $gateTest
+if ($LASTEXITCODE -ne 0) { throw 'OTA health gate compilation failed' }
+& $gateTest
+if ($LASTEXITCODE -ne 0) { throw 'OTA health gate tests failed' }
+Write-Output 'HOST_OTA_HEALTH_GATE_PASS'

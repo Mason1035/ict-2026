@@ -69,6 +69,8 @@
 #ifdef CONFIG_NODE01_TOE_BENCH_QUEUE_SD
 #include "driver/sdspi_host.h"
 #endif
+#include <algorithm>
+#include "node/reliability.hpp"
 
 namespace node::runtime {
 namespace {
@@ -127,6 +129,9 @@ std::atomic<std::uint32_t> imu_event_wakes{0};
 std::array<std::atomic<std::uint32_t>, 2> imu_irq_consumed{}, imu_irq_stale{}, imu_irq_deferred{};
 std::atomic<std::uint32_t> i2c_busy_us{0}, i2c_max_transfer_us{0};
 std::atomic<std::uint32_t> i2c_lock_wait_us{0}, i2c_lock_wait_max_us{0};
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+std::atomic<bool> telemetry_enqueued{false};
+#endif
 std::array<TaskHandle_t, count> handles{};
 std::array<std::atomic<std::uint32_t>, count> progress{};
 std::atomic<std::uint32_t> queue_overflows{0}, i2c_errors{0}, i2c_timeouts{0};
@@ -979,6 +984,9 @@ void comm_task(void*) {
             drivers::timing::guarded_wait_ticks(config::startup_timeout_ms + 2000U, configTICK_RATE_HZ));
     }
 #endif
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+    while (!reliability::network_allowed()) vTaskDelay(pdMS_TO_TICKS(100));
+#endif
     static comm::Network network;
     const auto init = network.start();
     if (init != ESP_OK) ESP_LOGE(tag, "COMM_BLOCKED %s; network remains disabled; sampling continues", esp_err_to_name(init));
@@ -1003,6 +1011,9 @@ void comm_task(void*) {
         network.poll({}, false);
 #else
         network.poll(sensor_snapshot(), (system_events() & event::SD_OK) != 0);
+#endif
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+        telemetry_enqueued.store(network.enqueued() >= 1);
 #endif
         set_observed(event::WIFI_UP, network.wifi_up());
         set_observed(event::MQTT_UP, network.mqtt_up());
@@ -1698,6 +1709,18 @@ void storage_task(void*) {
             portENTER_CRITICAL(&snapshot_lock); experiment_session.finalizing(true,true,false); portEXIT_CRITICAL(&snapshot_lock);
 #endif
         }
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+        if (capture.stop_requested && !config::storage_required_for_capture &&
+                !writer.active() && !writer.has_pending() && !writer.verification_active() &&
+                writer.stats().append_accepted == 0) {
+            portENTER_CRITICAL(&snapshot_lock);
+            storage_observation = {writer.stats(), writer.active(), writer.has_pending(), writer.verification_active(), writer.finished(), log.timings()};
+            portEXIT_CRITICAL(&snapshot_lock);
+            mark_progress(TaskId::Storage);
+            vTaskDelay(pdMS_TO_TICKS(100));
+            continue;
+        }
+#endif
         const auto prior_errors = writer.stats().errors;
         writer.step(uptime_ms());
 #ifdef CONFIG_NODE01_SANDBOX_EXPERIMENT
@@ -1902,6 +1925,58 @@ void export_toe_trace(const policy::CaptureObservation& capture, const IrqObserv
     if (toe_status_trace.first_error_seq) print_toe_request("error", toe_status_trace.first_error);
     for (std::size_t i = 0; i < toe_status_trace.after_count; ++i) print_toe_request("after", toe_status_trace.after[i]);
     ESP_LOGI(tag, "TOE_TRACE_END schema=1 experiment_id=%s", experiment_id);
+}
+#endif
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+std::atomic<bool> task_stalled{false};
+bool maintenance_stop() {
+    const auto now = static_cast<uint64_t>(esp_timer_get_time());
+    portENTER_CRITICAL(&snapshot_lock);
+    const bool ok = capture_window.request_stop(now) || capture_window.observation().stop_requested;
+    portEXIT_CRITICAL(&snapshot_lock);
+    return ok;
+}
+bool storage_closed() {
+    portENTER_CRITICAL(&snapshot_lock);
+    const bool drained_producers = capture_window.drained_producers(producer_mask);
+    const auto obs = storage_observation;
+    portEXIT_CRITICAL(&snapshot_lock);
+    if (!drained_producers) return false;
+    const bool strict_sd_done = obs.finished && !obs.active && !obs.pending && !obs.verifying &&
+        !obs.stats.verification_abandoned && !obs.stats.errors;
+    if (strict_sd_done && uxQueueMessagesWaiting(storage_queue) == 0) return true;
+    return !config::storage_required_for_capture && !obs.active &&
+        !obs.pending && !obs.verifying && obs.stats.append_accepted == 0;
+}
+void sample_health() {
+    if (!reliability::pending()) return;
+    const auto bits = xEventGroupGetBits(events);
+    constexpr auto mask = event::IMU_TOP_OK | event::IMU_TOE_OK | event::SOIL_OK;
+    reliability::Health h{};
+    h.sensors = (bits & mask) == mask;
+    h.aborted = bits & startup_aborted;
+#ifdef CONFIG_NODE01_NETWORK_ENABLE
+    h.network_required = true;
+#endif
+    h.wifi = bits & event::WIFI_UP;
+    h.mqtt = bits & event::MQTT_UP;
+    h.enqueued = telemetry_enqueued.load();
+    h.heap = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    h.stack = UINT32_MAX;
+    for (const auto handle : handles) {
+        if (handle) h.stack = std::min<unsigned>(h.stack, uxTaskGetStackHighWaterMark(handle));
+    }
+    static std::array<uint32_t, count> last_count{};
+    static std::array<uint64_t, count> last_change{};
+    const auto now = uptime_ms();
+    for (unsigned i = 0; i < count; ++i) {
+        if (!handles[i] || i == index(TaskId::Alarm) || i == index(TaskId::UiHealth)) continue;
+        const auto current = progress[i].load();
+        if (!last_change[i] || current != last_count[i]) { last_change[i] = now; last_count[i] = current; }
+        if (now - last_change[i] >= config::progress_stall_ms) h.stalled = true;
+    }
+    h.stalled = h.stalled || task_stalled.load();
+    reliability::observe(h);
 }
 #endif
 void health_task(void*) {
@@ -2252,8 +2327,12 @@ void health_task(void*) {
 #endif
             !(i == index(TaskId::Imu) && (capture.producers_done & producer_imu)) &&
             !(i == index(TaskId::SlowSensor) && (capture.producers_done & producer_slow)) &&
-            watches[i].observe(cycles[i], now_us/1000, config::progress_stall_ms, i == index(TaskId::Alarm)))
+            watches[i].observe(cycles[i], now_us/1000, config::progress_stall_ms, i == index(TaskId::Alarm))) {
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+                task_stalled = true;
+#endif
                 ESP_LOGE(tag, "TASK_NO_PROGRESS task=%s; liveness only, no unconditional watchdog feed", config::tasks[i].name);
+            }
 #ifdef CONFIG_NODE01_TOE_STATUS_TRACE
         const auto toe_state = experiment_observation().state;
         if (!toe_trace_exported && capture.started && capture.requested_stop_us >= capture.started_us &&
@@ -2274,7 +2353,16 @@ void health_task(void*) {
             if (finite_output.pending()) { vTaskDelay(1); continue; }
         }
 #endif
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+        for (unsigned ms = 0; ms < config::health_period_ms && reliability::pending(); ms += 200) {
+            sample_health();
+            vTaskDelay(pdMS_TO_TICKS(200));
+            if (!reliability::pending()) break;
+        }
+        if (!reliability::pending()) vTaskDelay(pdMS_TO_TICKS(config::health_period_ms));
+#else
         vTaskDelay(pdMS_TO_TICKS(config::health_period_ms));
+#endif
     }
 }
 void cleanup_failed_start() {
@@ -2418,6 +2506,11 @@ esp_err_t start() {
         ESP_LOGW(tag, "IMU_DRDY_SETUP %s GPIO_TOP=%d GPIO_TOE=%d; ODR100; registered pins remain disabled until per-site init/readback/status clear; IRQ rate != sample rate; fallback=%s",
             esp_err_to_name(irq_result), board::pin::imu_top_int1, board::pin::imu_toe_int1, imu_irqs_ready ? "timeout_counted" : "POLLING_ONLY");
     }
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+    if (reliability::start_console({maintenance_stop, storage_closed}) != ESP_OK) { cleanup_failed_start(); return ESP_ERR_NO_MEM; }
+#elif defined(CONFIG_NODE01_FAULT_INJECT_TEST_ONLY)
+    if (reliability::start_console({nullptr, nullptr}) != ESP_OK) { cleanup_failed_start(); return ESP_ERR_NO_MEM; }
+#endif
     started = true;
     xEventGroupSetBits(events, runtime_ready);
     return ESP_OK;

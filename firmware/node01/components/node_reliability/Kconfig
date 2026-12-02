@@ -1,0 +1,14 @@
+menu "NODE-01 reliability"
+config NODE01_CORE_DUMP
+    bool "Inspect retained flash core dump on boot"
+    depends on ESP_COREDUMP_ENABLE_TO_FLASH && ESP_COREDUMP_DATA_FORMAT_ELF
+    default n
+config NODE01_RELIABILITY_OTA
+    bool "Enable rollback health gate and local OTA maintenance"
+    depends on NODE01_CORE_DUMP && BOOTLOADER_APP_ROLLBACK_ENABLE && !NODE01_SANDBOX_EXPERIMENT && !NODE01_DIAG_TOE_BENCH
+    default n
+config NODE01_FAULT_INJECT_TEST_ONLY
+    bool "Dedicated local panic injection fixture (TEST ONLY)"
+    depends on NODE01_CORE_DUMP && !NODE01_RELIABILITY_OTA && !NODE01_SANDBOX_EXPERIMENT && !NODE01_DIAG_TOE_BENCH
+    default n
+endmenu

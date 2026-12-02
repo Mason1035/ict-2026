@@ -4,10 +4,17 @@
 #include "esp_log.h"
 #include "esp_system.h"
 #include <cstdio>
+#include "node/reliability.hpp"
 
 extern "C" void app_main() {
     constexpr const char* tag = "NODE-01";
     ESP_ERROR_CHECK(node::board::prepare_unverified_outputs());
+#ifdef CONFIG_NODE01_CORE_DUMP
+    node::reliability::inspect_coredump_on_boot();
+#endif
+#ifdef CONFIG_NODE01_RELIABILITY_OTA
+    node::reliability::inspect_ota_on_boot();
+#endif
     const auto* app = esp_app_get_description();
     ESP_LOGI(tag, "Zhishao disaster prevention / NODE-01 firmware=%s ESP-IDF=%s",
              app->version, esp_get_idf_version());
