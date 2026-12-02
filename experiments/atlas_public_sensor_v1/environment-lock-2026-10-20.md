@@ -1,7 +1,7 @@
 # Atlas 200I DK A2 环境锁记录（ict-2026）
 
 - 记录日期：2026-10-20
-- 记录方式：Muse 经 Tailscale SSH 在真机实测（非抄录文档默认值）
+- 记录方式：通过 Tailscale SSH 在真机实测（非抄录文档默认值）
 - 设备：Atlas 200I DK A2 开发者套件，主机名 davinci-mini
 - 仓库版本：Mason1035/ict-2026 @ 327aa31（main，PR #7 合并提交）
 

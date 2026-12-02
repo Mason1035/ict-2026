@@ -51,7 +51,7 @@
 - 共享契约的融合为 0.65 sensor + 0.35 vision，且当前代码因视觉未校准实际运行 `sensor_only` 并附 reason——**先例明确：未校准信号不进融合**。本设计遵循先例：预测是融合之外的第三路只读信号，不占权重、不改 level、EMERGENCY 不受任何影响。
 - 数据诚实：结果保留 MOCK/REAL 与 TEST_ONLY 标记；演示页标注「研究模型」；`deployment_ready=false` 不变，直至另行评审晋升。
 
-## 7. 验收标准（Muse 板上真机执行）
+## 7. 验收标准（板上真机执行）
 
 1. 部署环境：板上仓库 `git pull` 至含本实现与 OM 的 main；systemd 单元补 CANN 环境（ExecStart wrapper source `set_env.sh` 或等价 Environment），重启后服务自启正常。
 2. **金向量自检**：服务提供自检路径（启动自检或管理端点），用 `golden/*.npz` 各跑 1 窗：soil 绝对差 ≤5e-5（原始实测 1.03e-5，口径同 validation.txt）；motion 尺度相对误差 ≤1e-3 且相关性 ≥0.99999（实测 3.2e-4 / 0.99999996）。不达标 → 不得置 connected。

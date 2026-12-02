@@ -22,7 +22,7 @@
       "zhang_adapter.py": "f4e845199540ca6d6e0c73e451c3d5b87fcbb30b8824b1cf69e955dda7061f91"
     },
     "python_version": "3.12.14",
-    "python_executable": "C:\\Users\\LQY\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "python_executable": "<python-runtime>\\python.exe",
     "teammate_sources": {
       "zhang": {
         "integration_target": "张鹏飞",

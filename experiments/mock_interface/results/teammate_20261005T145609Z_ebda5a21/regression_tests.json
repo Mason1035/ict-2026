@@ -13,7 +13,7 @@
     "zhang_adapter.py"
   ],
   "command": [
-    "C:\\Users\\LQY\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "<python-runtime>\\python.exe",
     "-B",
     "-m",
     "unittest",

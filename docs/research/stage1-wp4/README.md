@@ -9,9 +9,9 @@
 | WP1 隔离修复 | PR #12，合并基线 `ed50d141`；REAL/OPERATIONAL 生产资格、scope 告警过滤、研究不更新生产当前态、旧告警 LEGACY_UNKNOWN | 交接日志记载 21 项隔离 unittest 通过；四组合中仅合规 REAL/OPERATIONAL 产生生产告警；178 项为当时静态清点，并非本机 pytest 通过数 | database/telemetry/connectors/dashboard 与 HEAD 逐字节一致；main 仅加独立研究路由接线。新增真实 HTTP 双向隔离测试待 VM 实跑，本轮不冒称 WP1 已复跑 |
 | WP2 原始回放 | PR #13，合并 `c32d404`；三件套完整性验证、只读原件、独立登记、五通道与 acquired 时标 | 四场共 172,559 行；CRC R1 `8d69498e`、R2 `730feccd`、R3 `711a03ea`、R4 `1a5fd03b`；新批非 Valid 行均为 0 | unittest 26 项运行：25 通过、1 跳过（旧故障原件缺失）；WP2 源码与用例未改 |
 | WP3 研究规则 | PR #14，合并 `795caba`；完整规则计算、R4-only PROVISIONAL v1、临时原因位表、四场报告 | 原报告 R1/R2/R3 均 5 个研究事件、0 候选，R4 为 0/0；AIN2 相邻差防护 R3 为 205 点。合并含 `e3337b4` 的跨平台冻结统计精度修复 | unittest 26 项全部通过（22 合成 + 4 真实）；当前执行器结果与 WP4 输出逐字段一致；冻结文件、执行器和特征代码均未改 |
-| WP4 网站展示 | 本包；目标 `codex/stage1-wp4-display`，不推送、不开 PR，因此暂无 PR 号/本地提交 | 三类 `/api/research` GET；研究会话、通道曲线、触发/候选、贡献/解码及配置来源；独立 Vue 视图与口径标注 | 新增 13 项服务测试通过；新增 16 项 HTTP 测试待 VM；34 个 Python 模块编译通过。静态总量 230→259，不是 pytest 收集结果。前端 build/4 项请求测试未执行成功，见下文 |
+| WP4 网站展示 | 本包；此阶段为本地交付，文档撰写时尚无 PR 或本地提交 | 三类 `/api/research` GET；研究会话、通道曲线、触发/候选、贡献/解码及配置来源；独立 Vue 视图与口径标注 | 新增 13 项服务测试通过；新增 16 项 HTTP 测试待 VM；34 个 Python 模块编译通过。静态总量 230→259，不是 pytest 收集结果。前端 build/4 项请求测试未执行成功，见下文 |
 
-WP1/WP2/WP3 历史与本轮事实可核查 [交接日志](../../codex-handover-log.md)、[WP2 协议](../../protocols/sd_replay_analysis.md)、[WP3 协议](../../protocols/research_rules.md)、[WP4 API 协议](../../protocols/research_display.md)。四份原研究报告为 [R1](../stage1-wp3/rain_50.md)、[R2](../stage1-wp3/rain_70.md)、[R3](../stage1-wp3/rain_100.md)、[R4](../stage1-wp3/post_rain_static.md)。
+WP1/WP2/WP3 历史与本轮事实可核查 [交接日志](../../engineering-handover-log.md)、[WP2 协议](../../protocols/sd_replay_analysis.md)、[WP3 协议](../../protocols/research_rules.md)、[WP4 API 协议](../../protocols/research_display.md)。四份原研究报告为 [R1](../stage1-wp3/rain_50.md)、[R2](../stage1-wp3/rain_70.md)、[R3](../stage1-wp3/rain_100.md)、[R4](../stage1-wp3/post_rain_static.md)。
 
 ## 本轮四场展示核验
 
@@ -48,8 +48,8 @@ WP1/WP2/WP3 历史与本轮事实可核查 [交接日志](../../codex-handover-l
 
 本机只有 Python 3.9.6，平台声明要求 Python >=3.11。`python3 -m pytest platform_backend/tests` 在收集前退出：`No module named pytest`。本轮没有得到全量 pytest 的 collected/passed 数，不能宣称满足“不低于 230 项基线”的实跑要求；静态清点 259 项且既有测试逐字节保留，只说明未减少用例。
 
-`apps/geohazard-demo` 下执行 `npm run build` 返回 `command not found: npm`（退出 127）；Node 也不可用。因此 TypeScript/Vue 类型检查、Vite 构建、4 项前端请求测试及浏览器页面/样式回归均待 Muse 在 VM 完成。没有把未构建页面写成已通过视觉验收。
+`apps/geohazard-demo` 下执行 `npm run build` 返回 `command not found: npm`（退出 127）；Node 也不可用。因此 TypeScript/Vue 类型检查、Vite 构建、4 项前端请求测试及浏览器页面/样式回归均待在 VM 完成。没有把未构建页面写成已通过视觉验收。
 
-Muse 补验顺序：在已有 Python 3.11+ 开发依赖环境运行全量 pytest（实际收集不低于 230，无失败；缺失旧原件允许明确 skip），运行 `npm run build`、`npm run test:research`，按 WP4 协议做真实 API/浏览器检查并记录实际输出。不得把上述待验项当作已通过。
+VM 补验顺序：在已有 Python 3.11+ 开发依赖环境运行全量 pytest（实际收集不低于 230，无失败；缺失旧原件允许明确 skip），运行 `npm run build`、`npm run test:research`，按 WP4 协议做真实 API/浏览器检查并记录实际输出。不得把上述待验项当作已通过。
 
-原仓库创建分支时报 `.git/index.lock: Operation not permitted`；实际仍为 main，没有提交哈希。按任务书备用协议，`work/stage1-wp4/` 保存 `review.patch`、文件清单、交付说明、验证摘要与日志，由 Muse 从 `795caba` 建 `codex/stage1-wp4-display` 后落地本地提交。本包不推送、不创建 PR、不部署 Atlas、不修改板上服务。
+原仓库创建分支时报 `.git/index.lock: Operation not permitted`；实际仍为 main，没有提交哈希。按任务书备用协议，`work/stage1-wp4/` 保存 `review.patch`、文件清单、交付说明、验证摘要与日志，由复核方从 `795caba` 建立 WP4 分支后落地本地提交。本包不推送、不创建 PR、不部署 Atlas、不修改板上服务。

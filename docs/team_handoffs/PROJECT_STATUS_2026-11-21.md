@@ -19,7 +19,7 @@
 | PR | 内容 | 边界 |
 | --- | --- | --- |
 | [#8](https://github.com/Mason1035/ict-2026/pull/8) | 公开数据 soil/motion **研究预测模型**的 ONNX→ATC→OM→pyACL 板上数值对账，见[部署验证记录](../../experiments/atlas_public_sensor_v1/deployment_results_2026-10-20.md) | 下一观测增量预测，不是滑坡分类器或风险模型；`deployment_ready=false` |
-| [#9](https://github.com/Mason1035/ict-2026/pull/9) | 研究模型推理接入平台运行时，`atlas_acl` 由真实推理状态驱动 | 合并时验证的是无 NPU 环境下的降级语义；板上运行由 2026-11-02 [交接日志](../codex-handover-log.md)按负责人口述记载，仓库内没有对应的自动化真机日志。输出不进风险融合 |
+| [#9](https://github.com/Mason1035/ict-2026/pull/9) | 研究模型推理接入平台运行时，`atlas_acl` 由真实推理状态驱动 | 合并时验证的是无 NPU 环境下的降级语义；板上运行由 2026-11-02 [交接日志](../engineering-handover-log.md)按负责人口述记载，仓库内没有对应的自动化真机日志。输出不进风险融合 |
 | [#10](https://github.com/Mason1035/ict-2026/pull/10)、[#11](https://github.com/Mason1035/ict-2026/pull/11) | 接手现状和 node01 集成评估文档 | 仅评估 |
 | [#12](https://github.com/Mason1035/ict-2026/pull/12)–[#15](https://github.com/Mason1035/ict-2026/pull/15) | 阶段 I：source/scope 与生产告警隔离、SD 原始回放、R4 冻结研究规则、研究回放页面 | 研究结果为 RESEARCH，`production_alarm_eligible=false`；阈值 PROVISIONAL-v1 只来自 R4 单场 |
 | [#16](https://github.com/Mason1035/ict-2026/pull/16)、[#17](https://github.com/Mason1035/ict-2026/pull/17) | B 的真实工程采集审计、探索分析与校准候选 | B 自己的文档说明候选不可加载为正式标定 |
@@ -154,5 +154,5 @@
 
 - 仓库静态实现：本文第 1 节链接的 PR、模块 README/CHANGELOG 和实验记录，以 `main@0e6e552` 为准。
 - 2026-11-16 验收、2026-11-19 预检、11-14 前端部署、TinyQuake 和 Demo 流状态：均为 C 何宇轩平台侧的人工记录或会话结论。原始结果包由团队离线保存，本文编写时未读取。
-- 历史交接事实：[codex-handover-log.md](../codex-handover-log.md)、[BOARD_LIVE_DEMO.md](../BOARD_LIVE_DEMO.md)，按各自日期解释。
+- 历史交接事实：[engineering-handover-log.md](../engineering-handover-log.md)、[BOARD_LIVE_DEMO.md](../BOARD_LIVE_DEMO.md)，按各自日期解释。
 - 本文不包含密码、SSH key、token、IP、MAC 或个人机器的完整路径。

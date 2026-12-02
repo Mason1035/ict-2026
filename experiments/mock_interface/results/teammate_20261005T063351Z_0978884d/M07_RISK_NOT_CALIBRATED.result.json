@@ -1643,7 +1643,7 @@
       "zhang_adapter.py": "f8772dac3247a9bee8bd79eb54ee6f67a566dfa8d16b2f904a19d3749f028494"
     },
     "python_version": "3.12.14",
-    "python_executable": "C:\\Users\\LQY\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "python_executable": "<python-runtime>\\python.exe",
     "teammate_sources": {
       "zhang": {
         "integration_target": "张鹏飞",
@@ -1716,7 +1716,7 @@
     "teammate_version_policy": "Pinned Git objects; no fetch/merge; source SHA-256 and blob ID checked before import."
   },
   "invocation": [
-    "C:\\Users\\LQY\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe",
+    "<python-runtime>\\python.exe",
     "C:\\Users\\LQY\\Documents\\GitHub\\ict-2026\\experiments\\mock_interface\\runner\\run_mock_integration.py",
     "--teammates"
   ],

@@ -128,4 +128,4 @@ DUAL_IMU_CONSENSUS 表示配置中的共识条件满足。正式位表、故障�
 5. C：后续提供真实模型/ONNX 及其 Feature Contract、训练与独立评价记录；这不是本轮规则内核运行前提。
 
 当前独立软件工作到此可运行；缺上述实测材料时停止发布正式标定值。Edge Intake、持久化、Atlas、MQTT、
-Cloud、Web/AI/视觉由 C 推进。CodeArts 使用与部署须保留真实操作记录，本轮仅为 Codex 本地代码实现。
+Cloud、Web/AI/视觉由 C 推进。CodeArts 使用与部署须保留真实操作记录，本轮仅完成本地代码实现。

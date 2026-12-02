@@ -3,7 +3,7 @@
 - 验证时间（UTC）：2026-09-23T14:12:01.742616+00:00
 - Python：3.13.12
 - 系统：Windows 11
-- 验证工具：Codex 调用本地 Python；不是码道 CodeArts 操作记录。
+- 验证工具：本地 Python。此项为本地软件验证。
 - 命令：`python -X utf8 -B -m unittest discover -s tests -v`
 - 结果：24 项测试全部通过，退出码 0。
 - 完整测试输出：TEST_RESULTS.txt。

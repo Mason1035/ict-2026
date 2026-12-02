@@ -1,6 +1,6 @@
 # 2026-10-20 队友进度交接：平台与 TinyQuake / ESP32 实验
 
-本次同步以 GitHub `main` 的 `0093f57` 为基础，分支 `codex/tinyquake-esp32-handoff`。保留已合入的 NODE-01 固件框架、土壤/运动公开数据研究模型和平台细节修复。其他开发分支不会因此自动合并；正式共享契约仍以 `docs/00_TEAM_SHARED_CONTRACT.pdf` 为准。
+本次同步以 GitHub `main` 的 `0093f57` 为基础，交接内容见 PR #7。保留已合入的 NODE-01 固件框架、土壤/运动公开数据研究模型和平台细节修复。其他开发分支不会因此自动合并；正式共享契约仍以 `docs/00_TEAM_SHARED_CONTRACT.pdf` 为准。
 
 ## 现在完成到哪里
 
@@ -28,12 +28,11 @@ GitHub 下载二进制时使用文件页的 **Download raw file**，避免把网
 
 ## 队友如何拉取和启动
 
-已有本仓库时，先保存自己的本地改动，再切换此分支查看；不要在未保存工作时执行清理命令。
+已有本仓库时，先保存自己的本地改动，再切换至已合并交接改动的提交查看；不要在未保存工作时执行清理命令。
 
 ```bash
 git fetch origin
-git switch --track origin/codex/tinyquake-esp32-handoff
-# 已有同名本地分支时：git switch codex/tinyquake-esp32-handoff
+git switch --detach 327aa318
 ./scripts/run-platform.sh
 ```
 

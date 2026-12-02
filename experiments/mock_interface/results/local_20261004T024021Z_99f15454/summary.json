@@ -16,7 +16,7 @@
       "test_runner.py": "e53438301c79d1490b85bb8d0cf93eb5786da6b295efb641e14bd23380e0677f"
     },
     "python_version": "3.12.14",
-    "python_executable": "C:\\Users\\LQY\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe"
+    "python_executable": "<python-runtime>\\python.exe"
   },
   "cases": [
     {

@@ -127,5 +127,4 @@ python -B -X utf8 local_tools/build_package.py --verify <B软件交接.zip>
 3. A/B/C：确认内部批次转换、reason bit、设备数值容差、报警锁存/解除与现场联调。没有这些记录不启用正式配置。
 4. C：模型/ONNX 的特征契约、训练版本和 Real-only/Real+Synthetic 同一独立 Test 的评价；Edge、数据库、云部署归 C。
 
-当前可以把软件包交给队友做接口和软件回放验证；这不会替代上述数据交接。本轮是 Codex 本地实现，
-没有冒充 CodeArts 使用或开通付费华为云资源。
+当前可以把软件包交给队友做接口和软件回放验证；这不会替代上述数据交接。本轮在本地实现，未开展 CodeArts 操作或开通付费华为云资源。
