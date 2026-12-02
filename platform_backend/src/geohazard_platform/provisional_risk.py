@@ -153,7 +153,7 @@ def history(db, *, site_id, device_id, source=None, scope=None, boot_id=None, li
             where.append(f"t.received_at{op}?")
             args.append(normalize_time_filter(value, field))
     with db.connection() as c:
-        rows = c.execute("SELECT p.result_json FROM provisional_risk p JOIN telemetry t ON t.id=p.telemetry_id WHERE "
+        rows = c.execute("SELECT p.result_json FROM provisional_risk p CROSS JOIN telemetry t ON t.id=p.telemetry_id WHERE "
                          + " AND ".join(where) + " ORDER BY p.rowid DESC LIMIT ?", (*args, limit)).fetchall()
     return {"items": [json.loads(row[0]) for row in rows]}
 

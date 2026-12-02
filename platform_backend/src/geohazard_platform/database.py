@@ -83,6 +83,8 @@ class Database:
                     (site_id,device_id,boot_id,source,scope,seq DESC);
                 CREATE INDEX IF NOT EXISTS telemetry_device_order ON telemetry(device_id, boot_id, seq DESC);
                 CREATE UNIQUE INDEX IF NOT EXISTS telemetry_one_current ON telemetry(device_id) WHERE is_current=1;
+                CREATE INDEX IF NOT EXISTS telemetry_real_replay ON telemetry(device_id)
+                    WHERE source='REAL' AND scope='TEST_ONLY' AND transport='mqtt';
                 CREATE TABLE IF NOT EXISTS intake_receipts (
                     id TEXT PRIMARY KEY, telemetry_id TEXT NOT NULL REFERENCES telemetry(id) ON DELETE CASCADE,
                     status TEXT NOT NULL, source TEXT NOT NULL, scope TEXT NOT NULL,
