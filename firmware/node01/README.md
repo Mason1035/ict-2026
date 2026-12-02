@@ -184,7 +184,7 @@ BUZZER、SIREN_OUT、LoRa M0/M1/AUX/TX/RX 配置为输入高阻、无内部上�
 
 ## 配置来源与复现
 
-复用原路径 `C:\Users\LQY\Documents\Codex\2026-09-27\esp32-s3-windows-esp-idf-5\outputs\esp32s3_env_test` 的 sdkconfig/defaults、环境激活方法；未修改昨天工程或日志。
+复用先前的 ESP-IDF 环境测试目录中的 sdkconfig/defaults、环境激活方法；未修改昨天工程或日志。
 
 初始 sdkconfig SHA-256：`15c4b8755f035ad03dfa8316a0844692d6365d496e66520f2d48043294371b6e`。8 MB Flash、Octal 80 MHz PSRAM、启动内存测试和默认分区配置来自该已验证基线，没有猜测 Kconfig、修改分区表或升级依赖。**昨天板卡 PASS 不代表新项目 PSRAM/调度已实测 PASS。**
 

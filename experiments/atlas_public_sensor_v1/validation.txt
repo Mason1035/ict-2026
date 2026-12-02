@@ -1,5 +1,5 @@
 Validation record — experiments/atlas_public_sensor_v1
-Updated 2026-10-20. Supersedes the Codex sandbox-era draft, which reported
+Updated 2026-10-20. Supersedes the earlier sandbox draft, which reported
 "ONNX NOT RUN / NOT PASSED / ATC/OM/ACL: NOT RUN" only because the sandbox
 could not install packages. All stages below were actually executed and
 measured; see deployment_results_2026-10-20.md for the full record.

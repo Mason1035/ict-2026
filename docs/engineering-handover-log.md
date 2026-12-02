@@ -1,4 +1,4 @@
-# Codex 工程交接日志
+# 工程交接日志
 
 本日志按工作段追加，区分负责人交接事实、历史记录、静态阅读结果和本轮执行结果。日志不替代 `00_TEAM_SHARED_CONTRACT`，不更改冻结契约。合并、删除、上线及板上服务变更由何宇轩决定。
 
@@ -9,7 +9,7 @@
 - 日期：2026-11-02，Asia/Taipei。
 - 仓库：`Mason1035/ict-2026`；本地路径：`~/Desktop/ICT-2026/ict-2026`。
 - 接手时本地 `main` / `origin/main` 均指向 `e8ebbe1cb1139005840d465e7996950f47a21ad8`，工作区干净；这是本地 Git 读取结果，未据此声称重新验证远端或板上状态。
-- 本轮交付分支：`codex/handover-2026-11-02`，基于上述提交；只新增本文件 `docs/codex-handover-log.md`，供文档 PR 审阅。
+- 本轮基于上述提交新增本交接日志，供文档 PR 审阅。
 - 阅读指定资料，并只读抽查 node01 分支说明、接口实现和平台接收/推理/告警边界。未改平台、前端、固件、模型或正式资料，未访问板子或队友电脑，未运行服务、桥接、隧道、演示源或部署命令。
 
 ### 阅读范围与资料缺口
@@ -69,7 +69,7 @@
 - **交付过程：** 本机原生 `git push` 因缺少 HTTPS 凭据失败；已通过 GitHub 连接器创建同名远端分支，文档提交/PR 沿用连接器交付。未改凭据、全局 Git 配置或系统环境。
 - **待负责人决定：** 是否接受上述排序；首先批准 node01 评估，还是先处理平台用途隔离，或优先 GPD 离线实验。方向确认前不施工。
 - **资料阻塞：** 第三份决策文档未定位；node01 原始采集与完整 manifest 尚未交接；正式数据、土壤标定及 B 正式科学契约仍有缺口；IoTDA 等负责人账号。GPD 实验的数据许可/资源预算及评估设计需要在实施方案中明确。
-- **权限与协作：** 合并/删分支/上线/板上服务变更留给何宇轩；联调步骤写给负责人转达，不直接改板子、队友电脑或负责人 Mac 的运行环境。Muse 可依据会话和仓库状态复核本记录。
+- **权限与协作：** 合并/删分支/上线/板上服务变更留给何宇轩；联调步骤写给负责人转达，不直接改板子、队友电脑或负责人 Mac 的运行环境。复核方可依据会话和仓库状态复核本记录。
 - **停止点：** 本轮只交付交接日志的独立分支/文档 PR；写完并完成文档检查后停止，等待何宇轩确认方向。
 
 ## 2026-11-02 — node01 集成评估，实物数据已交付并独立核验
@@ -78,7 +78,7 @@
 
 - 何宇轩已确认本轮方向为 node01 集成评估；更新版任务书取代“数据未交付”的前提，但仍只允许评估文档，不授权代码、固件、硬件或板上施工。
 - 基线为 PR #10 合并后的 `main@7f3ac3c38261e058062b5227684f16a566e15a9a`；本地工作区开始时干净，远端 main 已通过 GitHub 连接器回读确认。
-- 交付分支 `codex/node01-integration-assessment` 已存在且头部正是上述 main，未发现额外评估提交，沿用该分支。新增 [node01 集成可行性评估与接口对齐](decisions/node01-integration-assessment-2026-11-02.md)，本文件只追加本段；交付范围仅这两个 Markdown 文件。
+- 沿用基于上述 main 的评估分支，分支上尚无额外评估提交。新增 [node01 集成可行性评估与接口对齐](decisions/node01-integration-assessment-2026-11-02.md)，本文件只追加本段；交付范围仅这两个 Markdown 文件。
 - 本地 `.git` 为只读，`git switch` 创建 index.lock 被系统拒绝，因此原仓库 Git 分支仍为 main；未修改其 Git 元数据或全局配置。为准备可审阅提交，另在仓库外 `/private/tmp/node01-assessment/checkout/` 从本地 main 独立克隆并建立评估分支；原工作区保留文档副本。
 
 ### 实物核验与口径更新
@@ -110,9 +110,9 @@
 
 ### 授权范围和本地分支
 
-- 开工前已完整阅读仓库外 `Astra决策-2026-11-02.md` 的 §0、§4.1、§8.1、§9.3，再完整阅读 `任务书-阶段I-WP1-隔离修复.md`。本轮仅执行 WP1 的 source/scope、生产告警、当前态和查询隔离；模型路线保持多模态因果规则模型 v1，本轮没有实现规则链。
+- 开工前已完整阅读仓库外 2026-11-02 决策文档的 §0、§4.1、§8.1、§9.3，再完整阅读 `任务书-阶段I-WP1-隔离修复.md`。本轮仅执行 WP1 的 source/scope、生产告警、当前态和查询隔离；模型路线保持多模态因果规则模型 v1，本轮没有实现规则链。
 - 接手时原仓库干净，`main`、本地 `origin/main` 均为 `672133d`。原仓库 `.git` 只读，创建分支时 `index.lock` 被系统以 `Operation not permitted` 拒绝；没有更改权限、凭据或原仓库 Git 元数据。
-- 在 `/private/tmp/stage1-wp1/repository/` 从本地仓库独立克隆，并从 `672133d` 建立 `codex/stage1-wp1-isolation`，用于本地提交和 format-patch。修复文件同步回原工作区；原工作区分支仍为 main，提交分支位于临时副本。交付目录为 `/private/tmp/stage1-wp1/`，供 Muse 复核；没有 push、创建 PR、连接远端写入或部署。
+- 在 `/private/tmp/stage1-wp1/repository/` 从本地仓库独立克隆，并从 `672133d` 建立 WP1 工作分支，用于本地提交和 format-patch。修复文件同步回原工作区；原工作区分支仍为 main，提交分支位于临时副本。交付目录为 `/private/tmp/stage1-wp1/`，供复核；没有 push、创建 PR、连接远端写入或部署。
 
 ### 修复行为和复用结构
 
@@ -137,7 +137,7 @@
 - **已运行：** 新增 `test_isolation.py` 的 21 项测试使用标准库 unittest 全部通过，包含四组合、派生/非实时/超龄/乱序输入、换 scope 重发及重启、旧 alarms 迁移、旧 REAL 研究当前态、boot/告警基线隔离、MQTT 默认/显式用途与 scope 变更回调。全部 21 个后端源文件和测试模块语法编译检查通过；diff whitespace 检查通过。测试仅使用临时 SQLite 和不连网的 MQTT 回调，没有启动平台、Broker、演示源或其他服务。
 - **全量 pytest 尚未通过：** 任务书给定基线为 `155 passed`；本机改前、改后均因 `No module named pytest` 无法开始测试。系统 Python 为 3.9；已在交付目录用现成 Python 3.12 建临时环境，但缺 pytest、FastAPI、amqtt、Paho、OpenCV 等依赖，安装被包源 DNS 解析失败阻塞。没有修改系统 Python 或项目依赖声明。
 - **静态清点不是实跑：** AST 按现有参数化展开，改前 155 项、改后 178 项；旧用例未删除，新增 21 项标准库兼容用例及 2 项 HTTP 端点用例。`test-inventory.json` 保存清单。新增 HTTP 用例及完整既有回归尚待具备依赖的环境实跑，不能将 178 写为 passed。PR 草案逐条列出 8 项既有测试的资格夹具/用途修改及理由。
-- **交付限制：** 本地提交、format-patch 和 PR 描述草案可供审阅，但未满足任务书的全量 pytest 验收条件。Muse 复核时需先补跑完整 178 项预期用例，实际收集数和结果以 pytest 为准，再决定后续推送。本轮没有宣称部署或验收完成。
+- **交付限制：** 本地提交、format-patch 和 PR 描述草案可供审阅，但未满足任务书的全量 pytest 验收条件。复核时需先补跑完整 178 项预期用例，实际收集数和结果以 pytest 为准，再决定后续推送。本轮没有宣称部署或验收完成。
 
 ### 未做事项和停止点
 
@@ -149,9 +149,9 @@
 
 ### 基线、授权与实际交付状态
 
-- 开工前完整阅读仓库外 `任务书-阶段I-WP2-回放适配.md`，阅读 Astra 决策中阶段 I、原始回放、分通道、时间/量纲、用途与验收口径，以及本日志尾部 WP1 记录。按用户本轮覆盖后的交付要求施工，不 push、不创建 PR。
+- 开工前完整阅读仓库外 `任务书-阶段I-WP2-回放适配.md`，阅读 阶段 I 决策文档中阶段 I、原始回放、分通道、时间/量纲、用途与验收口径，以及本日志尾部 WP1 记录。按用户本轮覆盖后的交付要求施工，不 push、不创建 PR。
 - 本地 main 和 origin/main 的基线均为 `ed50d14130e465d1f202bf8316700391587e73d5`（PR #12 已合并），开始时工作区干净。
-- **分支和提交未完成：** 原仓库执行 `git switch -c codex/stage1-wp2-replay main` 被沙箱拒绝创建 `.git/index.lock`，原文 `Operation not permitted`。本轮要求直接在原仓库提交，因此没有沿用 WP1 的替代仓库；实际仍在 main，改动为未提交工作区文件，没有 WP2 提交哈希。
+- **分支和提交未完成：** 原仓库执行 创建 WP2 分支 被沙箱拒绝创建 `.git/index.lock`，原文 `Operation not permitted`。本轮要求直接在原仓库提交，因此没有沿用 WP1 的替代仓库；实际仍在 main，改动为未提交工作区文件，没有 WP2 提交哈希。
 - **指定交付目录未写成：** 创建 `~/Desktop/ICT-2026/deliveries/stage1-wp2/` 同样被沙箱以 `Operation not permitted` 拒绝。审阅说明、验证摘要、测试输出、四场统计和普通 diff 补丁保存在原仓库内可写的 `work/stage1-wp2/`（已被既有 `.gitignore` 忽略，位于桌面项目内，非 `/private/tmp`）。`delivery-note.md` 如实写明没有提交哈希及这两项路径/权限差异，不能视为已完成用户指定的 Git/目录交付。
 
 ### 实现与口径
@@ -186,15 +186,15 @@
 - **全量 pytest 未运行成功：** `python3 -m pytest platform_backend/tests` 返回 `No module named pytest`。本机仅发现系统 Python 3.9.6，平台声明要求 Python >=3.11，pytest/FastAPI/NumPy/Paho/OpenCV/Pydantic/amqtt 等依赖均未装。未安装、升级或新增依赖。
 - **WP1 回归尝试也被环境阻断：** 标准 unittest 导入既有 edge_intake 时，Python 3.9 无法求值既有 `Mapping[str, Any] | None` 注解，尚未运行其中 21 项。此失败与新增路径无关，但本轮没有把 WP1 历史通过数当作复跑结果。既有用例未删改；完整回归是否不低于 WP1 合并基线，仍须 Python 3.11+ 开发依赖环境补跑后才能确认。
 - 验证详情保存 `work/stage1-wp2/validation-summary.json`、`new-tests.txt`、`full_pytest.txt`、`wp1_unittest.txt`。已通过 tracked diff 及五个新文件的空白检查，普通补丁 `review.patch` 的 `git apply --check --reverse` 检查通过；六个 WP1/旧推理模块与十个既有测试文件逐字节等于 HEAD。本包没有前端变更，未跑前端 build，也没有访问板子、生产数据库或服务。
-- **剩余交付：** 在可写原仓库 Git 的环境从 main 建立 `codex/stage1-wp2-replay` 并提交这七个实现/测试/文档文件；把 delivery-note 放至用户指定桌面交付目录并填实际提交哈希；补跑全量 pytest。当前不具备这些路径/依赖条件，不能声明本地提交或完整验收已完成。按要求停在审阅材料准备，不推送、不建 PR、不合并。
+- **剩余交付：** 在可写原仓库 Git 的环境从 main 建立 WP2 分支 并提交这七个实现/测试/文档文件；把 delivery-note 放至用户指定桌面交付目录并填实际提交哈希；补跑全量 pytest。当前不具备这些路径/依赖条件，不能声明本地提交或完整验收已完成。按要求停在审阅材料准备，不推送、不建 PR、不合并。
 
 ## 2026-11-02 — 阶段 I WP3 因果特征、R4 冻结与研究规则
 
 ### 授权、基线与交付位置
 
-- 动手前已完整阅读仓库外 `任务书-阶段I-WP3-规则执行器.md`，回顾 WP2 `sd_replay.py`、`research_sessions.py`、[SD 回放协议](protocols/sd_replay_analysis.md) 和本日志 WP2 尾部；补读 Astra 决策 §3、§7.1 的因果窗口和质量口径。按用户已批准的 R4-only **PROVISIONAL v1** 开工，不等 B 的尚未交付方法，不用三场雨调参。
-- 基线为 main `c32d404`（PR #13 合并），开始时工作区干净。执行 `git switch -c codex/stage1-wp3-rules main` 仍被沙箱拒绝创建 `.git/index.lock`，错误为 `Operation not permitted`。实际分支仍为 main，没有分支创建成功或提交哈希；没有绕过沙箱或另建提交仓库。
-- 按用户本轮明确授权的备用交付协议，审阅材料落在仓库内 `work/stage1-wp3/`，含 `delivery-note.md`、`validation-summary.json`、`review.patch`、运行/测试日志、两次四场 JSON 报告、只读指纹与静态测试清单。该目录沿用 `.gitignore` 的忽略规则。Muse 可经 SSH 从 main 建目标分支并落地 conventional 提交；本轮不 push、不开 PR、不部署。
+- 动手前已完整阅读仓库外 `任务书-阶段I-WP3-规则执行器.md`，回顾 WP2 `sd_replay.py`、`research_sessions.py`、[SD 回放协议](protocols/sd_replay_analysis.md) 和本日志 WP2 尾部；补读 阶段 I 决策文档 §3、§7.1 的因果窗口和质量口径。按用户已批准的 R4-only **PROVISIONAL v1** 开工，不等 B 的尚未交付方法，不用三场雨调参。
+- 基线为 main `c32d404`（PR #13 合并），开始时工作区干净。执行 创建 WP3 分支 仍被沙箱拒绝创建 `.git/index.lock`，错误为 `Operation not permitted`。实际分支仍为 main，没有分支创建成功或提交哈希；没有绕过沙箱或另建提交仓库。
+- 按用户本轮明确授权的备用交付协议，审阅材料落在仓库内 `work/stage1-wp3/`，含 `delivery-note.md`、`validation-summary.json`、`review.patch`、运行/测试日志、两次四场 JSON 报告、只读指纹与静态测试清单。该目录沿用 `.gitignore` 的忽略规则。复核方可经 SSH 从 main 建目标分支并落地 conventional 提交；本轮不 push、不开 PR、不部署。
 
 ### 实现事实与隔离边界
 
@@ -223,7 +223,7 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 - 每场完整时段/峰值/质量/同时变化表分别在 [R1](research/stage1-wp3/rain_50.md)、[R2](research/stage1-wp3/rain_70.md)、[R3](research/stage1-wp3/rain_100.md)、[R4](research/stage1-wp3/post_rain_static.md)。全部只陈述观测变化，不将同时变化解释为因果，不作滑坡结论，也不声称与 PWM 单调关联。
 - **确定性通过：** 四场各两次真实 `python -m ... run` 报告逐字节一致；`run-verification.json` 保存报告摘要，执行器不生成新时间戳/随机数。登记库复用本轮持久 replay UUID，新登记库的 UUID 可不同，特征/冻结统计仍一致。
 - **只读通过：** 四场共 12 份 BEG/CSV/END 在 CLI 前后 SHA-256 全等；配置文件字节在全部雨场运行前后全等。`raw-fingerprints.json` 和数据测试均核对只读，不复制原件进仓库。研究 SQLite 只含 WP2 的两张登记/审计表。
-- **口径差异如实记录：** 任务书的试跑方向角摘要使用单秒中位偏离，本实现按上文 EMA 重力和起始向量定义计算，因此不直接套用摘要数值。土壤按本实现 10 秒起始 ADC 中位码分母计算时，R4 三路相对变化绝对峰值是 0.0325343947 / 0.00534062785 / 0.0200677182，与试跑摘要的对照 ≤0.34% 不同；本轮未取得试跑的完整归一化定义，保留公式和统计供 Muse 复核，未为贴合摘要或雨场结果修改参数。相邻 raw 差中位数/最大值重算仍为 3/80、1/4、81/172，与任务书一致。
+- **口径差异如实记录：** 任务书的试跑方向角摘要使用单秒中位偏离，本实现按上文 EMA 重力和起始向量定义计算，因此不直接套用摘要数值。土壤按本实现 10 秒起始 ADC 中位码分母计算时，R4 三路相对变化绝对峰值是 0.0325343947 / 0.00534062785 / 0.0200677182，与试跑摘要的对照 ≤0.34% 不同；本轮未取得试跑的完整归一化定义，保留公式和统计供复核，未为贴合摘要或雨场结果修改参数。相邻 raw 差中位数/最大值重算仍为 3/80、1/4、81/172，与任务书一致。
 - R4 零触发是冻结来源自身的包络自检，不是独立静态效果验证，更不能外推误报率、滑移识别能力或标定有效性。
 
 ### 测试、补丁与尚欠验收
@@ -231,7 +231,7 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 - **新增 26 项全部通过：** 标准库 unittest 实跑 22 项合成/隔离/CLI/因果逻辑测试及 4 项真实场次测试。覆盖来源隔离、零触发、冻结不被雨场改动、精确前缀、未来扰动、实际时间积分、独立 TOP/TOE、错误/长缺口、零 ADC 基线、AIN2 防护和持续阶跃、候选永不触发、替换原因位表、原件/配置只读、无生产 SQLite 访问及 CLI 独占写。
 - **WP2 回归已复跑：** 26 项运行，25 通过、1 跳过、0 失败/错误；唯一跳过仍为外部旧故障 N0000002 缺失，未以新雨场代替。
 - **语法与保留范围：** 全部 30 个后端源/测试模块编译通过；全部 25 个既有后端源/测试文件与 HEAD 逐字节相同，没有删改原用例。静态 AST 展开参数化后从基线 204 项增为 230 项，**这是清点，不是 pytest 收集/通过数**。
-- **全量 pytest 未运行成功：** 默认 Python 3.9.6 执行 `python3 -m pytest platform_backend/tests` 返回 `No module named pytest`。平台要求 >=3.11；本轮未安装/升级依赖，也未把历史 WP1 或全量回归当作本轮通过。Muse 需在 VM 的 Python 3.11+ 开发依赖环境补跑全量，确认实际收集规模不低于 204 及无回归。
+- **全量 pytest 未运行成功：** 默认 Python 3.9.6 执行 `python3 -m pytest platform_backend/tests` 返回 `No module named pytest`。平台要求 >=3.11；本轮未安装/升级依赖，也未把历史 WP1 或全量回归当作本轮通过。复核方需在 VM 的 Python 3.11+ 开发依赖环境补跑全量，确认实际收集规模不低于 204 及无回归。
 - `review.patch` 覆盖全部实现/配置/测试/文档变更，交付检查包含空白、当前工作区反向检查和干净 HEAD 文件树上的应用/逐文件内容核对；最终检查结果见 `validation-summary.json`。原仓库仍未提交，不能声称有本地提交哈希。
 - 与任务书的其他差异仅为已授权的 Git/交付目录沙箱备用路径及本机全量 pytest 环境限制；CPU 真机运行、地灾效果、长期误报和标定均未在本包宣称完成。本轮没有前端改动，不涉及前端 build。
 
@@ -240,7 +240,7 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 ### 基线、授权与实际交付
 
 - 完整阅读仓库外 `任务书-阶段I-WP4-网站展示.md`、WP2/WP3 两份协议和本日志对应记录，再梳理后端路由及 `apps/geohazard-demo`。基线为干净 main `795cabab003586c2f8fdc5a0e067b7b39fd7eef3`，PR #14 已合并。
-- `git switch -c codex/stage1-wp4-display main` 被沙箱以 `.git/index.lock: Operation not permitted` 拒绝。实际仍为 main，无本地提交哈希；按用户明确的备用协议，审阅材料放 `work/stage1-wp4/`，由 Muse 建目标分支并本地提交。本轮不 push、不开 PR，也没有另建提交仓库绕过限制。
+- 创建 WP4 分支 被沙箱以 `.git/index.lock: Operation not permitted` 拒绝。实际仍为 main，无本地提交哈希；按用户明确的备用协议，审阅材料放 `work/stage1-wp4/`，由复核方 建目标分支并本地提交。本轮不 push、不开 PR，也没有另建提交仓库绕过限制。
 
 ### 实现与隔离边界
 
@@ -264,5 +264,5 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 - 新增 `test_research_api.py` 静态展开 16 项真实 FastAPI HTTP 测试：三端点、404、点数限制、仅 GET、Token/Origin/远程边界、原件篡改，以及生产告警与研究结果双向隔离并比较全部生产表不变。新增前端 4 项请求回归覆盖独立 URL、鉴权、边界拒绝、错误与取消。**这些 HTTP/前端测试未在本机运行。**
 - 34 个 Python 源/测试模块语法编译通过；所有既有后端测试、WP1/WP2/WP3 核心源及冻结配置逐字节等于 HEAD（main/settings 只加研究接线/路径设置）。AST 静态清点从 230 到 259 项，是清点而非 pytest collected/passed。未删改既有用例。
 - **全量 pytest 阻断：** `python3 -m pytest platform_backend/tests` 在收集前退出 `No module named pytest`，本机 Python 3.9.6，平台要求 >=3.11。因此尚未验证实际全量规模不低于 230 或全部通过，不能以部分 unittest 替代。
-- **前端构建阻断：** 在 `apps/geohazard-demo` 执行 `npm run build` 与 `npm run test:research` 均退出 127，`command not found: npm`；本机 Node 也不可用。类型检查、Vite 构建、前端请求测试及页面视觉/生产样式回归均待 Muse 在 VM 补验。未安装系统运行时或修改依赖声明。
+- **前端构建阻断：** 在 `apps/geohazard-demo` 执行 `npm run build` 与 `npm run test:research` 均退出 127，`command not found: npm`；本机 Node 也不可用。类型检查、Vite 构建、前端请求测试及页面视觉/生产样式回归均待复核方 在 VM 补验。未安装系统运行时或修改依赖声明。
 - `work/stage1-wp4/` 保存完整补丁、文件清单、交付说明、验证摘要、三组 unittest 日志、全量 pytest/构建失败日志、静态清单及四场只读证据。补丁包含新文件；最终应用/内容检查见 `patch-verification.json`。与任务书的未完成项为 Git 权限备用交付，以及上述 VM 全量测试/构建/浏览器验收；未声称阶段 I 全部验证完成。

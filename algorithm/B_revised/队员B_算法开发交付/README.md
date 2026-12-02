@@ -4,7 +4,7 @@
 
 当前团队职责与 C 交接说明见上一级适配目录 [README](../README.md) 和
 [HANDOFF_TO_C](../docs/HANDOFF_TO_C.md)。本包只负责演示 Risk Algorithm，
-不定义正式训练 Feature/Label/Window/Split。代码与文档由 Codex 生成，不能作为码道 CodeArts 已实际使用的证据。
+不定义正式训练 Feature/Label/Window/Split。交付物为代码和文档，不作为码道 CodeArts 使用记录。
 
 ## 快速运行
 

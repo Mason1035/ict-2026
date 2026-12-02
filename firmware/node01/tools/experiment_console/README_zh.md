@@ -17,7 +17,7 @@
 若执行策略拦截或当前是旧PowerShell，可直接使用本机已经验证存在的PowerShell 7程序：
 
 ```powershell
-& 'C:\Users\LQY\.cache\codex-runtimes\codex-primary-runtime\dependencies\native\powershell\pwsh.exe' -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\LQY\Documents\GitHub\ict-2026\firmware\node01\tools\Start-ExperimentConsole.ps1' -Port COM7
+pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/Start-ExperimentConsole.ps1 -Port COM7
 ```
 
 本轮编码助手未执行真实连接。COM7是默认值；查询端口（只枚举，不连接）：
@@ -30,7 +30,7 @@
 
 ## 独立环境
 
-当前电脑已配置并测试：`C:\Users\LQY\Documents\Codex\node01-pc-console-venv`。固定ESP-IDF Python未安装界面包。以后若独立环境缺失：
+独立环境 `node01-pc-console-venv` 已在 Windows 上配置并测试。固定 ESP-IDF Python 未安装界面包。若独立环境缺失：
 
 ```powershell
 & 'C:\Users\LQY\Documents\GitHub\ict-2026\firmware\node01\tools\Setup-ExperimentConsole.ps1'
