@@ -6,7 +6,7 @@ export interface Device { site_id: string; device_id: string; source: Source; sc
 export interface MqttStatus { id?: string; connector_id?: string; name?: string; status?: string; state?: string; connected?: boolean; last_error?: string | null; message?: string; received_count?: number; messages_received?: number; messages_accepted?: number; messages_rejected?: number; intake_healthy?: boolean; last_durable_at?: string | null; }
 export interface Health { capabilities: Record<string, string>; status: string; version: string; storage: { durable: boolean }; demo: { running?: boolean; scenario?: string } | boolean; auth_mode: string; mqtt: MqttStatus[]; }
 export interface Risk { sensor_score: number | null; vision_score: number | null; final_score: number | null; level: Level; mode: string; reason: string; }
-export interface Latest { id: string; received_at: string; source_time: number | null; age_seconds: number; stale: boolean; sensors: Sensors; risk: Risk; system: Record<string, boolean | null>; }
+export interface Latest { id: string; received_at: string; source_time: number | null; age_seconds: number; stale: boolean; sensors: Sensors; risk: Risk; system: Record<string, boolean | null>; payload?: TelemetryRow["payload"]; }
 export interface HistoryPoint extends Sensors { time: string; score: number | null; }
 export interface ProvisionalRisk {
   telemetry_id: string; received_at: string; source: Source; scope: string; boot_id: number;
@@ -16,7 +16,7 @@ export interface ProvisionalRisk {
   soil_calibration?: { version: string; unit: string; applicable: boolean; evidence: string };
   features: { soil_w_rel_pct?: Record<string, number | null>; soil_index: Record<string, number | null>; imu: Record<string, Record<string, number | null>> };
 }
-export interface Alarm { id: string; level: Level | string; score: number | null; reason: string; acknowledged: boolean; created_at: string; source?: Source; }
+export interface Alarm { id: string; level: Level | string; score: number | null; reason: string; acknowledged: boolean; created_at: string; source?: Source; scope?: "OPERATIONAL" | "TEST_ONLY" | "LEGACY_UNKNOWN"; }
 export interface Event { id: string; kind: string; message: string; created_at: string; }
 export interface ConnectorConfig { firmware_elf_sha256?: string | null; payload_format?: "telemetry_v2" | "tinyquake_v1"; scope?: "OPERATIONAL" | "TEST_ONLY"; host: string; port: number; topic: string; site_id: string; username?: string; password?: string; password_configured?: boolean; tls: boolean; client_id?: string; }
 export interface Connector { id: string; name: string; kind: "mqtt"; source: Source; enabled: boolean; config: ConnectorConfig; status?: MqttStatus | string; password_configured?: boolean; has_password?: boolean; }
@@ -28,18 +28,33 @@ export interface Dashboard { site_id: string; device_id: string; source: Source;
 export interface TelemetryRow { id: string; received_at: string; source_time?: string; source?: Source; payload?: Record<string, unknown>; sensors?: Sensors; risk?: Risk; [key: string]: unknown; }
 export interface Items<T> { items: T[]; next_cursor?: string | null; total?: number; }
 export const sensorFields: { key: SensorKey; label: string; unit: string; decimals: number }[] = [
-  { key: "moisture", label: "土壤湿度", unit: "%", decimals: 1 },
+  { key: "moisture", label: "相对湿润度（0–100）", unit: "指数", decimals: 1 },
   { key: "tilt", label: "地表倾斜", unit: "°", decimals: 2 },
   { key: "vibration", label: "微振动", unit: "g", decimals: 3 },
   { key: "rain", label: "降雨强度", unit: "mm/h", decimals: 1 },
   { key: "crack", label: "裂缝变化", unit: "mm", decimals: 2 },
 ];
-export const levelNames: Record<Level, string> = { low: "低风险", moderate: "中风险", high: "高风险", critical: "紧急预警", unknown: "未标定" };
-export const levelColors: Record<Level, string> = { low: "#2f7a5f", moderate: "#9e6514", high: "#b95322", critical: "#b53f3a", unknown: "#647169" };
+type RatedLevel = Exclude<Level, "unknown">;
+export const levelNames: Record<RatedLevel, string> = {
+  low: "低风险",
+  moderate: "中风险",
+  high: "高风险",
+  critical: "紧急预警",
+};
+const reportedLevels: Record<string, RatedLevel> = {
+  NORMAL: "low",
+  WATCH: "moderate",
+  WARNING: "high",
+  EMERGENCY: "critical",
+};
 export function reading(value: number | null | undefined, decimals = 1) { return value == null || !Number.isFinite(value) ? "—" : value.toFixed(decimals); }
 export function dateTime(value?: string | number | null) { if (!value) return "—"; const date = new Date(value); return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString("zh-CN", { hour12: false }); }
 export function deviceKey(device: Device) { return [device.site_id, device.device_id, device.source].join("|"); }
 
-export function normalizeLevel(value: string): Level { return ({ NORMAL: "low", WATCH: "moderate", WARNING: "high", EMERGENCY: "critical" } as Record<string, Level>)[value] || (value in levelNames ? value as Level : "unknown"); }
+export function normalizeLevel(value: string | null | undefined): Level {
+  if (value == null) return "unknown";
+  if (Object.hasOwn(reportedLevels, value)) return reportedLevels[value];
+  return Object.hasOwn(levelNames, value) ? value as RatedLevel : "unknown";
+}
 
 export interface InferenceResult { id: string; site_id: string; device_id: string; source: Source; scope: string; model: string; window_start_at: string; window_end_at: string; predicted_delta: number[]; latency_ms: number; created_at: string; fusion_eligible: false; calibration: "uncalibrated_research"; reason: string; }

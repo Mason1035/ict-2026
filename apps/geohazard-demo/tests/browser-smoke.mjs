@@ -158,7 +158,7 @@ try {
       await scene("极端灾害", 91);
       await page.getByRole("tab", { name: /^告警中心/ }).click();
       assert.equal(await page.locator(".alert-row").count(), 3);
-      await expectText(page.locator(".alert-row").first(), "紧急预警");
+      await expectText(page.locator(".alert-row").first(), "演示指数极高");
       await step(3);
       assert.equal(await page.locator(".alert-row").count(), 3);
     },
@@ -428,7 +428,7 @@ try {
       const alert = page.locator(".alert-row").first();
       await alert.focus();
       await page.keyboard.press("Enter");
-      const dialog = page.getByRole("dialog", { name: "高风险详情" });
+      const dialog = page.getByRole("dialog", { name: "演示告警详情 · 演示指数偏高" });
       await dialog.waitFor();
       try {
         assert.ok(
@@ -702,14 +702,14 @@ try {
           46,
         );
         await fallbackPage
-          .getByRole("button", { name: "查看 SOIL-1 土壤湿度", exact: true })
+          .getByRole("button", { name: "查看 SOIL-1 相对湿润度", exact: true })
           .click();
         assert.ok(
           (
             await fallbackPage
               .getByRole("region", { name: "SOIL-1 节点详情" })
               .innerText()
-          ).includes("71.0 %"),
+          ).includes("71.0 指数"),
         );
         assert.deepEqual(fallbackErrors, []);
         assert.ok(

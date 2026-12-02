@@ -13,7 +13,7 @@ import {
   Trash2,
 } from "lucide-vue-next";
 import type { SimulationState } from "../simulation";
-import { getQueueStats } from "../simulation";
+import { getQueueStats, RISK_LABELS } from "../simulation";
 const props = defineProps<{ state: SimulationState }>();
 const emit = defineEmits<{ clear: [] }>();
 const tab = ref("logs"),
@@ -80,12 +80,6 @@ const rows = computed(() =>
 );
 const stamp = (t: number) =>
   `T+${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
-const levels: Record<string, string> = {
-  low: "低风险",
-  moderate: "中风险",
-  high: "高风险",
-  critical: "紧急预警",
-};
 const progress = computed(() =>
   props.state.queue.length
     ? (synced.value / props.state.queue.length) * 100
@@ -191,7 +185,7 @@ const lastSynced = computed(() => getQueueStats(props.state).latestResult);
               ><Bell :size="17"
             /></span>
             <div>
-              <strong>{{ levels[alert.level] }}</strong>
+              <strong>{{ RISK_LABELS[alert.level] }}</strong>
               <p>{{ alert.reason }}</p>
             </div>
             <time>{{ stamp(alert.time) }}</time
@@ -248,7 +242,7 @@ const lastSynced = computed(() => getQueueStats(props.state).latestResult);
             <code>{{ row.id }}</code
             ><span>{{ row.kind === "alert" ? "风险告警" : "遥测采样" }}</span
             ><span :class="row.level"
-              >{{ levels[row.level] }} · {{ row.score.toFixed(1) }}</span
+              >{{ RISK_LABELS[row.level] }} · {{ row.score.toFixed(1) }}</span
             ><time>{{ stamp(row.time) }}</time
             ><span :class="['queue-status', row.status.toLowerCase()]"
               ><Check v-if="row.status === 'Synced'" :size="12" />{{
@@ -278,7 +272,7 @@ const lastSynced = computed(() => getQueueStats(props.state).latestResult);
           >
             <X :size="18" /></button
           ><Bell :size="24" class="accent" />
-          <h2 id="alert-title">{{ levels[selected.level] }}详情</h2>
+          <h2 id="alert-title">演示告警详情 · {{ RISK_LABELS[selected.level] }}</h2>
           <p>{{ selected.reason }}</p>
           <dl class="detail-list">
             <div>
@@ -294,9 +288,9 @@ const lastSynced = computed(() => getQueueStats(props.state).latestResult);
               <dd>{{ selected.score.toFixed(1) }} / 100</dd>
             </div>
             <div>
-              <dt>湿度 / 倾角 / 振动</dt>
+              <dt>相对湿润度（0–100）/ 倾角 / 振动</dt>
               <dd>
-                {{ selected.sensors.moisture }}% / {{ selected.sensors.tilt }}°
+                {{ selected.sensors.moisture }} 指数 / {{ selected.sensors.tilt }}°
                 / {{ selected.sensors.vibration }}g
               </dd>
             </div>

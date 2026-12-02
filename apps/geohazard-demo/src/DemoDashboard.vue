@@ -21,7 +21,7 @@ import {
   Clock3,
 } from "lucide-vue-next";
 import { useSimulation } from "./store/useSimulation";
-import type { SensorValues } from "./simulation";
+import { RISK_LABELS, type SensorValues } from "./simulation";
 import TerrainScene from "./components/TerrainScene.vue";
 import RiskTrend from "./components/RiskTrend.vue";
 import AnimatedNumber from "./components/AnimatedNumber.vue";
@@ -35,32 +35,32 @@ const guide = ref<HTMLDialogElement>(),
 const activeNav = ref("overview");
 const levelMeta = {
   low: {
-    name: "低风险",
+    name: RISK_LABELS.low,
     en: "Low risk",
     color: "#2f7a5f",
     message: "边坡状态稳定",
     description: "多模态指标处于稳定区间，持续监测中。",
   },
   moderate: {
-    name: "中风险",
+    name: RISK_LABELS.moderate,
     en: "Moderate risk",
     color: "#9e6514",
     message: "降雨影响持续增强",
-    description: "关注湿度与倾角变化，建议加强巡检。",
+    description: "观察相对湿润度与倾角的模拟变化。",
   },
   high: {
-    name: "高风险",
+    name: RISK_LABELS.high,
     en: "High risk",
     color: "#b95322",
     message: "边坡位移异常",
-    description: "本地预警已触发，请关注坡面位移与裂缝。",
+    description: "演示告警已触发，可查看坡面位移与裂缝的模拟变化。",
   },
   critical: {
-    name: "紧急预警",
+    name: RISK_LABELS.critical,
     en: "Critical risk",
     color: "#b53f3a",
     message: "滑坡风险显著升高",
-    description: "演示紧急预警已触发，请查看告警详情。",
+    description: "演示告警已触发，可在告警详情中查看对应读数。",
   },
 };
 const riskMeta = computed(() => levelMeta[state.value.risk.level]);
@@ -83,8 +83,8 @@ const time = computed(
 const fields = [
   {
     name: "moisture",
-    label: "土壤湿度",
-    unit: "%",
+    label: "相对湿润度",
+    unit: "指数",
     source: "SEN0193 · ADS1115",
     max: 100,
     decimals: 0,
@@ -341,7 +341,7 @@ function navigate(id: string) {
             <div class="risk-heading">
               <h2>演示风险评分</h2>
               <div style="display: flex; align-items: center; gap: 6px;">
-                <span class="source-badge demo">DEMO · 非正式</span>
+                <span class="source-badge demo">DEMO · 非正式评级</span>
                 <button
                   class="icon-button"
                   aria-label="查看风险评分分解"
@@ -451,7 +451,7 @@ function navigate(id: string) {
         </div>
       </div>
       <p class="disclosure">
-        地形、传感器值、评分、缓存和云端送达均为浏览器模拟。湿度为相对湿润度；降雨和裂缝为场景信号。振动展示单位
+        地形、传感器值、评分、缓存和云端送达均为浏览器模拟。相对湿润度采用 0–100 指数。降雨和裂缝为场景信号。振动展示单位
         g（1g = 9.80665 m/s²）。本 Demo 不代表正式算法已经训练、验证或完成部署。
       </p>
       <button class="primary-button" @click="guide?.close()">开始体验</button>

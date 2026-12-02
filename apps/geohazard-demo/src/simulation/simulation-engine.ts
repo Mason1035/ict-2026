@@ -223,7 +223,7 @@ function updateSensors(state: SimulationState, values: SensorValues): void {
     log(
       state,
       "risk",
-      `风险等级${up ? "升至" : "降至"}${RISK_LABELS[state.risk.level]} · ${state.risk.score.toFixed(1)} / 100`,
+      `${RISK_LABELS[state.risk.level]}（${up ? "上调" : "下调"}） · ${state.risk.score.toFixed(1)} / 100`,
     );
     if (up) {
       const alertRecord = record(state, "alert");
@@ -252,7 +252,7 @@ function updateSensors(state: SimulationState, values: SensorValues): void {
       log(
         state,
         "alert",
-        `触发${RISK_LABELS[state.risk.level]}演示告警 · ${alert.id}`,
+        `${RISK_LABELS[state.risk.level]} · 触发演示告警 · ${alert.id}`,
       );
     }
   }

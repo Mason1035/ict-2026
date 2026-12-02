@@ -1,13 +1,12 @@
 import type { RiskLevel, Scenario, SensorMeta } from "./types";
 
 export const SENSOR_META: SensorMeta[] = [
-  // SEN0193 produces an analogue relative index; the percentage is DEMO_ONLY,
-  // and does not claim calibrated volumetric soil water content.
+  // 此通道模拟 SEN0193 的相对湿润度指数，范围为 0–100。
   {
     key: "moisture",
-    label: "土壤湿度",
-    shortLabel: "湿度",
-    unit: "%",
+    label: "相对湿润度",
+    shortLabel: "相对湿润度",
+    unit: "指数",
     min: 0,
     max: 100,
     step: 1,
@@ -76,7 +75,7 @@ export const SCENARIOS: Scenario[] = [
     label: "持续暴雨",
     shortLabel: "暴雨",
     english: "HEAVY RAIN",
-    description: "降雨和湿度升高，观察局部风险累积。",
+    description: "降雨增强，相对湿润度升高。",
     sensors: {
       moisture: 71,
       tilt: 10.8,
@@ -91,7 +90,7 @@ export const SCENARIOS: Scenario[] = [
     label: "山体位移异常",
     shortLabel: "位移异常",
     english: "DISPLACEMENT",
-    description: "倾角和裂缝扩大，触发高风险演示预警。",
+    description: "倾角和裂缝扩大，触发演示告警。",
     sensors: {
       moisture: 78,
       tilt: 18.6,
@@ -106,7 +105,7 @@ export const SCENARIOS: Scenario[] = [
     label: "极端灾害",
     shortLabel: "极端灾害",
     english: "CRITICAL",
-    description: "多模态异常叠加，进入紧急预警演示。",
+    description: "多模态异常叠加，演示指数升至最高档。",
     sensors: {
       moisture: 91,
       tilt: 26.4,
@@ -119,10 +118,10 @@ export const SCENARIOS: Scenario[] = [
 ];
 
 export const RISK_LABELS: Record<RiskLevel, string> = {
-  low: "低风险",
-  moderate: "中风险",
-  high: "高风险",
-  critical: "紧急预警",
+  low: "演示指数偏低",
+  moderate: "演示指数中等",
+  high: "演示指数偏高",
+  critical: "演示指数极高",
 };
 
 export const RISK_ORDER: Record<RiskLevel, number> = {

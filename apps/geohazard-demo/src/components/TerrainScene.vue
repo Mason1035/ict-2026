@@ -2,6 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { reading } from "../platform/types";
+import type { ExperimentTerrainReadings } from "../platform/terrainReadings";
 
 const props = defineProps<{
   score: number;
@@ -18,7 +20,10 @@ const props = defineProps<{
   gatewayOnline?: boolean;
   unknown?: boolean;
   platform?: boolean;
+  platformRiskColor?: string;
   deviceLabel?: string;
+  experimentReadings?: ExperimentTerrainReadings;
+  experimentSource?: string;
 }>();
 const emit = defineEmits<{ select: [node: string] }>();
 const surface = ref<HTMLDivElement>();
@@ -27,11 +32,11 @@ const selected = ref<string | null>(null);
 const fallback = ref(false);
 const overhead = ref(false);
 const markerElements = new Map<string, HTMLElement>();
-const nodes = [
+const demoNodes = [
   {
     id: "soil",
     name: "SOIL-1",
-    detail: "土壤湿度",
+    detail: "相对湿润度",
     device: "SEN0193 · ADS1115",
     x: -2.0,
     z: 1.6,
@@ -77,7 +82,38 @@ const nodes = [
     z: 3.15,
   },
 ];
-const activeNode = computed(() => nodes.find((n) => n.id === selected.value));
+const experimentNodes = [
+  {
+    id: "soil-top", kind: "soil", position: "top", name: "AIN0",
+    label: "山顶 AIN0", detail: "山顶土壤探针", device: "SEN0193 · ADS1115",
+    x: -2.7, z: 0.53, fallback: [32, 32],
+  },
+  {
+    id: "imu-top", kind: "imu", position: "top", name: "IMU TOP",
+    label: "山顶 IMU", detail: "山顶惯性传感器", device: "ICM-42688-P",
+    x: 0.17, z: -2.42, fallback: [51, 36],
+  },
+  {
+    id: "soil-middle", kind: "soil", position: "middle", name: "AIN1",
+    label: "山腰 AIN1", detail: "山腰土壤探针", device: "SEN0193 · ADS1115",
+    x: -0.74, z: 1.78, fallback: [47, 52],
+  },
+  {
+    id: "soil-toe", kind: "soil", position: "toe", name: "AIN2",
+    label: "山脚 AIN2", detail: "山脚土壤探针", device: "SEN0193 · ADS1115",
+    x: 0.25, z: 3.5, fallback: [51, 71],
+  },
+  {
+    id: "imu-toe", kind: "imu", position: "toe", name: "IMU TOE",
+    label: "山脚 IMU", detail: "山脚惯性传感器", device: "ICM-42688-P",
+    x: 3.24, z: 0.91, fallback: [74, 59],
+  },
+] as const;
+type TerrainNode = (typeof demoNodes)[number] | (typeof experimentNodes)[number];
+const nodes: readonly TerrainNode[] = props.platform ? experimentNodes : demoNodes;
+const cameraTargetHeight = props.platform ? 2 : 0.9;
+const cameraHeightOffset = cameraTargetHeight - 0.9;
+const activeNode = computed(() => nodes.find((node) => node.id === selected.value));
 const riskColor = computed(() =>
   props.unknown ? "#929c95" : props.score < 30
     ? "#438668"
@@ -87,19 +123,50 @@ const riskColor = computed(() =>
         ? "#ce7548"
         : "#bf4b48",
 );
+function formatReading(value: number | null | undefined, unit: string, decimals = 1) {
+  const text = reading(value, decimals);
+  return text === "—" ? text : `${text}${unit === "°" ? "" : " "}${unit}`;
+}
+function formatAxes(values: (number | null | undefined)[], unit: string) {
+  const axes = values.map((value) => reading(value, 3));
+  return axes.every((value) => value === "—") ? "—" : `${axes.join(" / ")} ${unit}`;
+}
 const detailValue = computed(() => {
-  if (!activeNode.value) return "";
-  const format = (value: number | null, unit: string, decimals = 1) => value == null ? "—" : `${value.toFixed(decimals)}${unit === "°" ? "" : " "}${unit}`;
+  if (!activeNode.value || "kind" in activeNode.value) return "";
   const values: Record<string, string> = {
-    soil: format(props.sensors.moisture, "%"),
-    imu: format(props.sensors.tilt, "°"),
-    vibration: format(props.sensors.vibration, "g", 3),
-    rain: format(props.sensors.rain, "mm/h"),
-    crack: format(props.sensors.crack, "mm"),
-    gateway: props.platform && props.gatewayOnline == null ? "状态未知" : props.gatewayOnline === false ? "上行未就绪" : "上行可用",
+    soil: formatReading(props.sensors.moisture, "指数"),
+    imu: formatReading(props.sensors.tilt, "°"),
+    vibration: formatReading(props.sensors.vibration, "g", 3),
+    rain: formatReading(props.sensors.rain, "mm/h"),
+    crack: formatReading(props.sensors.crack, "mm"),
+    gateway: props.gatewayOnline === false ? "上行未就绪" : "上行可用",
   };
   return values[activeNode.value.id];
 });
+const experimentMeasurements = computed(() => {
+  const node = activeNode.value;
+  if (!node || !("kind" in node)) return [];
+  if (node.kind === "soil") {
+    const soil = props.experimentReadings?.soil[node.position];
+    return [
+      { label: "相对湿润度（0–100）", value: reading(soil?.relativeIndex, 2) },
+      { label: "ADC 原始码", value: reading(soil?.raw, 0) },
+    ];
+  }
+  const imu = props.experimentReadings?.imu[node.position];
+  return [
+    { label: "加速度 X / Y / Z", value: formatAxes([imu?.ax, imu?.ay, imu?.az], "m/s²") },
+    { label: "角速度 X / Y / Z", value: formatAxes([imu?.gx, imu?.gy, imu?.gz], "°/s") },
+    { label: "倾角", value: formatReading(imu?.tilt_deg, "°", 2) },
+    { label: "振动 RMS", value: formatReading(imu?.vibration_rms, "m/s²", 3) },
+  ];
+});
+function fallbackMarkerStyle(node: TerrainNode, index: number) {
+  const [left, top] = "fallback" in node
+    ? node.fallback
+    : [27 + ((index * 13) % 52), 37 + ((index * 11) % 37)];
+  return { left: `${left}%`, top: `${top}%`, visibility: "visible" as const };
+}
 function selectNode(id: string) {
   selected.value = selected.value === id ? null : id;
   emit("select", id);
@@ -147,7 +214,7 @@ let trees: {
   rotation: number;
 }[] = [];
 let sensorObjects: {
-  node: (typeof nodes)[number];
+  node: TerrainNode;
   group: THREE.Group;
   y: number;
   weight: number;
@@ -194,6 +261,11 @@ function displacement(score = visualScore) {
   );
 }
 function riskTint(score: number) {
+  if (props.platform && props.platformRiskColor && surface.value) {
+    const token = props.platformRiskColor.slice(4, -1);
+    const color = getComputedStyle(surface.value).getPropertyValue(token).trim();
+    if (color) return currentRiskColor.set(color);
+  }
   if (props.unknown) return currentRiskColor.set("#9baa9b");
   if (score < 30)
     currentRiskColor.copy(green).lerp(yellow, Math.max(0, score - 18) / 40);
@@ -583,17 +655,20 @@ function makeSensors() {
       aerial.position.set(-0.15, 0.5, 0.05);
       group.add(aerial);
     } else {
+      const isProbe = "kind" in node && node.kind === "soil";
+      const isImu = "kind" in node && node.kind === "imu";
       const stake = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.025, 0.037, 0.52, 6),
+        new THREE.CylinderGeometry(0.025, 0.037, isProbe ? 0.36 : 0.52, 6),
         pole,
       );
-      stake.position.y = 0.23;
+      stake.position.y = isProbe ? 0.15 : 0.23;
       group.add(stake);
       const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.18, 0.13, 0.16),
+        isProbe ? new THREE.BoxGeometry(0.11, 0.20, 0.12)
+          : new THREE.BoxGeometry(isImu ? 0.27 : 0.18, 0.13, isImu ? 0.21 : 0.16),
         metal,
       );
-      head.position.y = 0.48;
+      head.position.y = isProbe ? 0.34 : 0.48;
       head.castShadow = true;
       group.add(head);
     }
@@ -734,7 +809,9 @@ function updateTerrain() {
         sensor.group.children.length - 1
       ] as THREE.Mesh;
       const mat = halo.material as THREE.MeshBasicMaterial;
-      mat.color.copy(props.unknown || sensor.weight > 0.2 ? tint : green);
+      if (!("kind" in sensor.node)) {
+        mat.color.copy(props.unknown || sensor.weight > 0.2 ? tint : green);
+      }
       mat.opacity = mode.value === "sensors" ? 1 : 0.78;
     });
     paintedScore = visualScore;
@@ -765,7 +842,7 @@ function placeLabels() {
     const element = markerElements.get(node.id);
     if (!element) return;
     tempVector.copy(group.position);
-    tempVector.y += node.id === "gateway" ? 0.92 : 0.77;
+    tempVector.y += "kind" in node ? 0.63 : node.id === "gateway" ? 0.92 : 0.77;
     tempVector.project(camera!);
     const x = ((tempVector.x + 1) * width) / 2,
       y = ((-tempVector.y + 1) * height) / 2;
@@ -832,8 +909,8 @@ function resize() {
 function resetCamera() {
   if (!camera || !controls) return;
   overhead.value = false;
-  camera.position.set(12.8, 11.4, 15.2);
-  controls.target.set(0, 0.9, 0);
+  camera.position.set(12.8, 11.4 + cameraHeightOffset, 15.2);
+  controls.target.set(0, cameraTargetHeight, 0);
   camera.zoom = 1;
   camera.updateProjectionMatrix();
   controls.update();
@@ -844,10 +921,10 @@ function alternateView() {
   overhead.value = !overhead.value;
   camera.position.set(
     overhead.value ? -0.05 : 12.8,
-    overhead.value ? 22 : 11.4,
+    (overhead.value ? 22 : 11.4) + cameraHeightOffset,
     overhead.value ? 4.2 : 15.2,
   );
-  controls.target.set(0, 0.9, 0);
+  controls.target.set(0, cameraTargetHeight, 0);
   controls.update();
   requestRender();
 }
@@ -973,6 +1050,7 @@ watch(
   () => [
     props.score,
     props.unknown,
+    props.platformRiskColor,
     props.sensors.moisture,
     props.sensors.rain,
     props.elapsed,
@@ -1060,8 +1138,8 @@ onBeforeUnmount(() => {
 <template>
   <div
     class="terrain-scene"
-    :class="{ 'sensor-mode': mode === 'sensors', 'has-selection': selected, 'risk-unknown': unknown }"
-    :style="{ '--terrain-risk': riskColor }"
+    :class="{ 'sensor-mode': mode === 'sensors', 'has-selection': selected, 'risk-unknown': unknown, 'platform-terrain': platform }"
+    :style="{ '--terrain-risk': platformRiskColor || riskColor }"
   >
     <div class="terrain-modes" role="group" aria-label="地形展示模式">
       <button
@@ -1088,7 +1166,7 @@ onBeforeUnmount(() => {
     </div>
     <div class="terrain-coordinate">
       <span class="coordinate-dot"></span> {{ deviceLabel || "NODE-01" }} 监测区
-      <span>{{ nodes.length }} 个节点</span>
+      <span>{{ nodes.length }} 个{{ platform ? '示意点' : '节点' }}</span>
     </div>
     <div ref="surface" class="terrain-canvas">
       <svg
@@ -1139,7 +1217,7 @@ onBeforeUnmount(() => {
         />
         <path
           d="m282 216 59-31 90 20 39 43-101 37-82-24Z"
-          :fill="riskColor"
+          fill="var(--terrain-risk)"
           opacity=".65"
         />
         <path
@@ -1169,15 +1247,11 @@ onBeforeUnmount(() => {
           :class="{
             selected: selected === node.id,
             gateway: node.id === 'gateway',
+            'soil-marker': 'kind' in node && node.kind === 'soil',
+            'imu-marker': 'kind' in node && node.kind === 'imu',
           }"
-          :style="
-            fallback
-              ? {
-                  left: `${27 + ((i * 13) % 52)}%`,
-                  top: `${37 + ((i * 11) % 37)}%`,
-                }
-              : {}
-          "
+          :style="fallback ? fallbackMarkerStyle(node, i) : undefined"
+          :title="'kind' in node ? `${node.detail} · ${node.name}` : undefined"
           :aria-label="`查看 ${node.name} ${node.detail}`"
           :aria-pressed="selected === node.id"
           @click.stop="selectNode(node.id)"
@@ -1189,8 +1263,8 @@ onBeforeUnmount(() => {
                 node.id === 'gateway' && gatewayOnline === false,
             }"
           ></span
-          ><span class="sensor-name">{{ node.name }}</span
-          ><span class="sensor-desc">{{ node.detail }}</span>
+          ><span class="sensor-name">{{ 'kind' in node ? node.label : node.name }}</span
+          ><span v-if="!('kind' in node)" class="sensor-desc">{{ node.detail }}</span>
         </button>
       </div>
     </div>
@@ -1243,32 +1317,37 @@ onBeforeUnmount(() => {
       <div
         v-if="activeNode"
         class="terrain-detail"
+        :class="{ 'experiment-detail': 'kind' in activeNode }"
         role="region"
-        :aria-label="`${activeNode.name} 节点详情`"
+        :aria-label="`${activeNode.name} ${'kind' in activeNode ? activeNode.detail + ' ' : ''}节点详情`"
       >
         <div class="detail-heading">
           <div>
             <span
               class="detail-online"
               :class="{
-                'gateway-offline':
-                  activeNode.id === 'gateway' && gatewayOnline === false,
+                'gateway-offline': activeNode.id === 'gateway' && gatewayOnline === false,
+                'soil-dot': 'kind' in activeNode && activeNode.kind === 'soil',
+                'imu-dot': 'kind' in activeNode && activeNode.kind === 'imu',
               }"
             ></span
-            ><strong>{{ activeNode.name }}</strong
-            ><span>{{
-              platform ? "通道示意" : activeNode.id === "gateway" ? "模拟网关" : "本地监测"
-            }}</span>
+            ><strong>{{ 'kind' in activeNode ? `${activeNode.detail} · ${activeNode.name}` : activeNode.name }}</strong
+            ><span v-if="!('kind' in activeNode)">{{ activeNode.id === "gateway" ? "模拟网关" : "本地监测" }}</span>
           </div>
           <button aria-label="关闭节点详情" @click="selected = null">×</button>
         </div>
-        <div class="detail-measurement">
+        <dl v-if="'kind' in activeNode" class="experiment-readings">
+          <div v-for="item in experimentMeasurements" :key="item.label">
+            <dt>{{ item.label }}</dt><dd>{{ item.value }}</dd>
+          </div>
+        </dl>
+        <div v-else class="detail-measurement">
           <span>{{ activeNode.detail }}</span
           ><strong>{{ detailValue }}</strong>
         </div>
         <div class="detail-meta">
-          <span>{{ platform ? "设备型号以接入配置为准" : activeNode.device }}</span
-          ><span>{{ platform ? unknown ? "无有效风险分数" : "后端数据" : running ? "刚刚更新" : "仿真已暂停" }}</span>
+          <span>{{ activeNode.device }}</span
+          ><span>{{ 'kind' in activeNode ? experimentSource : running ? "刚刚更新" : "仿真已暂停" }}</span>
         </div>
       </div>
     </Transition>
@@ -1289,7 +1368,7 @@ onBeforeUnmount(() => {
       >
     </div>
     <div v-if="mode === 'heatmap' && !unknown" class="terrain-legend">
-      <span>低风险</span><i></i><span>高风险</span>
+      <span>低分</span><i></i><span>高分</span>
     </div>
   </div>
 </template>
@@ -1304,6 +1383,30 @@ onBeforeUnmount(() => {
   isolation: isolate;
   background: radial-gradient(ellipse at 46% 47%, #f1f4ed 0%, #f7f9f5 70%);
 }
+.platform-terrain {
+  background-color: var(--surface-subtle);
+  background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
+.platform-terrain .terrain-modes {
+  background: var(--surface-secondary);
+  border-color: var(--border);
+  border-radius: var(--radius-control);
+}
+
+.platform-terrain .terrain-modes button {
+  color: var(--text-secondary);
+  border-radius: var(--radius-control);
+}
+
+.platform-terrain .terrain-modes button.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: none;
+}
+
 .terrain-canvas {
   position: absolute;
   inset: 0;
@@ -1477,6 +1580,20 @@ onBeforeUnmount(() => {
   left: 50%;
   background: #859980;
 }
+.soil-marker, .imu-marker {
+  height: 24px;
+  padding-inline: 6px;
+  font-size: 10px;
+  color: var(--text-primary);
+}
+.sensor-marker.soil-marker .sensor-dot, .detail-online.soil-dot {
+  background: var(--series-1);
+}
+.sensor-marker.imu-marker .sensor-dot, .detail-online.imu-dot {
+  background: var(--series-3);
+  border-radius: 1px;
+  transform: rotate(45deg);
+}
 .sensor-marker:hover,
 .sensor-marker.selected {
   z-index: 4;
@@ -1491,7 +1608,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   background: #589a77;
 }
-.sensor-marker:not(.gateway) .sensor-dot {
+.sensor-marker:not(.gateway, .soil-marker, .imu-marker) .sensor-dot {
   background: var(--terrain-risk);
 }
 .sensor-dot.gateway-offline,
@@ -1574,6 +1691,35 @@ onBeforeUnmount(() => {
   font-weight: 550;
   letter-spacing: -0.7px;
   color: #314d39;
+  font-variant-numeric: tabular-nums;
+}
+.experiment-detail {
+  width: min(290px, calc(100% - 88px));
+  bottom: 48px;
+}
+.experiment-detail .detail-meta {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-top: 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.experiment-readings {
+  display: grid;
+  gap: 4px;
+  margin: 9px 0 0;
+  font-size: 11px;
+}
+.experiment-readings > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+.experiment-readings dt { color: var(--text-secondary); }
+.experiment-readings dd {
+  margin: 0;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 .detail-meta {
@@ -1669,6 +1815,16 @@ onBeforeUnmount(() => {
     #ca6760
   );
 }
+.platform-terrain .terrain-canvas {
+  container-type: size;
+}
+.platform-terrain .fallback-labels {
+  /* Match the centered 700 × 390 SVG viewBox, including its letterboxing. */
+  inset: 50% auto auto 50%;
+  width: min(100%, calc(100cqh * 700 / 390));
+  aspect-ratio: 700 / 390;
+  transform: translate(-50%, -50%);
+}
 .terrain-fallback {
   width: 100%;
   height: 100%;
@@ -1716,6 +1872,8 @@ button:focus-visible {
   }
   .terrain-detail {
     left: 15px;
+  }
+  .terrain-detail:not(.experiment-detail) {
     width: 218px;
   }
 }

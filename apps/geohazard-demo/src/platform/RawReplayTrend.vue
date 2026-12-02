@@ -4,7 +4,7 @@ import type { TelemetryRow } from "./types";
 const props = defineProps<{ rows: TelemetryRow[] }>();
 import { replayGroups, rawPath, type RawReplayPayload } from "./rawReplay";
 const groups = computed(() => replayGroups(props.rows, true));
-const colors = ["#2f7a5f", "#b95322", "#3a6696"];
+const colors = ["var(--series-1)", "var(--series-2)", "var(--series-3)"];
 const charts = computed(() => groups.value.flatMap(group => [
   { name: "土壤原码", unit: "ADC 码", fields: ["top_raw", "middle_raw"], labels: ["AIN0 / TOP", "AIN1 / MIDDLE"], read: (r: RawReplayPayload, f: string) => r.soil[f] },
   ...[0, 1].map(i => ({ name: i === 0 ? "TOP 加速度" : "TOE 加速度", unit: "m/s²", fields: ["ax", "ay", "az"], labels: ["ax", "ay", "az"], read: (r: RawReplayPayload, f: string) => r.imu[i]?.[f as "ax" | "ay" | "az"] ?? null })),
@@ -23,9 +23,9 @@ const charts = computed(() => groups.value.flatMap(group => [
       <div v-else class="raw-replay-grid"><figure v-for="chart in charts" :key="`${chart.boot}-${chart.name}`" class="raw-chart-card">
         <figcaption><strong>{{ chart.name }}（{{ chart.unit }}）</strong><span class="raw-legend"><span v-for="(label, i) in chart.labels" :key="label" :style="{ color: colors[i] }">{{ label }}</span></span></figcaption>
         <p class="raw-meta">boot {{ chart.boot }} · {{ chart.first.toFixed(3) }}–{{ chart.last.toFixed(3) }} 秒</p>
-        <div class="raw-bound">{{ chart.max.toPrecision(5) }}</div>
-        <svg viewBox="0 0 320 100" role="img" :aria-label="`${chart.name}；null 处断线`"><path d="M0 10H320 M0 50H320 M0 90H320" stroke="#e4e8e4" stroke-dasharray="3 4" fill="none" /><path v-for="path in chart.paths" :key="path.key" :d="path.d" :stroke="path.color" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke" /></svg>
-        <div class="raw-bound">{{ chart.min.toPrecision(5) }}</div>
+        <div class="raw-bound">{{ chart.hasValues ? chart.max.toPrecision(5) : "—" }}</div>
+        <svg viewBox="0 0 320 100" role="img" :aria-label="`${chart.name}；null 处断线`"><path d="M0 10H320 M0 50H320 M0 90H320" stroke="var(--border)" stroke-dasharray="3 4" fill="none" /><path v-for="path in chart.paths" :key="path.key" :d="path.d" :stroke="path.color" fill="none" stroke-width="1.6" vector-effect="non-scaling-stroke" /></svg>
+        <div class="raw-bound">{{ chart.hasValues ? chart.min.toPrecision(5) : "—" }}</div>
         <p v-if="!chart.hasValues" class="raw-empty">暂无有效原始样本</p>
       </figure></div>
     </div>
@@ -33,7 +33,7 @@ const charts = computed(() => groups.value.flatMap(group => [
 </template>
 <style scoped>
 .raw-replay-body { padding: 14px 16px; }
-.raw-replay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.raw-replay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
 .raw-chart-card { margin: 0; padding: 12px; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); background: var(--surface-subtle); }
 figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--text-primary); }
 .raw-legend { display: inline-flex; gap: 8px; font-size: 11px; font-weight: 600; }

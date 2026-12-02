@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
+import { ArrowLeft, Clock3 } from "lucide-vue-next";
 import { api, errorMessage } from "./api";
 
 const emit = defineEmits<{ back: [] }>();
@@ -72,6 +73,18 @@ const browserTimeFormat = new Intl.DateTimeFormat("zh-CN", {
   hourCycle: "h23", timeZoneName: "shortOffset",
 });
 const latest = computed(() => data.value?.latest);
+const storage = computed(() => data.value?.storage);
+const probe = computed(() => data.value?.platform_db_probe);
+const isDedicatedStorage = computed(() => storage.value?.isolated === true && storage.value.platform_db_shared === false);
+const probeSummary = computed(() => {
+  const result = probe.value;
+  if (!result) return "—";
+  if (result.unexpected_rows_detected) return "发现既有验收身份记录";
+  if (!result.performed) return "未执行探测";
+  if (result.mode === "read_only_missing") return "主库文件不存在";
+  if (result.mode === "read_only_uninitialized") return "主库尚未初始化";
+  return result.mode === "read_only" ? "未发现既有验收身份记录" : "已返回探测状态";
+});
 const stale = computed(() => !!error.value || !!data.value?.stale);
 const statusTone = computed(() => (error.value ? "offline" : !data.value || !latest.value ? "waiting" : stale.value ? "stale" : "fresh"));
 const controller = new AbortController();
@@ -99,47 +112,59 @@ onUnmounted(() => {
   <main class="real-test-view" data-testid="real-test-view">
     <header class="real-test-header">
       <div class="rt-title-group">
-        <div class="rt-eyebrow">
-          <span>智哨防灾 · 真实测试观测台</span>
+        <p class="rt-workspace">智哨防灾 / NODE-01 真实验收</p>
+        <h1>NODE-01-REAL-TEST</h1>
+        <div class="rt-identifiers">
           <span class="rt-site-code">NODE01-STAGE23-TEST</span>
           <span class="source-badge real">REAL</span>
           <span class="source-badge test-only">TEST_ONLY</span>
         </div>
-        <h1>NODE-01-REAL-TEST</h1>
       </div>
-      <button class="secondary-button" @click="emit('back')">返回平台</button>
+      <div class="rt-heading-tools">
+        <button class="secondary-button" @click="emit('back')"><ArrowLeft :size="15" />返回平台</button>
+        <div class="rt-updated">
+          <Clock3 :size="14" aria-hidden="true" />
+          <span>更新于</span><strong>{{ browserObservedAt || '—' }}</strong>
+        </div>
+      </div>
     </header>
 
-    <div :class="['rt-status-bar', statusTone]" role="status" data-testid="real-test-status">
-      <div class="rt-status-main">
-        <i :class="['status-dot', { paused: statusTone === 'stale', muted: statusTone === 'waiting', offline: statusTone === 'offline' }]" />
+    <div :class="['rt-status-bar', statusTone]" data-testid="real-test-status">
+      <div class="rt-status-main" role="status">
+        <i class="rt-status-dot" aria-hidden="true" />
         <strong>{{ error ? '平台连接中断，保留最后一次观测' : !data ? '正在读取真实测试状态' :
           !latest ? '等待首条有效测试遥测' : stale ? '数据已过期' : '测试遥测新鲜' }}</strong>
       </div>
-      <div class="rt-status-meta">
-        <span>累计有效收包 {{ data?.telemetry_count == null ? '—' : data.telemetry_count }}</span>
-        <span>{{ error ? '上次观测到达年龄' : '到达年龄' }} {{ data?.arrival_age_seconds == null ? '—' : `${Math.floor(data.arrival_age_seconds)} 秒` }}</span>
-      </div>
+      <dl class="rt-status-meta">
+        <div><dt>累计有效收包</dt><dd>{{ data?.telemetry_count ?? '—' }}</dd></div>
+        <div><dt>{{ error ? '上次观测到达年龄' : '到达年龄' }}</dt><dd>{{ data?.arrival_age_seconds == null ? '—' : `${Math.floor(data.arrival_age_seconds)} 秒` }}</dd></div>
+        <div><dt>正式告警</dt><dd data-testid="real-test-formal-alarm-count">{{ data?.formal_alarm_count ?? '—' }}</dd></div>
+      </dl>
     </div>
 
     <p v-if="error" class="inline-error">{{ error }}</p>
-    <p v-if="data?.platform_db_probe?.unexpected_rows_detected" role="alert" class="inline-error">
-      只读探测警告：主库 platform.sqlite3 中存在既有 NODE-01-REAL-TEST / NODE01-STAGE23-TEST 记录（未混入本页读数，未自动迁移、删除或改写）。
+    <p v-if="probe?.unexpected_rows_detected" role="alert" class="rt-probe-warning">
+      主库 platform.sqlite3 存在既有 NODE-01-REAL-TEST / NODE01-STAGE23-TEST 记录。主库历史仅供下方来源核对。
     </p>
 
     <section class="panel rt-section" aria-label="链路与存储元数据">
+      <div class="rt-card-head"><h2>链路与存储</h2></div>
       <dl class="rt-spec-grid">
         <div>
           <dt>数据存储隔离</dt>
-          <dd data-testid="real-test-storage">{{ data?.storage?.isolated ? `专用实测库（${data.storage.store_name} · ${data.storage.path_kind}）` : '未确认隔离' }}</dd>
+          <dd data-testid="real-test-storage">{{ isDedicatedStorage && storage ? `专用实测库（${storage.store_name} · ${storage.path_kind}）` : '未确认隔离' }}</dd>
+          <dd v-if="storage" class="rt-storage-flags">
+            {{ storage.isolated === true ? '报告为隔离' : storage.isolated === false ? '未隔离' : '隔离状态未知' }} · {{ storage.platform_db_shared === true ? '与平台主库共享' : storage.platform_db_shared === false ? '平台主库独立' : '主库共享状态未知' }}
+          </dd>
+        </div>
+        <div>
+          <dt>平台主库探测</dt>
+          <dd>{{ probeSummary }}</dd>
+          <dd v-if="probe" class="rt-storage-flags">{{ probe.performed ? '已执行' : '已跳过' }} · <code>{{ probe.mode }}</code></dd>
         </div>
         <div>
           <dt>最新 seq / 收包顺序</dt>
           <dd>{{ latest ? `seq ${latest.seq} · 第 ${latest.arrival_order} 包 · boot ${latest.boot_id} · uptime ${latest.uptime_ms} ms` : '—' }}</dd>
-        </div>
-        <div>
-          <dt>正式告警</dt>
-          <dd data-testid="real-test-formal-alarm-count">{{ data?.formal_alarm_count == null ? '—' : data.formal_alarm_count }}</dd>
         </div>
         <div>
           <dt>最近有效收包（平台主机 UTC）</dt>
@@ -155,7 +180,7 @@ onUnmounted(() => {
         </div>
         <div>
           <dt>设备时钟</dt>
-          <dd>{{ latest ? (latest.time_synced ? latest.timestamp_ms : '未同步 · timestamp_ms=null') : '—' }}</dd>
+          <dd>{{ latest ? (latest.time_synced ? latest.timestamp_ms ?? '—' : '未同步 · timestamp_ms=null') : '—' }}</dd>
         </div>
       </dl>
     </section>
@@ -167,7 +192,7 @@ onUnmounted(() => {
             <h2>土壤 ADC raw</h2>
             <p>窗口不足（1–3 包无法形成 120 s 窗口），仅展示 raw，不以 ΔVWC 为已验证结果，不换算绝对 %VWC。</p>
           </div>
-          <span class="source-badge test-only">{{ data?.soil_window.status ?? 'INSUFFICIENT_WINDOW' }}</span>
+          <span class="source-badge rt-uncalibrated">{{ data?.soil_window.status ?? '等待状态' }}</span>
         </div>
         <dl class="rt-soil-grid">
           <div v-for="channel in soilChannels" :key="channel.key" class="rt-soil-cell">
@@ -184,7 +209,7 @@ onUnmounted(() => {
             <h2>IMU 原始物理量 · 未校准 / 轴未映射</h2>
             <p>保留原始三轴加速度与角速度读数，缺测显示为「—」，不补零。</p>
           </div>
-          <span class="source-badge">RAW · 未校准</span>
+          <span class="source-badge rt-uncalibrated">RAW · 未校准</span>
         </div>
         <div class="platform-table-scroll">
           <table class="platform-table">
@@ -208,7 +233,7 @@ onUnmounted(() => {
           <h2>最近接收记录</h2>
           <p>按平台首次入库顺序倒排，首行是最近有效收包。</p>
         </div>
-        <span class="rt-count-tag">{{ data?.recent?.length ?? 0 }} 条</span>
+        <span class="rt-count-tag">{{ data?.recent?.length ?? '—' }} 条</span>
       </div>
       <div class="platform-table-scroll">
         <table class="platform-table">
@@ -239,7 +264,7 @@ onUnmounted(() => {
               <td>{{ item.store === 'test_store' ? '专用测试库 (test_store)' : '主库只读历史 (platform_db)' }}</td>
               <td class="num">{{ item.boot_id }}</td>
               <td><span :class="['source-badge', item.source.toLowerCase()]">{{ item.source }}</span></td>
-              <td><span class="source-badge scope-badge">{{ item.scope }}</span></td>
+              <td><span :class="['source-badge', item.scope === 'TEST_ONLY' ? 'test-only' : 'scope-badge']">{{ item.scope }}</span></td>
               <td class="num">{{ item.samples }}</td>
               <td>{{ item.last_received_at }}</td>
             </tr>
@@ -252,33 +277,41 @@ onUnmounted(() => {
 
 <style scoped>
 .real-test-view {
-  width: min(100%, 1160px);
+  width: min(100%, 1240px);
   margin: 0 auto;
-  padding: 20px 24px 40px;
+  padding: 24px 24px 40px;
 }
 .real-test-header {
   display: flex;
-  align-items: flex-end;
+  align-items: stretch;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: 12px 24px;
   flex-wrap: wrap;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 .rt-title-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
-.rt-eyebrow {
+.rt-title-group h1 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.2;
+}
+.rt-workspace {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.rt-identifiers {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--text-secondary);
 }
 .rt-site-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-data, monospace);
   font-size: 11px;
   font-weight: 600;
   color: var(--text-primary);
@@ -287,50 +320,96 @@ onUnmounted(() => {
   border-radius: var(--radius-badge);
   padding: 2px 7px;
 }
+.rt-heading-tools {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rt-updated {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.rt-updated strong {
+  color: var(--text-primary);
+  font-family: var(--font-data, monospace);
+  font-weight: 500;
+}
 .rt-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
   flex-wrap: wrap;
-  padding: 10px 14px;
+  padding: 12px 16px;
   border-radius: var(--radius-card);
   border: 1px solid var(--border);
   background: var(--surface);
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   font-size: 13px;
-}
-.rt-status-bar.fresh {
-  border-color: var(--status-normal-border);
-  background: var(--status-normal-bg);
-  color: var(--status-normal);
-}
-.rt-status-bar.stale {
-  border-color: var(--status-warn-border);
-  background: var(--status-warn-bg);
-  color: var(--status-warn);
-}
-.rt-status-bar.offline {
-  border-color: var(--status-danger-border);
-  background: var(--status-danger-bg);
-  color: var(--status-danger);
-}
-.rt-status-bar.waiting {
-  color: var(--text-secondary);
 }
 .rt-status-main {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-badge);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.rt-status-main .rt-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rt-status-bar.stale .rt-status-main,
+.rt-probe-warning {
+  border-color: var(--quality-stale-border, var(--border));
+  background: var(--quality-stale-bg, var(--surface-secondary));
+  color: var(--quality-stale-ink, var(--text-secondary));
+}
+.rt-status-bar.offline .rt-status-main {
+  border-color: var(--quality-offline-border, var(--border));
+  background: var(--quality-offline-bg, var(--surface-secondary));
+  color: var(--quality-offline-ink, var(--text-secondary));
+}
+.rt-status-bar.waiting .rt-status-main {
+  border-color: var(--quality-missing-border, var(--border));
+  background: var(--quality-missing-bg, var(--surface-secondary));
+  color: var(--quality-missing-ink, var(--text-secondary));
 }
 .rt-status-meta {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: baseline;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  margin: 0;
   font-size: 12px;
   color: var(--text-secondary);
+}
+.rt-status-meta div { display: flex; align-items: baseline; gap: 6px; }
+.rt-status-meta dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: var(--font-data, monospace);
+  font-size: 14px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  flex-wrap: wrap;
+}
+.rt-probe-warning {
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: var(--radius-control);
+  font-size: 13px;
 }
 .rt-section {
   margin-bottom: 16px;
@@ -387,6 +466,23 @@ onUnmounted(() => {
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
+.rt-spec-grid dd.rt-storage-flags {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.rt-uncalibrated {
+  color: var(--quality-uncalibrated-ink, var(--text-secondary));
+  background: var(--quality-uncalibrated-bg, var(--surface-secondary));
+  border-color: var(--quality-uncalibrated-border, var(--border));
+}
+.rt-readings {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.8fr);
+  gap: 16px;
+}
+.rt-readings .rt-section { min-width: 0; }
 .rt-soil-grid {
   margin: 0;
   display: grid;
@@ -415,12 +511,14 @@ onUnmounted(() => {
 }
 .rt-soil-val {
   margin: 6px 0 4px;
-  font-size: 24px;
+  font-family: var(--font-data, monospace);
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.2;
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
+.real-test-view :is(.num, code) { font-family: var(--font-data, monospace); }
 .rt-soil-state {
   margin: 0;
   font-size: 11px;
@@ -436,6 +534,7 @@ onUnmounted(() => {
   color: var(--text-muted);
 }
 @media (max-width: 900px) {
+  .rt-readings { grid-template-columns: 1fr; gap: 0; }
   .rt-spec-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -454,6 +553,8 @@ onUnmounted(() => {
   .rt-soil-grid {
     grid-template-columns: 1fr;
   }
+  .rt-heading-tools { width: 100%; flex-direction: row; align-items: center; flex-wrap: wrap; }
+  .rt-status-meta { gap: 6px 12px; }
   .rt-spec-grid > div,
   .rt-soil-cell {
     border-right: 0;

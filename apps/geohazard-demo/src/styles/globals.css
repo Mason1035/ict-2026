@@ -1,66 +1,95 @@
 /* 智哨防灾 · 紧凑浅色专业监测工具设计令牌与共享样式 */
 :root {
-  font-family:
-    Inter,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    "PingFang SC",
-    "Hiragino Sans GB",
-    "Microsoft YaHei",
-    sans-serif;
-  color: #1d2621;
-  background: #f5f6f4;
+  --font-ui: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --font-data: "SF Mono", "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  background: var(--background);
   font-synthesis: none;
   font-weight: 400;
   font-size: 14px;
   line-height: 1.5;
 
-  --background: #f5f6f4;
+  --background: #edf2f3;
   --surface: #ffffff;
-  --surface-secondary: #eff1ee;
-  --surface-subtle: #f8f9f7;
-  --text-primary: #1d2621;
-  --text-secondary: #4e5b53;
-  --text-muted: #647169;
-  --border: #dce1dc;
-  --border-subtle: #e7ebe7;
+  --surface-secondary: #e9eff0;
+  --surface-subtle: #f5f8f8;
+  --text-primary: #182b32;
+  --text-secondary: #41575f;
+  --text-muted: #52676f;
+  --border: #cedadd;
+  --border-subtle: #e0e8ea;
 
-  --accent: #2f7a5f;
-  --accent-hover: #25644d;
-  --accent-soft: #eaf3ef;
-  --accent-border: #bdd8cc;
+  --accent: #145e64;
+  --accent-hover: #104b50;
+  --accent-soft: #e3f0f0;
+  --accent-border: #a6c8ca;
+  --masthead-bg: #1c353c;
+  --masthead-ink: #f1f7f7;
+  --masthead-muted: #bacecf;
+  --masthead-border: #456066;
 
-  --status-normal: #2f7a5f;
-  --status-normal-bg: #ecf5f0;
-  --status-normal-border: #c5dfd2;
-  --status-warn: #9e6514;
-  --status-warn-bg: #fdf5e7;
-  --status-warn-border: #ead2a4;
-  --status-high: #b95322;
-  --status-high-bg: #fdf0e8;
-  --status-high-border: #eec8b4;
-  --status-danger: #b53f3a;
-  --status-danger-bg: #fceeed;
-  --status-danger-border: #ebbfbd;
+  --risk-low: #2f7a5f;
+  --risk-moderate: #8b630d;
+  --risk-high: #a95024;
+  --risk-critical: #ad393f;
+  --risk-unknown: #53656d;
 
-  --source-real-ink: #1e5a44;
-  --source-real-bg: #eaf4ef;
-  --source-real-border: #2f7a5f;
-  --source-mock-ink: #3c4a58;
-  --source-mock-bg: #f1f4f7;
-  --source-mock-border: #687787;
-  --source-demo-ink: #364150;
-  --source-demo-bg: #eef2f6;
-  --source-demo-border: #5c6a7a;
-  --source-test-ink: #2b4564;
-  --source-test-bg: #edf2f8;
-  --source-test-border: #4f6f94;
+  --quality-ready-ink: #225c70;
+  --quality-ready-bg: #e5f0f5;
+  --quality-ready-border: #bad0db;
+  --quality-offline-ink: #454466;
+  --quality-offline-bg: #eeedf5;
+  --quality-offline-border: #c9c6dc;
+  --quality-stale-ink: #614d76;
+  --quality-stale-bg: #f0ecf5;
+  --quality-stale-border: #d7cbe3;
+  --quality-missing-ink: #4a5b64;
+  --quality-missing-bg: #edf1f3;
+  --quality-missing-border: #ccd8de;
+  --quality-uncalibrated-ink: #5b4975;
+  --quality-uncalibrated-bg: #f3edf8;
+  --quality-uncalibrated-border: #d7cbe4;
 
-  --radius-card: 8px;
-  --radius-control: 6px;
-  --radius-badge: 4px;
-  --risk-color: #2f7a5f;
+  --status-normal: var(--quality-ready-ink);
+  --status-normal-bg: var(--quality-ready-bg);
+  --status-normal-border: var(--quality-ready-border);
+  --status-warn: var(--quality-stale-ink);
+  --status-warn-bg: var(--quality-stale-bg);
+  --status-warn-border: var(--quality-stale-border);
+  --status-high: var(--quality-stale-ink);
+  --status-high-bg: var(--quality-stale-bg);
+  --status-high-border: var(--quality-stale-border);
+  --status-danger: var(--quality-offline-ink);
+  --status-danger-bg: var(--quality-offline-bg);
+  --status-danger-border: var(--quality-offline-border);
+
+  --source-real-ink: #235c69;
+  --source-real-bg: #e5f0f3;
+  --source-real-border: #91b9c5;
+  --source-mock-ink: #3e5361;
+  --source-mock-bg: #eaf0f3;
+  --source-mock-border: #8298a4;
+  --source-demo-ink: var(--source-mock-ink);
+  --source-demo-bg: var(--source-mock-bg);
+  --source-demo-border: var(--source-mock-border);
+  --source-test-ink: #4d4369;
+  --source-test-bg: #eeeaf5;
+  --source-test-border: #b8add0;
+  --series-1: #116e7d;
+  --series-2: #805a97;
+  --series-3: #395d9a;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-card: 6px;
+  --radius-control: 4px;
+  --radius-badge: 3px;
+  --risk-color: var(--risk-low);
 }
 
 * {
@@ -144,7 +173,7 @@ a {
 }
 
 code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-data);
 }
 
 .muted {
@@ -602,7 +631,7 @@ code {
 }
 
 .status-dot.muted {
-  background: #8d9991;
+  background: var(--quality-missing-ink);
 }
 
 .status-dot.offline {

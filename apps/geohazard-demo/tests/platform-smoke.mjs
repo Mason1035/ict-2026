@@ -25,7 +25,8 @@ try {
   await check("default platform reads real backend and preserves unknown vision", async () => {
     await waitText(page.getByTestId("backend-status"), "后端已连接");
     assert.ok((await page.getByTestId("platform-risk-score").innerText()).includes("18"));
-    assert.ok((await page.locator(".risk-channels").innerText()).includes("未标定"));
+    assert.ok((await page.locator(".console-risk-inputs").innerText()).includes("未标定"));
+    assert.match(await page.locator(".console-risk-status").innerText(), /演示指数，非正式评级/);
     assert.equal(await page.locator(".local-demo-return").count(), 0);
   });
   await check("server scenario controls create persistent alarm and acknowledge it", async () => {
@@ -34,7 +35,7 @@ try {
     await page.waitForFunction(() => Number(document.querySelector('[data-testid="platform-risk-score"]')?.textContent?.split('/')[0]) >= 80);
     await page.getByRole("button", { name: "告警与事件", exact: true }).click();
     await page.locator(".platform-alarm").first().waitFor();
-    assert.ok((await page.locator(".platform-alarm").first().innerText()).includes("紧急预警"));
+    assert.ok((await page.locator(".platform-alarm").first().innerText()).includes("演示指数极高"));
     await page.getByRole("button", { name: "确认告警", exact: true }).first().click();
     await page.locator(".acknowledged").first().waitFor();
   });
@@ -92,7 +93,7 @@ try {
     await page.getByLabel("选择设备与数据来源", { exact: true }).selectOption("DEMO|MOCK-UNKNOWN-BROWSER|MOCK");
     await page.getByRole("button", { name: "监测总览", exact: true }).click();
     await page.waitForFunction(() => document.querySelector('[data-testid="platform-risk-score"]')?.textContent?.trim().startsWith("—"));
-    assert.ok((await page.locator(".platform-risk .risk-level").innerText()).includes("未标定"));
+    assert.ok((await page.locator(".console-risk-status .quality-uncalibrated").innerText()).includes("未标定"));
     assert.ok(!(await page.locator(".platform-demo-bar").count()), "only designated demo device receives server controls");
     await page.getByLabel("选择设备与数据来源", { exact: true }).selectOption("DEMO|DEMO-NODE-01|MOCK");
   });

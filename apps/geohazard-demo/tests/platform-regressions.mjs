@@ -15,7 +15,8 @@ try {
   const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
   const runtimeErrors = []; page.on("pageerror", (error) => runtimeErrors.push(error.message));
   const device = (id) => ({ site_id: "DEMO", device_id: id, source: "MOCK", scope: "TEST_ONLY", last_received_at: null });
-  const devices = [device("A"), device("B"), device("DEMO-NODE-01")];
+  const testDevice = { site_id: "TEST-SITE", device_id: "NODE-01-REAL-TEST", source: "REAL", scope: "TEST_ONLY", last_received_at: null };
+  const devices = [device("A"), device("B"), device("DEMO-NODE-01"), testDevice];
   const image = (id, owner = "A") => ({ id, site_id: "DEMO", device_id: owner, source: "MOCK", scope: "TEST_ONLY", camera_id: "CAM-01", file_url: `/api/v1/evidence/${id}/file`, width: 640, height: 400, filename: `${id}.png`, capture_time: null, arrival_time: "2026-10-18T01:00:00Z" });
   const result = (id = "RESULT-A", evidenceId = "A-current") => ({ id, site_id: "DEMO", device_id: "A", source: "MOCK", scope: "TEST_ONLY", camera_id: "CAM-01", evidence_id: evidenceId, reference_id: "A-reference", roi: { x: 0, y: 0, width: 640, height: 400 }, vision_score: null, quality: {}, metrics: { changed_area_ratio: .1, ssim: .9 }, baseline_valid: true, fusion_eligible: false, reasons: [], overlay_url: null, created_at: "2026-10-18T01:00:00Z" });
   const rows = (owner) => [{ id: `${owner}-fresh`, source: "MOCK", received_at: "2026-10-18T01:00:00Z", payload: { schema: "zhifang.telemetry.v2", device_id: owner } }];
@@ -28,7 +29,26 @@ try {
     if (path.endsWith("/demo/reset")) { resetCalls++; return json({}); }
     if (path.endsWith("/health")) return json({ status: "ok", version: "test", storage: { durable: true }, demo: true, auth_mode: "test", mqtt: [] });
     if (path.endsWith("/devices")) return json({ items: devices });
-    if (path.endsWith("/dashboard")) return json(dashboard(owner));
+    if (path.endsWith("/dashboard")) {
+      const response = dashboard(owner);
+      if (owner !== testDevice.device_id) return json(response);
+      const alarm = { source: "REAL", acknowledged: false, created_at: "2026-11-02T00:00:00Z" };
+      return json({
+        ...response, ...testDevice,
+        latest: {
+          id: "test-sample", received_at: alarm.created_at, source_time: null, age_seconds: 0, stale: false,
+          sensors: { moisture: null, tilt: null, vibration: null, rain: null, crack: null }, system: {},
+          risk: { sensor_score: null, vision_score: null, final_score: null, level: "unknown", mode: "unavailable", reason: "" },
+        },
+        alarms: [
+          { ...alarm, id: "test-low", scope: "TEST_ONLY", level: "NORMAL", score: 18, reason: "测试偏低样本" },
+          { ...alarm, id: "test-mid", scope: "TEST_ONLY", level: "WATCH", score: 46, reason: "测试中等样本" },
+          { ...alarm, id: "test-unknown", scope: "TEST_ONLY", level: "unknown", score: null, reason: "等级缺失样本" },
+          { ...alarm, id: "operational", scope: "OPERATIONAL", level: "WARNING", score: 70, reason: "正式历史样本" },
+        ],
+        stats: { ...response.stats, alarm_count: 1 },
+      });
+    }
     if (path.endsWith("/inference/results")) return json({ items: [], next_cursor: null, total: 0 });
     if (path.endsWith("/telemetry")) {
       const id = decodeURIComponent(path.split("/").at(-2));
@@ -44,7 +64,32 @@ try {
   const choose = async (id) => { await page.getByLabel("选择设备与数据来源", { exact: true }).selectOption(`DEMO|${id}|MOCK`); await page.waitForFunction((value) => document.querySelector('.platform-context')?.textContent?.includes(value), id === "DEMO-NODE-01" ? "后端演示" : "模拟接入"); };
   const nav = (name) => page.getByRole("button", { name, exact: true }).click();
   const check = async (name, task) => { await task(); console.log(`PASS ${name}`); };
-  await page.goto(origin); await page.getByTestId("backend-status").filter({ hasText: "后端已连接" }).waitFor(); await nav("视觉证据");
+  await page.goto(origin);
+  await page.getByTestId("backend-status").filter({ hasText: "后端已连接" }).waitFor();
+  await check("REAL TEST_ONLY alarms use test wording and retain device identity", async () => {
+    const deviceSelect = page.getByLabel("选择设备与数据来源", { exact: true });
+    await deviceSelect.selectOption("TEST-SITE|NODE-01-REAL-TEST|REAL");
+    await page.getByText("数据新鲜", { exact: true }).waitFor();
+    assert.equal(await deviceSelect.locator("option:checked").textContent(), testDevice.device_id);
+    assert.match(await page.locator("#platform-device-identity").innerText(), /TEST-SITE\s*\/\s*NODE-01-REAL-TEST/);
+    assert.equal(await page.getByTestId("platform-risk-score").innerText(), "—");
+    assert.equal(await page.locator(".console-risk-level").count(), 0);
+    await page.locator(".console-risk-status .quality-uncalibrated").waitFor();
+
+    await page.getByRole("button", { name: /^告警与事件/ }).click();
+    await page.getByRole("heading", { name: "测试告警记录", exact: true }).waitFor();
+    const alarmList = page.locator(".platform-alarm");
+    assert.equal(await alarmList.count(), 3);
+    const rowsText = (await alarmList.allInnerTexts()).join(" ");
+    assert.match(rowsText, /测试指数偏低/);
+    assert.match(rowsText, /测试指数中等/);
+    assert.match(rowsText, /暂无评级/);
+    assert.match(rowsText, /TEST_ONLY/);
+    assert.doesNotMatch(rowsText, /低风险|中风险|高风险|紧急预警|正式历史样本/);
+    assert.equal(await page.getByRole("heading", { name: "正式风险告警", exact: true }).count(), 0);
+    await choose("A");
+  });
+  await nav("视觉证据");
   await check("visual pagination stays scoped and old evidence/results remain selectable", async () => {
     await page.getByLabel("当前图像", { exact: true }).waitFor();
     await page.getByRole("button", { name: "加载更多证据", exact: true }).click();
@@ -106,7 +151,7 @@ try {
     assert.equal(resetCalls, 1);
   });
   assert.deepEqual(runtimeErrors, []);
-  console.log("Passed 7 targeted platform regressions");
+  console.log("Passed 8 targeted platform regressions");
 } finally {
   await browser?.close();
   vite.kill("SIGTERM");

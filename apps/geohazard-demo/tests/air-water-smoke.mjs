@@ -11,8 +11,9 @@ try {
  await page.goto(process.env.PLATFORM_URL || 'http://127.0.0.1:18765');
  const panel=page.getByTestId('provisional-risk');
  await panel.getByText('NODE01_AIR_WATER_20261122_REVIEW',{exact:false}).waitFor();
- const text=await page.getByTestId('air-water-values').innerText();
- assert.match(text,/AIN0 100\.00%/);assert.match(text,/AIN1 100\.00%/);assert.match(text,/AIN2 100\.00%/);
+ const values=page.getByTestId('air-water-values');
+ assert.deepEqual(await values.locator('dt').allTextContents(), ['AIN0 · 坡顶', 'AIN1 · 坡中', 'AIN2 · 坡脚']);
+ assert.deepEqual(await values.locator('dd').allTextContents(), ['100.00', '100.00', '100.00']);
  assert.equal(await page.getByTestId('air-water-trends').locator('svg').count(),3);
  assert.match(await panel.innerText(),/非体积含水率/);
  assert.match(await panel.innerText(),/MOCK/);

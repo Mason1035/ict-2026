@@ -20,7 +20,7 @@ const scenes = [
   { id: "D", name: "极端灾害", icon: TriangleAlert, tone: "red", score: 91 },
 ] as const;
 const fields = [
-  { key: "moisture", label: "相对湿润度", max: 100, step: 1, unit: "%" },
+  { key: "moisture", label: "相对湿润度", max: 100, step: 1, unit: "指数" },
   { key: "tilt", label: "地表倾角", max: 45, step: 0.1, unit: "°" },
   { key: "vibration", label: "微振动", max: 2, step: 0.01, unit: "g" },
   { key: "rain", label: "降雨强度", max: 100, step: 1, unit: "mm/h" },
