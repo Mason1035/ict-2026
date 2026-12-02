@@ -76,6 +76,11 @@ esp_err_t sdmmc_io_reset(sdmmc_card_t* card)
     } else if (err == ESP_ERR_NOT_FOUND) {
         ESP_LOGD(TAG, "%s: card not present", __func__);
         return err;
+    } else if (host_is_spi(card) && (err == ESP_ERR_INVALID_RESPONSE ||
+                                     err == ESP_ERR_INVALID_ARG ||
+                                     err == ESP_ERR_INVALID_SIZE ||
+                                     err == ESP_ERR_INVALID_STATE)) {
+        ESP_LOGW(TAG, "SD_IO_RESET_IGNORED rc=0x%x; proceeding to CMD0", err);
     } else if (err != ESP_OK) {
         ESP_LOGE(TAG, "%s: unexpected return: 0x%x", __func__, err );
         return err;

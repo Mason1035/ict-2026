@@ -12,6 +12,7 @@
 #include <inttypes.h>
 #include <sys/param.h>
 #include "esp_log.h"
+#include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "driver/gpio.h"
 #include "sd_protocol_defs.h"
@@ -70,6 +71,7 @@ typedef struct {
 static slot_info_t *s_slots[SOC_SPI_PERIPH_NUM] = {};
 static const char *TAG = "sdspi_host";
 static sdspi_diag_stats_t s_diag = {0};
+static portMUX_TYPE s_diag_lock = portMUX_INITIALIZER_UNLOCKED;
 
 static const bool use_polling = true;
 static const bool no_use_polling = true;
@@ -101,13 +103,17 @@ static esp_err_t poll_busy_detail(slot_info_t *slot, int timeout_ms, bool pollin
 void sdspi_host_get_diag_stats(sdspi_diag_stats_t *out_stats)
 {
     if (out_stats) {
+        portENTER_CRITICAL(&s_diag_lock);
         *out_stats = s_diag;
+        portEXIT_CRITICAL(&s_diag_lock);
     }
 }
 
 void sdspi_host_reset_diag_stats(void)
 {
+    portENTER_CRITICAL(&s_diag_lock);
     memset(&s_diag, 0, sizeof(s_diag));
+    portEXIT_CRITICAL(&s_diag_lock);
 }
 
 static void record_read_fail(int cmd, uint32_t arg, uint32_t blocks, uint32_t blk_idx,
@@ -116,25 +122,33 @@ static void record_read_fail(int cmd, uint32_t arg, uint32_t blocks, uint32_t bl
 {
     const int64_t now_us = esp_timer_get_time();
     const uint32_t elapsed_us = now_us >= read_start_us ? (uint32_t)(now_us - read_start_us) : 0;
+    uint8_t rx_copy[8];
+    memset(rx_copy, 0xff, sizeof(rx_copy));
+    const size_t copy_len = (rx && rx_len > 0) ? MIN(rx_len, sizeof(rx_copy)) : 0;
+    if (copy_len > 0) {
+        memcpy(rx_copy, rx, copy_len);
+    }
+    char stage_copy[sizeof(s_diag.last_fail_stage)] = {0};
+    snprintf(stage_copy, sizeof(stage_copy), "%s", stage ? stage : "UNKNOWN");
+
+    portENTER_CRITICAL(&s_diag_lock);
     s_diag.last_fail_cmd = cmd;
     s_diag.last_fail_arg = arg;
     s_diag.last_fail_blocks = blocks;
     s_diag.last_fail_blk_idx = blk_idx;
     s_diag.last_fail_r1 = r1;
-    memset(s_diag.last_fail_rx, 0xff, sizeof(s_diag.last_fail_rx));
-    const size_t copy_len = (rx && rx_len > 0) ? MIN(rx_len, sizeof(s_diag.last_fail_rx)) : 0;
-    if (copy_len > 0) {
-        memcpy(s_diag.last_fail_rx, rx, copy_len);
-    }
+    memcpy(s_diag.last_fail_rx, rx_copy, sizeof(s_diag.last_fail_rx));
     s_diag.last_fail_rx_len = (uint8_t)copy_len;
     s_diag.last_fail_elapsed_us = elapsed_us;
     s_diag.last_fail_rc = rc;
-    snprintf(s_diag.last_fail_stage, sizeof(s_diag.last_fail_stage), "%s", stage ? stage : "UNKNOWN");
-    const uint8_t *w = s_diag.last_fail_rx;
+    memcpy(s_diag.last_fail_stage, stage_copy, sizeof(s_diag.last_fail_stage));
+    portEXIT_CRITICAL(&s_diag_lock);
+
     ESP_LOGW(TAG, "SD_READ_FAIL cmd=%d arg=0x%08" PRIx32 " blocks=%" PRIu32 " blk=%" PRIu32
              " stage=%s r1=0x%02x rx=%02x%02x%02x%02x%02x%02x%02x%02x rx_len=%u elapsed_us=%" PRIu32 " rc=0x%x",
-             cmd, arg, blocks, blk_idx, s_diag.last_fail_stage, r1,
-             w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7],
+             cmd, arg, blocks, blk_idx, stage_copy, r1,
+             rx_copy[0], rx_copy[1], rx_copy[2], rx_copy[3],
+             rx_copy[4], rx_copy[5], rx_copy[6], rx_copy[7],
              (unsigned)copy_len, elapsed_us, rc);
 }
 
@@ -267,7 +281,7 @@ static void go_idle_clockout(slot_info_t *slot)
 {
     // Extra clocks (>=80 cycles required; 160 cycles helps clear SanDisk hot-reset state).
     // 20 bytes is a 4-byte multiple to satisfy RXDMA alignment.
-    uint8_t data[20];
+    WORD_ALIGNED_ATTR uint8_t data[20];
     memset(data, 0xff, sizeof(data));
     spi_transaction_t t = {
         .length = 20 * 8,
@@ -284,7 +298,7 @@ static void go_idle_clockout(slot_info_t *slot)
 /// completion, then releases CS and sends 160 idle clocks.
 static void spi_drain_interrupted_transfer(slot_info_t *slot)
 {
-    uint8_t ff_buf[64];
+    WORD_ALIGNED_ATTR uint8_t ff_buf[64];
     memset(ff_buf, 0xff, sizeof(ff_buf));
     cs_low(slot);
     for (int chunk = 0; chunk < 9; ++chunk) {
@@ -298,7 +312,7 @@ static void spi_drain_interrupted_transfer(slot_info_t *slot)
         }
         memset(ff_buf, 0xff, sizeof(ff_buf));
     }
-    uint8_t stop_seq[16];
+    WORD_ALIGNED_ATTR uint8_t stop_seq[16];
     memset(stop_seq, 0xff, sizeof(stop_seq));
     stop_seq[0] = 0x40 | MMC_STOP_TRANSMISSION;
     stop_seq[1] = 0x00;
@@ -312,7 +326,7 @@ static void spi_drain_interrupted_transfer(slot_info_t *slot)
         .rx_buffer = stop_seq,
     };
     (void)spi_device_polling_transmit(slot->spi_handle, &t_stop);
-    (void)poll_busy(slot, 300, true);
+    (void)poll_busy(slot, 500, true);
     cs_high(slot);
     go_idle_clockout(slot);
 }
@@ -357,10 +371,18 @@ static esp_err_t deinit_slot(slot_info_t *slot)
         slot->block_buf = NULL;
     }
 
-    uint64_t pin_bit_mask = 0;
     if (slot->gpio_cs != GPIO_UNUSED) {
-        pin_bit_mask |= BIT64(slot->gpio_cs);
+        gpio_config_t cs_config = {
+            .pin_bit_mask = BIT64(slot->gpio_cs),
+            .mode = GPIO_MODE_INPUT,
+            .pull_up_en = GPIO_PULLUP_ENABLE,
+            .pull_down_en = GPIO_PULLDOWN_DISABLE,
+            .intr_type = GPIO_INTR_DISABLE,
+        };
+        gpio_config(&cs_config);
     }
+
+    uint64_t pin_bit_mask = 0;
     if (slot->gpio_cd != GPIO_UNUSED) {
         pin_bit_mask |= BIT64(slot->gpio_cd);
     }
@@ -493,11 +515,12 @@ esp_err_t sdspi_host_init_device(const sdspi_device_config_t* slot_config, sdspi
         goto cleanup;
     }
 
-    // Configure CS pin
+    // Configure CS pin (preset output HIGH + pull-up before enabling output driver)
     gpio_config_t io_conf = {
         .intr_type = GPIO_INTR_DISABLE,
         .mode = GPIO_MODE_OUTPUT,
-        .pin_bit_mask = 1ULL << slot_config->gpio_cs,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pin_bit_mask = (slot_config->gpio_cs != SDSPI_SLOT_NO_CS) ? (1ULL << slot_config->gpio_cs) : 0,
     };
     if (slot_config->gpio_cs != SDSPI_SLOT_NO_CS) {
         slot->gpio_cs = slot_config->gpio_cs;
@@ -506,6 +529,7 @@ esp_err_t sdspi_host_init_device(const sdspi_device_config_t* slot_config, sdspi
     }
 
     if (slot->gpio_cs != GPIO_UNUSED) {
+        cs_high(slot);
         ret = gpio_config(&io_conf);
         if (ret != ESP_OK) {
             ESP_LOGD(TAG, "gpio_config (CS) failed with rc=0x%x", ret);
@@ -649,12 +673,18 @@ esp_err_t sdspi_host_start_command(sdspi_dev_handle_t handle, sdspi_hw_cmd_t *cm
             busy_timeout_ms = 100;
         }
         const esp_err_t post_cs_rc = poll_busy_detail(slot, busy_timeout_ms, true, &post_cs);
-        if (post_cs.non_ff_bytes > 0) {
-            ++s_diag.post_cs_busy_waits;
-            s_diag.post_cs_busy_bytes += post_cs.non_ff_bytes;
+        if (post_cs.non_ff_bytes > 0 || post_cs_rc != ESP_OK) {
+            portENTER_CRITICAL(&s_diag_lock);
+            if (post_cs.non_ff_bytes > 0) {
+                ++s_diag.post_cs_busy_waits;
+                s_diag.post_cs_busy_bytes += post_cs.non_ff_bytes;
+            }
+            if (post_cs_rc != ESP_OK) {
+                ++s_diag.post_cs_busy_err;
+            }
+            portEXIT_CRITICAL(&s_diag_lock);
         }
         if (post_cs_rc != ESP_OK) {
-            ++s_diag.post_cs_busy_err;
             record_read_fail(cmd_index, cmd_arg, data_size / SDSPI_MAX_DATA_LEN, 0,
                              "POST_CS_BUSY", 0xff, &post_cs.last_rx, 1, cmd_start_us, post_cs_rc);
             ret = post_cs_rc;
@@ -686,6 +716,8 @@ esp_err_t sdspi_host_start_command(sdspi_dev_handle_t handle, sdspi_hw_cmd_t *cm
     release_bus(slot);
     spi_device_release_bus(slot->spi_handle);
 
+    sdspi_diag_stats_t diag_snap = {0};
+    portENTER_CRITICAL(&s_diag_lock);
     if (cmd_index == MMC_READ_BLOCK_SINGLE) {
         if (ret == ESP_OK) {
             ++s_diag.cmd17_ok;
@@ -719,16 +751,20 @@ esp_err_t sdspi_host_start_command(sdspi_dev_handle_t handle, sdspi_hw_cmd_t *cm
             ++s_diag.cmd25_err;
         }
     }
+    if (ret != ESP_OK) {
+        diag_snap = s_diag;
+    }
+    portEXIT_CRITICAL(&s_diag_lock);
 
     if (ret != ESP_OK) {
         if (cmd_index == MMC_SEND_STATUS || cmd_index == MMC_WRITE_BLOCK_SINGLE || cmd_index == MMC_WRITE_BLOCK_MULTIPLE) {
             ESP_LOGW(TAG, "SD_CMD_FAIL cmd=%d arg=0x%08" PRIx32 " len=%" PRIu32 " preselect_rc=0x%x rc=0x%x"
                      " last_wr=(cmd=%u arg=0x%08" PRIx32 " r1=0x%02x drsp=0x%02x b0=%" PRIu32 " bus=%" PRIu32 " rx=%02x->%02x)",
                      cmd_index, cmd_arg, data_size, preselect_rc, ret,
-                     (unsigned)s_diag.last_write_cmd, s_diag.last_write_arg,
-                     (unsigned)s_diag.last_write_r1, (unsigned)s_diag.last_write_data_rsp,
-                     s_diag.write_busy_zeros_last, s_diag.write_busy_last_us,
-                     (unsigned)s_diag.last_write_first_rx, (unsigned)s_diag.last_write_last_rx);
+                     (unsigned)diag_snap.last_write_cmd, diag_snap.last_write_arg,
+                     (unsigned)diag_snap.last_write_r1, (unsigned)diag_snap.last_write_data_rsp,
+                     diag_snap.write_busy_zeros_last, diag_snap.write_busy_last_us,
+                     (unsigned)diag_snap.last_write_first_rx, (unsigned)diag_snap.last_write_last_rx);
         } else {
             ESP_LOGW(TAG, "SD_CMD_FAIL cmd=%d arg=0x%08" PRIx32 " len=%" PRIu32 " preselect_rc=0x%x rc=0x%x",
                      cmd_index, cmd_arg, data_size, preselect_rc, ret);
@@ -835,11 +871,10 @@ static esp_err_t poll_busy_detail(slot_info_t *slot, int timeout_ms, bool pollin
         }
         return ESP_OK;
     }
-    uint8_t t_rx;
     spi_transaction_t t = {
-        .tx_buffer = &t_rx,
-        .flags = SPI_TRANS_USE_RXDATA,  //data stored in rx_data
+        .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA,
         .length = 8,
+        .tx_data = {SDSPI_MOSI_IDLE_VAL},
     };
     esp_err_t ret;
 
@@ -847,7 +882,7 @@ static esp_err_t poll_busy_detail(slot_info_t *slot, int timeout_ms, bool pollin
     const int64_t t_end = t_start + (int64_t)timeout_ms * 1000;
     int ready_count = 0;
     do {
-        t_rx = SDSPI_MOSI_IDLE_VAL;
+        t.tx_data[0] = SDSPI_MOSI_IDLE_VAL;
         t.rx_data[0] = 0;
         if (polling) {
             ret = spi_device_polling_transmit(slot->spi_handle, &t);
@@ -921,7 +956,7 @@ static esp_err_t poll_busy(slot_info_t *slot, int timeout_ms, bool polling)
 // and store the number of bytes written to extra_size.
 static esp_err_t poll_data_token_ex(slot_info_t *slot, uint8_t *extra_ptr, size_t *extra_size, int timeout_ms, uint8_t last_rx[8])
 {
-    uint8_t t_rx[8];
+    WORD_ALIGNED_ATTR uint8_t t_rx[8];
     if (last_rx) {
         memset(last_rx, 0xff, 8);
     }
@@ -1141,18 +1176,18 @@ static esp_err_t start_command_read_blocks(slot_info_t *slot, sdspi_hw_cmd_t *cm
             memcpy(data, extra_saved, block_len);
             memcpy(rx_data, extra_saved + block_len, surplus);
             if (tail_rx > 0) {
-                memset(rx_data + surplus, 0xff, tail_rx);
                 spi_transaction_t t_tail = {
+                    .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA,
                     .length = tail_rx * 8,
-                    .rx_buffer = rx_data + surplus,
-                    .tx_buffer = rx_data + surplus
+                    .tx_data = {0xff, 0xff, 0xff, 0xff},
                 };
-                ret = spi_device_transmit(slot->spi_handle, &t_tail);
+                ret = spi_device_polling_transmit(slot->spi_handle, &t_tail);
                 if (ret != ESP_OK) {
                     record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "DATA_SPI_TX",
                                      cmd->r1, NULL, 0, read_start_us, ret);
                     goto finish_read;
                 }
+                memcpy(rx_data + surplus, t_tail.rx_data, tail_rx);
             }
             uint16_t crc = UINT16_MAX;
             memcpy(&crc, rx_data, sizeof(crc));
@@ -1228,26 +1263,32 @@ finish_read:
         // CMD18 was accepted. Stop the stream before the caller releases CS,
         // including when the first block's start token never arrived.
         const esp_err_t read_rc = ret;
-        sdspi_hw_cmd_t stop_cmd;
+        WORD_ALIGNED_ATTR sdspi_hw_cmd_t stop_cmd;
         make_hw_cmd(MMC_STOP_TRANSMISSION, 0, cmd->timeout_ms, &stop_cmd);
         ret = start_command_default(slot, SDSPI_CMD_FLAG_RSP_R1B, &stop_cmd);
         if (ret == ESP_OK && stop_cmd.r1 != 0) {
             ret = r1_read_err_to_esp_err(stop_cmd.r1);
         }
         if (read_rc != ESP_OK) {
+            portENTER_CRITICAL(&s_diag_lock);
             if (ret == ESP_OK) {
                 ++s_diag.cmd12_ok;
             } else {
                 ++s_diag.cmd12_err;
             }
+            portEXIT_CRITICAL(&s_diag_lock);
             ESP_LOGW(TAG, "SD_READ_ABORT cmd=%d blk=%" PRIu32 " read_rc=0x%x stop_rc=0x%x stop_r1=0x%02x",
                      tx_opcode, blk_idx, read_rc, ret, stop_cmd.r1);
             return read_rc;
         }
+        portENTER_CRITICAL(&s_diag_lock);
         if (ret == ESP_OK) {
             ++s_diag.cmd12_ok;
         } else {
             ++s_diag.cmd12_err;
+        }
+        portEXIT_CRITICAL(&s_diag_lock);
+        if (ret != ESP_OK) {
             const uint8_t *w = (const uint8_t *)&stop_cmd + offsetof(sdspi_hw_cmd_t, r1);
             record_read_fail(MMC_STOP_TRANSMISSION, tx_arg, total_blocks, blk_idx,
                              (stop_cmd.r1 & SD_SPI_R1_NO_RESPONSE) ? "STOP_R1_MISSING" : "STOP_BUSY_OR_ERR",
@@ -1263,6 +1304,19 @@ finish_read:
         }
     }
     return ret;
+}
+
+static void record_write_busy(const sdspi_busy_info_t *info)
+{
+    portENTER_CRITICAL(&s_diag_lock);
+    s_diag.write_busy_zeros_last = info->zero_bytes;
+    s_diag.write_busy_last_us = info->elapsed_us;
+    if (info->elapsed_us > s_diag.write_busy_max_us) {
+        s_diag.write_busy_max_us = info->elapsed_us;
+    }
+    s_diag.last_write_first_rx = info->first_rx;
+    s_diag.last_write_last_rx = info->last_rx;
+    portEXIT_CRITICAL(&s_diag_lock);
 }
 
 /* For CMD53, we can send in byte mode, or block mode
@@ -1283,6 +1337,7 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
     tx_arg = __builtin_bswap32(tx_arg);
     const uint32_t total_blocks = (tx_length + SDSPI_MAX_DATA_LEN - 1) / SDSPI_MAX_DATA_LEN;
     const int64_t write_start_us = esp_timer_get_time();
+    portENTER_CRITICAL(&s_diag_lock);
     s_diag.last_write_cmd = (uint8_t)tx_opcode;
     s_diag.last_write_arg = tx_arg;
     s_diag.last_write_r1 = 0xff;
@@ -1291,6 +1346,7 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
     s_diag.last_write_last_rx = 0xff;
     s_diag.write_busy_zeros_last = 0;
     s_diag.write_busy_last_us = 0;
+    portEXIT_CRITICAL(&s_diag_lock);
 
     // Send the minimum length that is sure to get the complete response
     // SD cards always return R1 (1bytes), SDIO returns R5 (2 bytes)
@@ -1319,7 +1375,9 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
                          cmd->r1, r1_window, sizeof(r1_window), write_start_us, ESP_ERR_TIMEOUT);
         return ESP_ERR_TIMEOUT;
     }
+    portENTER_CRITICAL(&s_diag_lock);
     s_diag.last_write_r1 = cmd->r1;
+    portEXIT_CRITICAL(&s_diag_lock);
     if (cmd->r1 != 0 && tx_opcode != SD_IO_RW_EXTENDED) {
         const esp_err_t r1_err = r1_read_err_to_esp_err(cmd->r1);
         record_read_fail(tx_opcode, tx_arg, total_blocks, 0, "WR_R1_ERR",
@@ -1332,30 +1390,37 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
 
     uint32_t blk_idx = 0;
     while (tx_length > 0) {
-        // Write block start token
-        spi_transaction_t t_start_token = {
-            .length = sizeof(start_token) * 8,
-            .tx_buffer = &start_token
-        };
-        ret = spi_device_polling_transmit(slot->spi_handle, &t_start_token);
-        if (ret != ESP_OK) {
-            record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_TOKEN_SPI_TX",
-                             cmd->r1, NULL, 0, write_start_us, ret);
-            return ret;
-        }
-
-        // Prepare data to be sent
+        // Prepare payload, CRC16, and DMA bounce buffer BEFORE sending start_token so OOM
+        // never leaves the card mid-block expecting 512 bytes, and eliminating CPU gap after 0xFE.
         size_t will_send = MIN(tx_length, SDSPI_MAX_DATA_LEN);
+        const uint16_t crc = sdspi_crc16(data, will_send);
         const uint8_t* tx_data = data;
-        if (!esp_ptr_in_dram(tx_data)) {
-            // If the pointer can't be used with DMA, copy data into a new buffer
+        if (!esp_ptr_in_dram(tx_data) || (((uintptr_t)tx_data & 3U) != 0) || ((will_send & 3U) != 0)) {
+            // If the pointer or length cannot be used directly with DMA, copy data into aligned DMA buffer
             uint8_t* tmp;
             ret = get_block_buf(slot, &tmp);
             if (ret != ESP_OK) {
                 return ret;
             }
             memcpy(tmp, tx_data, will_send);
+            const size_t padded_send = (will_send + 3U) & ~3U;
+            if (padded_send > will_send) {
+                memset(tmp + will_send, SDSPI_MOSI_IDLE_VAL, padded_send - will_send);
+            }
             tx_data = tmp;
+        }
+
+        // Write block start token via inline FIFO without DMA bounce
+        spi_transaction_t t_start_token = {
+            .flags = SPI_TRANS_USE_TXDATA,
+            .length = sizeof(start_token) * 8,
+            .tx_data = {start_token},
+        };
+        ret = spi_device_polling_transmit(slot->spi_handle, &t_start_token);
+        if (ret != ESP_OK) {
+            record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_TOKEN_SPI_TX",
+                             cmd->r1, NULL, 0, write_start_us, ret);
+            return ret;
         }
 
         // Write data
@@ -1371,7 +1436,6 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
         }
 
         // Write CRC and get the response in one transaction
-        uint16_t crc = sdspi_crc16(data, will_send);
         const int size_crc_response = sizeof(crc) + 1;
 
         spi_transaction_t t_crc_rsp = {
@@ -1403,7 +1467,9 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
             }
             data_rsp = t_rsp_poll.rx_data[0];
         }
+        portENTER_CRITICAL(&s_diag_lock);
         s_diag.last_write_data_rsp = data_rsp;
+        portEXIT_CRITICAL(&s_diag_lock);
         if (!SD_SPI_DATA_RSP_VALID(data_rsp)) {
             record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_DATA_RSP_BAD",
                              cmd->r1, &data_rsp, 1, write_start_us, ESP_ERR_INVALID_RESPONSE);
@@ -1429,13 +1495,7 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
         // Wait for the card to finish writing data
         sdspi_busy_info_t binfo = {0};
         ret = poll_busy_detail(slot, cmd->timeout_ms, no_use_polling, &binfo);
-        s_diag.write_busy_zeros_last = binfo.zero_bytes;
-        s_diag.write_busy_last_us = binfo.elapsed_us;
-        if (binfo.elapsed_us > s_diag.write_busy_max_us) {
-            s_diag.write_busy_max_us = binfo.elapsed_us;
-        }
-        s_diag.last_write_first_rx = binfo.first_rx;
-        s_diag.last_write_last_rx = binfo.last_rx;
+        record_write_busy(&binfo);
         if (ret != ESP_OK) {
             uint8_t wrx[2] = {binfo.first_rx, binfo.last_rx};
             record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_BUSY_TIMEOUT",
@@ -1449,13 +1509,10 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
     }
 
     if (stop_trans) {
-        uint8_t stop_token[2] = {
-            TOKEN_BLOCK_STOP_WRITE_MULTI,
-            SDSPI_MOSI_IDLE_VAL
-        };
         spi_transaction_t t_stop_token = {
-            .length = sizeof(stop_token) * 8,
-            .tx_buffer = &stop_token,
+            .flags = SPI_TRANS_USE_TXDATA,
+            .length = 2 * 8,
+            .tx_data = {TOKEN_BLOCK_STOP_WRITE_MULTI, SDSPI_MOSI_IDLE_VAL},
         };
         ret = spi_device_polling_transmit(slot->spi_handle, &t_stop_token);
         if (ret != ESP_OK) {
@@ -1466,13 +1523,7 @@ static esp_err_t start_command_write_blocks(slot_info_t *slot, sdspi_hw_cmd_t *c
 
         sdspi_busy_info_t sinfo = {0};
         ret = poll_busy_detail(slot, cmd->timeout_ms, use_polling, &sinfo);
-        s_diag.write_busy_zeros_last = sinfo.zero_bytes;
-        s_diag.write_busy_last_us = sinfo.elapsed_us;
-        if (sinfo.elapsed_us > s_diag.write_busy_max_us) {
-            s_diag.write_busy_max_us = sinfo.elapsed_us;
-        }
-        s_diag.last_write_first_rx = sinfo.first_rx;
-        s_diag.last_write_last_rx = sinfo.last_rx;
+        record_write_busy(&sinfo);
         if (ret != ESP_OK) {
             uint8_t srx[2] = {sinfo.first_rx, sinfo.last_rx};
             record_read_fail(tx_opcode, tx_arg, total_blocks, blk_idx, "WR_STOP_BUSY",
@@ -1525,7 +1576,7 @@ bool sdspi_host_check_buffer_alignment(int slot, const void *buf, size_t size)
     (void)slot;
 
     if (!buf || !size) {
-        return ESP_FAIL;
+        return false;
     }
 
     //spi master driver will deal with the buffer alignment

@@ -30,7 +30,9 @@ public:
     std::size_t bytes() const { return bytes_; }
     std::uint32_t crc32() const { return crc_; }
 private:
-    char document_[2048]{}, path_[128]{}, readback_[128]{};
+    alignas(4) char document_[2048]{};
+    char path_[128]{};
+    alignas(4) char readback_[128]{};
     int error_ = 0;
     std::size_t bytes_ = 0;
     std::uint32_t crc_ = 0;

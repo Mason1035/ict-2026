@@ -92,7 +92,8 @@ private:
     bool write_bytes(const char*, std::size_t);
     bool locate_next_file(const char* directory);
     std::FILE* file_ = nullptr;
-    char path_[128]{}, directory_[128]{}, buffer_[write_buffer_bytes]{};
+    char path_[128]{}, directory_[128]{};
+    alignas(4) char buffer_[write_buffer_bytes]{};
     unsigned next_file_ = 1, rows_ = 0;
     std::size_t bytes_ = 0;
     std::uint32_t crc_ = 0xffffffffU;

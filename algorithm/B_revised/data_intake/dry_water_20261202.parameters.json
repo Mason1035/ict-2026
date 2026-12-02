@@ -1,0 +1,45 @@
+{
+  "version": "NODE01_DRY_WATER_20261202",
+  "endpoint_policy": "as_received_dry_soil_0_tap_water_100",
+  "reported_depth_cm": 2.0,
+  "water_source": "tap_water",
+  "water_temperature_c": 19.8,
+  "window_seconds": 120,
+  "source_audits": {
+    "dry": {
+      "run_id": "SOIL_DRY_2CM_R01",
+      "sha256": "8e1b510c4b20cfbb20882f11f61ab20b26ebc88020231922a802cb4ea2ffe0fe"
+    },
+    "water": {
+      "run_id": "WATER_2CM_R03",
+      "sha256": "496e496c81d356d1aea6c03ba74643dcd2e3532ad5e74bb3fbe1a477adaf8ff8"
+    },
+    "decision_note_sha256": "892fa5afdf5d2f77ff6f0c5a7862645b0f6c778710e2657a047e6ca6c40091f2"
+  },
+  "parameters": {
+    "0": {
+      "channel_name": "AIN0",
+      "raw_dry": 20550.0,
+      "raw_water": 16570.0,
+      "span": 3980.0
+    },
+    "1": {
+      "channel_name": "AIN1",
+      "raw_dry": 20523.0,
+      "raw_water": 17579.5,
+      "span": 2943.5
+    },
+    "2": {
+      "channel_name": "AIN2",
+      "raw_dry": 20370.0,
+      "raw_water": 16151.0,
+      "span": 4219.0
+    }
+  },
+  "unit": "dry_soil_water_relative_wetness_index",
+  "vwc_calibrated": false,
+  "risk_eligible": false,
+  "firmware": "0.2.6-sandisk-1mhz-writefix",
+  "firmware_elf_sha256": "48666a6a6fd76be533b7db7345b5640acae68aaef946df861b0ca16fe8e26742",
+  "status": "SANDBOX_RELATIVE_INDEX_ONLY"
+}

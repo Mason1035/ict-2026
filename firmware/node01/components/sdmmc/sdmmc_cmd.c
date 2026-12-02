@@ -79,7 +79,7 @@ esp_err_t sdmmc_send_cmd_go_idle_state(sdmmc_card_t* card)
             .flags = SCF_CMD_BC | SCF_RSP_R1,
             .response = { 0xff },
         };
-        for (unsigned attempt = 1; attempt <= 2; ++attempt) {
+        for (unsigned attempt = 1; attempt <= 3; ++attempt) {
             cmd = reset;
             err = sdmmc_send_cmd(card, &cmd);
             if (err == ESP_OK && cmd.response[0] != SD_SPI_R1_IDLE_STATE) {
@@ -90,7 +90,7 @@ esp_err_t sdmmc_send_cmd_go_idle_state(sdmmc_card_t* card)
             }
             ESP_LOGW(TAG, "SD_SPI_CMD0 attempt=%u rc=0x%x r1=0x%02" PRIx32,
                      attempt, err, cmd.response[0] & 0xff);
-            if (attempt == 2 || (err != ESP_ERR_TIMEOUT && err != ESP_ERR_INVALID_RESPONSE)) {
+            if (attempt == 3 || (err != ESP_ERR_TIMEOUT && err != ESP_ERR_INVALID_RESPONSE)) {
                 return err;
             }
             vTaskDelay(SDMMC_GO_IDLE_DELAY_MS / portTICK_PERIOD_MS);
@@ -167,6 +167,7 @@ esp_err_t sdmmc_send_cmd_send_op_cond(sdmmc_card_t* card, uint32_t ocr, uint32_t
                 goto done;
             } else {
                 ESP_LOGV(TAG, "%s: ignoring err=0x%x", __func__, err);
+                vTaskDelay(10 / portTICK_PERIOD_MS);
                 continue;
             }
         }
@@ -521,7 +522,7 @@ esp_err_t sdmmc_write_sectors(sdmmc_card_t* card, const void* src,
 esp_err_t sdmmc_write_sectors_dma(sdmmc_card_t* card, const void* src,
         size_t start_block, size_t block_count, size_t buffer_len)
 {
-    if (start_block + block_count > card->csd.capacity) {
+    if (start_block >= card->csd.capacity || block_count > card->csd.capacity - start_block) {
         return ESP_ERR_INVALID_SIZE;
     }
     size_t block_size = card->csd.sector_size;
@@ -556,10 +557,11 @@ esp_err_t sdmmc_write_sectors_dma(sdmmc_card_t* card, const void* src,
                 vTaskDelay(1); // when the host is in spi mode
             }
             size_t successfully_written_blocks = 0;
-            if (sdmmc_send_cmd_num_of_written_blocks(card, &successfully_written_blocks) == ESP_OK) {
+            const esp_err_t err_num_wr = sdmmc_send_cmd_num_of_written_blocks(card, &successfully_written_blocks);
+            if (err_num_wr == ESP_OK) {
                 ESP_LOGD(TAG, "%s: successfully wrote %zu blocks out of %zu", __func__, successfully_written_blocks, block_count);
             } else {
-                ESP_LOGE(TAG, "%s: sdmmc_send_cmd_num_of_written_blocks returned 0x%x", __func__, err);
+                ESP_LOGE(TAG, "%s: sdmmc_send_cmd_num_of_written_blocks returned 0x%x", __func__, err_num_wr);
             }
         }
         if (err_cmd13 == ESP_OK) {
@@ -614,8 +616,13 @@ esp_err_t sdmmc_read_sectors(sdmmc_card_t* card, void* dst,
         return ESP_OK;
     }
 
+    const size_t block_size = card->csd.sector_size;
+    if (start_block >= card->csd.capacity || block_count > card->csd.capacity - start_block ||
+            block_size == 0 || block_count > SIZE_MAX / block_size) {
+        return ESP_ERR_INVALID_SIZE;
+    }
+
     esp_err_t err = ESP_OK;
-    size_t block_size = card->csd.sector_size;
     bool is_aligned = card->host.check_buffer_alignment(card->host.slot, dst, block_size * block_count);
 
     if (is_aligned
@@ -641,7 +648,7 @@ esp_err_t sdmmc_read_sectors(sdmmc_card_t* card, void* dst,
         for (size_t i = 0; i < block_count; ++i) {
             err = sdmmc_read_sectors_dma(card, tmp_buf, start_block + i, 1, actual_size);
             if (err != ESP_OK) {
-                ESP_LOGD(TAG, "%s: error 0x%x writing block %d+%d",
+                ESP_LOGD(TAG, "%s: error 0x%x reading block %zu+%zu",
                         __func__, err, start_block, i);
                 break;
             }
@@ -656,7 +663,7 @@ esp_err_t sdmmc_read_sectors(sdmmc_card_t* card, void* dst,
 esp_err_t sdmmc_read_sectors_dma(sdmmc_card_t* card, void* dst,
         size_t start_block, size_t block_count, size_t buffer_len)
 {
-    if (start_block + block_count > card->csd.capacity) {
+    if (start_block >= card->csd.capacity || block_count > card->csd.capacity - start_block) {
         return ESP_ERR_INVALID_SIZE;
     }
     size_t block_size = card->csd.sector_size;
@@ -881,6 +888,24 @@ esp_err_t sdmmc_full_erase(sdmmc_card_t* card)
 
 esp_err_t sdmmc_get_status(sdmmc_card_t* card)
 {
-    uint32_t stat;
-    return sdmmc_send_cmd_send_status(card, &stat);
+    uint32_t stat = 0;
+    esp_err_t err = sdmmc_send_cmd_send_status(card, &stat);
+    if (err != ESP_OK) {
+        return err;
+    }
+    if (host_is_spi(card)) {
+        // In SPI mode CMD13 returns R2 (R1 byte + status byte in lower 16 bits of stat)
+        if ((stat & SD_SPI_R1_NO_RESPONSE) != 0) {
+            return ESP_ERR_TIMEOUT;
+        }
+        if ((stat & (SD_SPI_R2_CARD_LOCKED | SD_SPI_R1_IDLE_STATE)) != 0) {
+            ESP_LOGD(TAG, "%s: SPI card not ready/locked R2=0x%04" PRIx32, __func__, stat);
+            return ESP_ERR_INVALID_STATE;
+        }
+        if (stat != 0) {
+            ESP_LOGD(TAG, "%s: SPI status error R2=0x%04" PRIx32, __func__, stat);
+            return ESP_ERR_INVALID_RESPONSE;
+        }
+    }
+    return ESP_OK;
 }

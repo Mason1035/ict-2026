@@ -147,11 +147,12 @@ bool DiagnosticLog::write_bytes(const char* data, std::size_t n) {
 bool DiagnosticLog::append(const sampling::AcquisitionRecord& r) {
     write_uncertain_ = false;
     const auto format_started = start_timing();
-    char line[512]{};
+    char line[512];
     const bool imu = r.kind == sampling::RecordKind::Imu;
     const auto valid = imu ? r.imu.validity : r.soil.validity;
     const auto time = imu ? r.imu.acquired_uptime_us : r.soil.acquired_uptime_us;
-    char time_text[21]{}; // full uint64 decimal + NUL; absent remains empty
+    char time_text[21]; // full uint64 decimal + NUL; absent remains empty
+    time_text[0] = '\0';
     if (time) std::snprintf(time_text, sizeof(time_text), "%" PRIu64, *time);
     int n;
     if (imu && valid == sampling::Validity::Valid) {
@@ -166,7 +167,8 @@ bool DiagnosticLog::append(const sampling::AcquisitionRecord& r) {
             static_cast<double>(r.imu.acceleration_mps2[2]), static_cast<double>(r.imu.angular_rate_dps[0]),
             static_cast<double>(r.imu.angular_rate_dps[1]), static_cast<double>(r.imu.angular_rate_dps[2]));
     } else {
-        char soil_text[8]{};
+        char soil_text[8];
+        soil_text[0] = '\0';
         if (!imu && valid == sampling::Validity::Valid && r.soil.raw)
             std::snprintf(soil_text, sizeof(soil_text), "%d", static_cast<int>(*r.soil.raw));
         n = std::snprintf(line, sizeof(line), "%s,%u,%" PRIu64 ",%" PRIu64 ",%s,,false,%s,%d,,,,,,,,,,,,,%s\n",
@@ -211,7 +213,7 @@ bool DiagnosticLog::verify_file(const char* path, std::size_t expected_bytes, st
     errno = 0;
     auto* f = std::fopen(path, "rb");
     if (!f) return false;
-    char chunk[512]; std::size_t bytes = 0;
+    alignas(4) char chunk[512]; std::size_t bytes = 0;
     DataRowCounter row_counter;
     std::uint32_t crc = 0xffffffffU;
     while (bytes <= expected_bytes) {

@@ -9,12 +9,15 @@ import json
 from .settings import REPO_ROOT
 from .research_rule_config import validate_config
 
-VERSION = "PROVISIONAL_DEMO-live-v2-air-water-display"
+VERSION = "PROVISIONAL_DEMO-live-v3-dry-water-display"
 DISCLAIMER = "uncalibrated, not a formal alarm"
-CANDIDATE_SOURCE = "algorithm/B_revised/data_intake/air_water_20261122.parameters.json"
-# AIR/WATER candidates, explicitly requested for a relative index only; not VWC.
-from .soil_calibration import CHANNELS, load_parameters
-SOIL_ENDPOINTS = {name: (load_parameters()["parameters"][str(ch)]["raw_air"], load_parameters()["parameters"][str(ch)]["raw_water"]) for name,ch in CHANNELS.items()}
+CANDIDATE_SOURCE = "algorithm/B_revised/data_intake/dry_water_20261202.parameters.json"
+# DRY-SOIL / WATER candidates, explicitly requested for a relative wetness index only; not VWC.
+from .soil_calibration import CHANNELS, endpoint_pair, load_parameters
+SOIL_ENDPOINTS = {
+    name: endpoint_pair(load_parameters()["parameters"][str(ch)])
+    for name, ch in CHANNELS.items()
+}
 REFERENCE_PATH = "platform_backend/config/research_rules/provisional-v1-r4.json"
 GRAVITY_MPS2 = 9.80665
 BASELINE_SAMPLES = 10  # First 10 valid samples per IMU, frozen until boot changes.
@@ -35,7 +38,7 @@ def reference_config():
 def provenance():
     reference = reference_config()
     return {"version": VERSION, "soil_endpoints": CANDIDATE_SOURCE,
-            "candidate_status": "Air-Water relative display only; not VWC or soil severity calibration",
+            "candidate_status": "Dry-soil (0) to tap-water (100) relative wetness index display only; not VWC or soil severity calibration",
             "soil_endpoint_values": SOIL_ENDPOINTS,
             "reference_path": REFERENCE_PATH, "config_sha256": reference["config_sha256"],
             "reference_metrics": ["direction_angle_deg", "vibration_rms_mps2", "gyro_rms_dps"],

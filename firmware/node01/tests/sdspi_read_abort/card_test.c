@@ -9,6 +9,9 @@
 #include <string.h>
 #define BIT(n) (1U << (n))
 #define MIN(a,b) ((a)<(b)?(a):(b))
+#define WORD_ALIGNED_ATTR __attribute__((aligned(4)))
+#define portENTER_CRITICAL(x) ((void)(x))
+#define portEXIT_CRITICAL(x) ((void)(x))
 #define TAG "test"
 #define ESP_LOGD(...) ((void)0)
 static void test_log(const char *tag, const char *format, ...) { (void)tag; (void)format; }
@@ -24,12 +27,14 @@ enum { SD_SPI_R1_NO_RESPONSE=128, SD_SPI_R1_PARAM_ERR=64, SD_SPI_R1_ADDR_ERR=32,
        SD_SPI_R1_ERASE_SEQ_ERR=16, SD_SPI_R1_CMD_CRC_ERR=8, SD_SPI_R1_ILLEGAL_CMD=4,
        SD_SPI_R1_ERASE_RST=2, SD_SPI_R1_IDLE_STATE=1 };
 enum { SD_IO_RW_EXTENDED=53, MMC_STOP_TRANSMISSION=12, SDSPI_MOSI_IDLE_VAL=255,
-       SDSPI_POLL_FAST_SPIN_US=2000, SDSPI_RESPONSE_MAX_DELAY=8, SPI_TRANS_USE_RXDATA=1 };
+       SDSPI_POLL_FAST_SPIN_US=2000, SDSPI_RESPONSE_MAX_DELAY=8,
+       SPI_TRANS_USE_RXDATA=1, SPI_TRANS_USE_TXDATA=2 };
 #include "wire.inc"
 typedef struct { int spi_handle; bool data_crc_enabled; } slot_info_t;
-typedef struct { unsigned flags, length; const void *tx_buffer; void *rx_buffer; uint8_t rx_data[4]; } spi_transaction_t;
+typedef struct { unsigned flags, length; const void *tx_buffer; void *rx_buffer; uint8_t tx_data[4]; uint8_t rx_data[4]; } spi_transaction_t;
 static const bool use_polling=true, no_use_polling=true;
 static struct { unsigned cmd12_ok, cmd12_err; } s_diag;
+static int s_diag_lock;
 static int64_t now;
 static int payload_blocks, stop_count, fail_block, stop_r1, read_r1;
 static bool stuck_busy, bad_crc, fail_transport;
@@ -50,7 +55,11 @@ static esp_err_t spi_device_polling_transmit(int spi, spi_transaction_t *t) {
     (void)spi;
     now += 100;
     if (t->flags & SPI_TRANS_USE_RXDATA) {
-        t->rx_data[0]=stuck_busy ? 0 : 255;
+        assert((t->flags & SPI_TRANS_USE_TXDATA) != 0);
+        assert(t->tx_buffer == NULL);
+        assert(t->length == 8);
+        assert(t->tx_data[0] == SDSPI_MOSI_IDLE_VAL);
+        t->rx_data[0] = stuck_busy ? 0 : 255;
     } else if (t->length == 64) {
         uint8_t *rx=t->rx_buffer;
         memset(rx,255,8);

@@ -64,7 +64,7 @@ def test_levels_and_threshold_provenance(payload):
     p = sample(payload)
     result, _ = pr.compute(p)
     assert result["level"] is None  # IMU warmup; soil display cannot establish a level.
-    p["soil"]["top_raw"] = 13032
+    p["soil"]["top_raw"] = cfg.SOIL_ENDPOINTS["top"][1]
     result, _ = pr.compute(p, context={"firmware_elf_sha256": cfg.load_parameters()["firmware_elf_sha256"]})
     assert result["features"]["soil_w_rel_pct"]["top"] == 100
     assert result["level"] is None and result["reasons"] == []

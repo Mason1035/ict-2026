@@ -443,7 +443,7 @@ class RealTestIntakeTests(unittest.TestCase):
                 self.assertIsNot(session._ingest, ingest_telemetry)
 
                 payload = synthetic_payload(seq=1)
-                payload["soil"].update(top_raw=13032, middle_raw=13118, toe_raw=13004)
+                payload["soil"].update(top_raw=16570, middle_raw=17579, toe_raw=16151)
                 session._on_message(None, None, message(payload))
                 snapshot = session.snapshot()
                 self.assertEqual(snapshot["messages_accepted"], 1)
@@ -487,7 +487,7 @@ class RealTestIntakeTests(unittest.TestCase):
                 mock_session = mqtt._sessions[mock_item["id"]]
                 self.assertIs(mock_session._ingest, mqtt._ingest)
                 mock_payload = synthetic_payload(seq=1, site_id="DEMO", device_id="DEMO-NODE-01")
-                mock_payload["soil"].update(top_raw=13032, middle_raw=13118, toe_raw=13004)
+                mock_payload["soil"].update(top_raw=16570, middle_raw=17579, toe_raw=16151)
                 mock_payload["risk"].update(level=None, sensor_score=None, reason_mask=None)
                 mock_topic = "zhifang/v2/DEMO/DEMO-NODE-01/telemetry"
                 mock_session._on_message(None, None, message(mock_payload, mock_topic))
@@ -505,7 +505,7 @@ class RealTestIntakeTests(unittest.TestCase):
                 calibration = recorded.get("soil_calibration") or {}
                 self.assertEqual(calibration.get("evidence"), "operator_declared_connector_not_attestation")
                 self.assertEqual(calibration.get("firmware_elf_sha256"), firmware)
-                self.assertEqual(calibration.get("version"), "NODE01_AIR_WATER_20261122_REVIEW")
+                self.assertEqual(calibration.get("version"), "NODE01_DRY_WATER_20261202")
                 self.assertEqual((recorded.get("features") or {}).get("soil_w_rel_pct"), {"top": 100.0, "middle": 100.0, "toe": 100.0})
 
                 assert_platform_db_has_zero_reserved_rows(app.state.db)

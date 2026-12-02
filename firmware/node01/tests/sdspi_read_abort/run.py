@@ -8,7 +8,7 @@ import tempfile
 
 
 def definition(text, name):
-    match = re.search(rf"^(?:static )?(?:esp_err_t|void) {name}\([^;{{]*\)\s*\n\{{", text, re.M)
+    match = re.search(rf"^(?:static )?(?:esp_err_t|void|bool) {name}\([^;{{]*\)\s*\n\{{", text, re.M)
     if match is None:
         raise ValueError(f"Missing driver function {name}")
     return text[match.start():text.index("\n}", match.end()) + 2]
@@ -55,10 +55,23 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run([str(exe)], check=True)
 
     wr_funcs = [definition(transaction, "make_hw_cmd")]
-    for name in ("r1_read_err_to_esp_err", "shift_cmd_response", "poll_busy_detail", "start_command_write_blocks"):
+    for name in ("r1_read_err_to_esp_err", "shift_cmd_response", "poll_busy_detail",
+                 "record_write_busy", "start_command_write_blocks"):
         wr_funcs.append(definition(host, name))
     (work / "write_rsp.inc").write_text("\n\n".join(wr_funcs), encoding="utf8")
     exe = work / ("write_rsp_test.exe" if os.name == "nt" else "write_rsp_test")
     subprocess.run([args.cc, "-std=gnu11", "-Wall", "-Werror", "-I", str(work),
                     str(here / "write_rsp_test.c"), "-o", str(exe)], check=True)
+    subprocess.run([str(exe)], check=True)
+
+    sdmmc_io = (here.parents[1] / "components/sdmmc/sdmmc_io.c").read_text(encoding="utf8")
+    io_align_funcs = [
+        definition(sdmmc_io, "sdmmc_io_reset"),
+        definition(sdmmc, "sdmmc_get_status"),
+        definition(host, "sdspi_host_check_buffer_alignment"),
+    ]
+    (work / "io_align.inc").write_text("\n\n".join(io_align_funcs), encoding="utf8")
+    exe = work / ("io_reset_test.exe" if os.name == "nt" else "io_reset_test")
+    subprocess.run([args.cc, "-std=gnu11", "-Wall", "-Werror", "-I", str(work),
+                    str(here / "io_reset_test.c"), "-o", str(exe)], check=True)
     subprocess.run([str(exe)], check=True)

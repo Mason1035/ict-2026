@@ -45,9 +45,10 @@ int main(void)
     const reply_t timeout = {ESP_ERR_TIMEOUT, 0xff}, crc = {ESP_ERR_INVALID_CRC, 8};
     check("SPI confirmed idle", true, (reply_t[]){timeout, normal}, 2, ESP_OK, 4);
     check("SPI false ready then idle", true, (reply_t[]){busy, busy, normal}, 3, ESP_OK, 6);
-    check("SPI stuck low", true, (reply_t[]){busy, busy, busy}, 3, ESP_ERR_INVALID_RESPONSE, 4);
+    check("SPI drain then two CMD0s to idle", true, (reply_t[]){busy, timeout, busy, normal}, 4, ESP_OK, 8);
+    check("SPI stuck low", true, (reply_t[]){busy, busy, busy, busy}, 4, ESP_ERR_INVALID_RESPONSE, 6);
     check("SPI timeout then idle", true, (reply_t[]){busy, timeout, normal}, 3, ESP_OK, 6);
-    check("SPI absent", true, (reply_t[]){busy, timeout, timeout}, 3, ESP_ERR_TIMEOUT, 4);
+    check("SPI absent", true, (reply_t[]){busy, timeout, timeout, timeout}, 4, ESP_ERR_TIMEOUT, 6);
     check("SPI CRC error", true, (reply_t[]){busy, crc}, 2, ESP_ERR_INVALID_CRC, 2);
     check("native success", false, &busy, 1, ESP_OK, 2);
     check("native timeout", false, &timeout, 1, ESP_ERR_TIMEOUT, 0);
