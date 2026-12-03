@@ -1,6 +1,23 @@
 # NODE-01 V0.1 集成固件
 
-## 当前状态（2026-12-01 晚：`0.2.6-sandisk-1mhz-writefix`）
+## 当前状态（2026-12-03：`0.2.7-sandisk-1mhz-auditfix` + 256 KiB 黑匣子 + 乒乓 A/B OTA 实机闭环通过）
+
+- **当前板端运行基线（`ota_1 = VALID`）**：`build_full`（组合 `sdkconfig.defaults;config/live-mqtt-r4-fix.defaults;config/reliability-coredump.defaults;config/reliability-ota.defaults`，BIN `931,600 B`，SHA-256 `f2a3fb2ab8e9afcbcc32dbacdd91f37d05873ce425260788bdf0dbc237944eaa`，ELF SHA-256 `16a9e9f7ba9bbe95cb4581703a658b8f6793dfb6713ccc31a8b7c6633be443fb`）。完整实机哈希与阶段日志索引见 [2026-12-02-node01-reliability-atlas-e2e](../../docs/devlog/李青原/evidence/2026-12-02-node01-reliability-atlas-e2e/README.md)。
+- **在 `0.2.6` 基础上合入并完成实机验证的能力（`8c6bff0`、`af2405b`）**：
+  1. **`0.2.7` SanDisk 1 MHz 30 分钟耐久基线**：离线压测 `1800.3 s` 写入 `53.97 MB`、`96` 个 CSV 回读校验通过、`errors=0`、`SD_SPI_DIAG` 全 `0` 失败、`IMU_TOP 100.00 Hz / IMU_TOE 99.44 Hz`、`SOIL 3,786/3,786/3,786` 全 `0` 错误、`WDT=0`；联网实时直连 Atlas 独立实测库累计 `18,567` 条、`quarantine=0`。
+  2. **256 KiB Flash Core Dump 黑匣子（`partitions_ota_coredump.csv`、`tools/Export-CoreDump.ps1`）**：`coredump@0x420000/256K` 完整避开 `nvs@0x9000/24K` 与 `phy_init@0xf000/4K`。实机通过 `build_inject` 触发 `INJECT NULL_DEREF` → 落盘 `38,816 B` → 重启输出 `COREDUMP_SUMMARY` → 导出反解精准定位 `components/node_reliability/ota.cpp:151`。
+  3. **乒乓 A/B 分区 OTA 与健康门禁（`ota_0@0x10000/2M`、`ota_1@0x210000/2M`、`otadata@0x410000/8K`）**：修复了无卡/降级态 `storage_closed()` 120s 假死与双通道控制台（`STDIN_FILENO` + `/dev/secondary`）。实机已同时通过：
+     - **正向升级转正**：`ota_0 → ota_1`（安全停采关 SD → 局域网 HTTP 下载 + SHA-256 校验 → 重启 `PENDING_VERIFY` → 30 秒健康门禁通过固化 **`OTA_VALID`**）；
+     - **坏包崩溃自动回滚**：`ota_1 (VALID) → ota_0 (PENDING_VERIFY)` 崩溃落盘后，Bootloader 自动回滚加载 `ota_1 (VALID)` 并在 `COREDUMP_SUMMARY` 保留坏包 `crash_elf_sha256`。
+- **可复现校验入口**：
+  - SDSPI 驱动单测（65 项）：`python tests/sdspi_read_abort/run.py`
+  - Core Dump 身份校验单测（5 项）：`python -m unittest tests/test_dump_identity.py`
+  - Host C++17 回归测试（31 项）：`powershell -NoProfile -ExecutionPolicy Bypass -File tools/Test-Host.ps1`
+  - 正式全功能固件隔离编译：`idf.py -B build-full -DSDKCONFIG="build-full/sdkconfig" -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;config/live-mqtt-r4-fix.defaults;config/reliability-coredump.defaults;config/reliability-ota.defaults" build`
+
+---
+
+## 历史里程碑（2026-12-01 晚：`0.2.6-sandisk-1mhz-writefix`）
 
 - **当前已上板验证基线（离线采集配置 `config/sd-retest-offline.defaults`）**：`0.2.6-sandisk-1mhz-writefix`（ESP-IDF v5.5.3，BIN `374,176 B` SHA-256 `993732621d778a5e70284c5ad709ac099bdc46a9ac247348cc4dbe63edc8203a`，ELF SHA-256 `48666a6a6fd76be533b7db7345b5640acae68aaef946df861b0ca16fe8e26742`）。65 秒热启回归原始串口日志归档见 [2026-12-01-sandisk-s1c3-writefix](../../docs/devlog/李青原/evidence/2026-12-01-sandisk-s1c3-writefix/README.md)；叠加自当日 `0.2.5` 28 分 15 秒耐久基线（[2026-12-01-sandisk-s1c2-verified](../../docs/devlog/李青原/evidence/2026-12-01-sandisk-s1c2-verified/README.md)）。
 - **在 `0.2.5` 基础上新增的 5 项深层驱动与取证修复**：

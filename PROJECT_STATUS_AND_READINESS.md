@@ -1,5 +1,16 @@
 # PROJECT-WIDE ADAPTATION AND READINESS REPORT
 
+## 2026-12-03 当前进度增量：NODE-01 30 分钟耐久、Atlas 实时闭环、黑匣子与乒乓 OTA 实机验证
+
+详见 [2026-12-03 项目状态与证据边界](docs/team_handoffs/PROJECT_STATUS_2026-12-03.md) 与 [2026-12-02 / 2026-12-03 实机验证记录](docs/devlog/李青原/evidence/2026-12-02-node01-reliability-atlas-e2e/README.md)，日期均为 Asia/Taipei。
+
+- **分支合流与仓库基线**：各成员分支已统一并入 `main`（当前基于 `b69c3a4`，含 `8c6bff0` `0.2.7` + `dry_water_20261202`、`af2405b` 黑匣子与乒乓 OTA、`f5493ce` Atlas 慢查询优化、PR #34 文档路径整理及 `b69c3a4` 前端监测看板更新）。
+- **NODE-01 实机耐久与 Atlas 实时入库**：`0.2.7-sandisk-1mhz-auditfix` 离线 30 分钟 SanDisk `SK64G` 实测写入 `53.97 MB`、`96` 个文件校验零错、`IMU 100.00 / 99.44 Hz` 全 `0` 错误；联网版 `NODE-01-REAL-TEST` 已直连 Atlas 独立实测库 `real_test.sqlite3`，累计 **`18,567` 条**、`quarantine=0`，`boot_id` 单调递增至 `43`。
+- **黑匣子（256 KiB Flash Core Dump）实机闭环**：完成 `0x420000` 256 KiB 分区迁移（`0x9000..0x10000` NVS/PHY 刷写前后 SHA-256 一致）、`INJECT NULL_DEREF` 触发落盘 `38,816 B`、重启 `COREDUMP_SUMMARY` 校验和通过及导出反解精准命中 `ota.cpp:151`。
+- **乒乓 A/B 分区 OTA 双方向实机闭环**：实机跑通正向 `ota_0 → ota_1`（`931,600 B`，SHA-256 校验，30s 健康门禁固化 **`OTA_VALID`**）以及坏包崩溃自动回滚（`ota_1 VALID → ota_0 PENDING_VERIFY` 崩溃 → Bootloader 自动回滚回 `ota_1 VALID` 并保留坏包 `crash_elf_sha256` 留证）。
+- **Atlas 平台优化与局域网直连**：修复 `platform.sqlite3` 慢查询（`/api/v1/health` `0.045s`、`/api/v1/devices` `0.007s`、`/api/v1/dashboard` `2.700s`），并启用局域网直连 + API Token 鉴权；`atlas_acl: connected`。
+- **诚实边界不变**：`model_version`、`formal_dataset_version`、`calibration_version` 仍为 `null`；`dry_water_20261202` 与暂定风险为 `PROVISIONAL / TEST_ONLY`，不作为正式灾害告警；LoRa、摄像头/标定视觉、电源外壳装配与土槽试验待外设到位后推进。
+
 ## 2026-11-21 当前进度增量：板端测试遥测闭环与证据边界
 
 详见 [2026-11-21 项目状态与证据边界](docs/team_handoffs/PROJECT_STATUS_2026-11-21.md)，日期均为 Asia/Taipei。该文同时为 2026-10-22 至 11-13 合并的 PR #9–#20 补充索引。
