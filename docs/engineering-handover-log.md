@@ -266,3 +266,10 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 - **全量 pytest 阻断：** `python3 -m pytest platform_backend/tests` 在收集前退出 `No module named pytest`，本机 Python 3.9.6，平台要求 >=3.11。因此尚未验证实际全量规模不低于 230 或全部通过，不能以部分 unittest 替代。
 - **前端构建阻断：** 在 `apps/geohazard-demo` 执行 `npm run build` 与 `npm run test:research` 均退出 127，`command not found: npm`；本机 Node 也不可用。类型检查、Vite 构建、前端请求测试及页面视觉/生产样式回归均待复核方 在 VM 补验。未安装系统运行时或修改依赖声明。
 - `work/stage1-wp4/` 保存完整补丁、文件清单、交付说明、验证摘要、三组 unittest 日志、全量 pytest/构建失败日志、静态清单及四场只读证据。补丁包含新文件；最终应用/内容检查见 `patch-verification.json`。与任务书的未完成项为 Git 权限备用交付，以及上述 VM 全量测试/构建/浏览器验收；未声称阶段 I 全部验证完成。
+
+## 2026-12-04 — 公网演示部署与 HTTPS
+
+- **服务器部署**：完成 Mac mini 到华为云主机的 SSH 公钥登录验证。以 `main` 的 `f23134349511cbbaf44a11b79f7980e481175185` 构建 Vue 前端并部署 FastAPI 后端。Nginx 和后端服务均配置为开机自启，后端监听服务器回环地址。
+- **网站地址**：[公网监测面板](https://123.249.30.2/) · [三维仿真沙盘](https://123.249.30.2/?mode=local)。Let’s Encrypt 为该公网 IP 签发证书，HTTP 以 `308` 跳转至 HTTPS，保留路径和查询参数。服务器每日检查两次续期，续期成功后重载 Nginx。
+- **数据与访问范围**：云端使用新建 SQLite WAL 演示库，公开遥测标为 `MOCK / TEST_ONLY`。公网提供监测查看及浏览器内仿真，设备配置和共享状态写入走服务器内部访问。本次验收覆盖 Web 演示，真实设备接入、生产告警与研究数据迁移另行验收。
+- **实际验证**：前端类型检查及 Vite 构建通过。公网 HTTPS 首页、前端资源、沙盘和健康接口返回 `200`，浏览器显示「后端已连接」并渲染三维沙盘。公网设备配置接口返回 `404`，监测接口的 `POST` 请求返回 `405`。证书信任校验、HTTP 跳转及 Certbot 模拟续期与重载均通过。
