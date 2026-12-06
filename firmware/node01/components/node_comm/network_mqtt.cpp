@@ -108,6 +108,10 @@ esp_err_t Network::provision_mqtt() {
 #endif
     const auto bytes = std::snprintf(topic_, sizeof(topic_), "zhifang/v2/%s/%s/telemetry", site_, device_);
     if (bytes < 0 || static_cast<unsigned>(bytes) >= sizeof(topic_)) return ESP_ERR_INVALID_SIZE;
+    const auto st_bytes = std::snprintf(status_topic_, sizeof(status_topic_), "zhifang/v2/%s/%s/status", site_, device_);
+    if (st_bytes < 0 || static_cast<unsigned>(st_bytes) >= sizeof(status_topic_)) return ESP_ERR_INVALID_SIZE;
+    const auto cmd_bytes = std::snprintf(cmd_topic_, sizeof(cmd_topic_), "zhifang/v2/%s/%s/cmd", site_, device_);
+    if (cmd_bytes < 0 || static_cast<unsigned>(cmd_bytes) >= sizeof(cmd_topic_)) return ESP_ERR_INVALID_SIZE;
     nvs_handle_t id_handle = 0;
     error = nvs_open("node01_id", NVS_READWRITE, &id_handle);
     bool allocated = false;
@@ -124,8 +128,11 @@ esp_err_t Network::provision_mqtt() {
     }
 #ifdef CONFIG_NODE01_FIELD_GATEWAY
     field_telemetry_ready_ = allocated; // Discovery and label pairing also work on an unprovisioned board.
-#endif
     ESP_LOGI(tag, "MQTT_PROVISIONED topic=%s device=%s", topic_, device_);
+#else
+    ESP_LOGI(tag, "MQTT_PROVISIONED uri=%s topic=%s status_topic=%s cmd_topic=%s device=%s",
+             uri_, topic_, status_topic_, cmd_topic_, device_);
+#endif
     return ESP_OK;
 }
 
@@ -202,13 +209,58 @@ void Network::mqtt_event(void* arg, esp_event_base_t, std::int32_t id, void* dat
     // On ESP-IDF 5.5.3 these events dispatch from the client task after run
     // is set. A returned start() alone does not prove the task has entered.
     if (id != MQTT_EVENT_BEFORE_CONNECT && id != MQTT_EVENT_CONNECTED &&
-        id != MQTT_EVENT_DISCONNECTED && id != MQTT_EVENT_ERROR) return;
+        id != MQTT_EVENT_DISCONNECTED && id != MQTT_EVENT_ERROR && id != MQTT_EVENT_DATA) return;
     self.sdk_task_entered_ = true;
     if (id == MQTT_EVENT_CONNECTED) {
         if (self.wifi_epoch_.load() != self.attempt_epoch_.load() ||
             static_cast<std::uint64_t>(esp_timer_get_time()) >= self.connect_deadline_) return;
         auto expected = Signal::Connecting;
         self.signal_.compare_exchange_strong(expected, Signal::Online);
+    } else if (id == MQTT_EVENT_DATA) {
+        if (!event->topic || !event->data || event->data_len <= 0 || event->current_data_offset != 0) return;
+        const std::size_t cmd_len = std::strlen(self.cmd_topic_);
+        if (static_cast<std::size_t>(event->topic_len) != cmd_len ||
+            std::memcmp(event->topic, self.cmd_topic_, cmd_len) != 0) return;
+        auto* handler = self.cmd_handler_.load(std::memory_order_acquire);
+        if (!handler) return;
+        const char* src = event->data;
+        int len = event->data_len;
+        // Support plain text ("ACK") or simple JSON ({"cmd":"ACK"} / {"action":"CLEAR"}).
+        if (len > 0 && src[0] == '{') {
+            const char* p = nullptr;
+            for (int k = 0; k + 1 < len; ++k) {
+                if ((k + 5 < len && std::memcmp(src + k, "\"cmd\"", 5) == 0) ||
+                    (k + 8 < len && std::memcmp(src + k, "\"action\"", 8) == 0)) {
+                    p = static_cast<const char*>(std::memchr(src + k, ':', len - k));
+                    break;
+                }
+            }
+            if (p) {
+                const char* q1 = static_cast<const char*>(std::memchr(p, '"', (src + len) - p));
+                if (q1 && q1 + 1 < src + len) {
+                    const char* q2 = static_cast<const char*>(std::memchr(q1 + 1, '"', (src + len) - (q1 + 1)));
+                    if (q2) {
+                        src = q1 + 1;
+                        len = static_cast<int>(q2 - src);
+                    }
+                }
+            }
+        }
+        char cmd[32]{};
+        int out_n = 0;
+        for (int idx = 0; idx < len && out_n < static_cast<int>(sizeof(cmd)) - 1; ++idx) {
+            unsigned char ch = static_cast<unsigned char>(src[idx]);
+            if (ch == '\r' || ch == '\n' || ch == '\t') continue;
+            if (ch == ' ' && out_n == 0) continue;
+            if (ch >= 'a' && ch <= 'z') ch = static_cast<unsigned char>(ch - 'a' + 'A');
+            cmd[out_n++] = static_cast<char>(ch);
+        }
+        while (out_n > 0 && cmd[out_n - 1] == ' ') --out_n;
+        cmd[out_n] = 0;
+        if (out_n > 0) {
+            ESP_LOGI(tag, "MQTT_CMD_RX cmd=%s", cmd);
+            handler(cmd);
+        }
     } else if (id == MQTT_EVENT_ERROR || id == MQTT_EVENT_DISCONNECTED) {
         auto previous = self.signal_.load();
         while ((previous == Signal::Connecting || previous == Signal::Online) &&
@@ -231,6 +283,16 @@ void Network::mqtt_worker(void* arg) {
                 ? esp_mqtt_client_enqueue(self.mqtt_, self.topic_, self.payload_, self.payload_bytes_, 0, 0, true)
                 : -1;
             self.work_ = Work::EnqueueDone;
+        } else if (job == Work::Subscribe) {
+            self.enqueue_result_ = self.mqtt_up()
+                ? esp_mqtt_client_subscribe(self.mqtt_, self.cmd_topic_, 0)
+                : -1;
+            self.work_ = Work::SubscribeDone;
+        } else if (job == Work::EnqueueStatus) {
+            self.enqueue_result_ = self.mqtt_up()
+                ? esp_mqtt_client_enqueue(self.mqtt_, self.status_topic_, self.status_payload_, self.status_payload_bytes_, 0, 0, true)
+                : -1;
+            self.work_ = Work::EnqueueStatusDone;
         } else if (job == Work::Retire) {
             // For a successful start we only get here after observing task
             // entry. Stop must succeed before destroy or context reuse.
@@ -247,6 +309,7 @@ void Network::retire_mqtt(std::uint64_t now, const char* reason) {
     retire_deadline_reported_ = false;
     retire_deadline_ = now + retire_budget_us;
     online_observed_ = false;
+    subscribed_ = false;
     mqtt_retry_.failed(now);
     ESP_LOGW(tag, "MQTT_RETIRE reason=%s", reason);
 }
@@ -271,13 +334,34 @@ void Network::poll_retirement(std::uint64_t now) {
     if (work == Work::Idle && sdk_task_entered_) post_work(Work::Retire);
 }
 
+void Network::queue_status_json(const char* json, bool urgent) {
+    if (!json || !json[0]) return;
+    const auto cur = work_.load();
+    if (cur == Work::EnqueueStatus) return; // avoid racing worker read
+    const std::size_t n = std::strlen(json);
+    if (n >= sizeof(status_payload_)) return;
+    std::memcpy(status_payload_, json, n + 1);
+    status_payload_bytes_ = static_cast<int>(n);
+    status_has_data_ = true;
+    if (urgent) status_urgent_ = true;
+}
+
 void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std::uint64_t now) {
-    if (work_ == Work::EnqueueDone) {
+    const auto finished = work_.load();
+    if (finished == Work::EnqueueDone || finished == Work::EnqueueStatusDone) {
         if (enqueue_result_ < 0) {
             ++rejected_;
             ESP_LOGW(tag, "MQTT_ENQUEUE rejected=%d", enqueue_result_);
-        } else {
+        } else if (finished == Work::EnqueueDone) {
             ++enqueued_; // Local enqueue only.
+        }
+        work_ = Work::Idle;
+    } else if (finished == Work::SubscribeDone) {
+        if (enqueue_result_ >= 0) {
+            subscribed_ = true;
+            ESP_LOGI(tag, "MQTT_SUBSCRIBED topic=%s", cmd_topic_);
+        } else {
+            ESP_LOGW(tag, "MQTT_SUBSCRIBE rejected=%d", enqueue_result_);
         }
         work_ = Work::Idle;
     }
@@ -295,7 +379,8 @@ void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std
     if (!(epoch & ip_bit) || epoch != attempt_epoch_) retire_reason = "WIFI_EPOCH_CHANGED";
     else if (signal == Signal::Failed) retire_reason = "MQTT_TERMINAL_EVENT";
     else if (signal == Signal::Connecting && now >= connect_deadline_) retire_reason = "CONNECT_DEADLINE";
-    else if (work_ == Work::Enqueue && now >= enqueue_deadline_) retire_reason = "ENQUEUE_DEADLINE";
+    else if ((work_ == Work::Enqueue || work_ == Work::Subscribe || work_ == Work::EnqueueStatus) &&
+             now >= enqueue_deadline_) retire_reason = "ENQUEUE_DEADLINE";
     if (retire_reason) {
         retire_mqtt(now, retire_reason);
         poll_retirement(now);
@@ -310,21 +395,39 @@ void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std
 #ifdef CONFIG_NODE01_FIELD_GATEWAY
     if (!field_telemetry_ready_) return;
 #endif
-    if (work_ != Work::Idle || now < next_publish_ || !mqtt_up()) return;
-    next_publish_ = now + 1'000'000;
-    auto draft = make_draft(sensors, now);
-    draft.site_id = site_;
-    draft.identity = identity_.next_original();
-    draft.system.wifi_up = wifi_up();
-    draft.system.mqtt_up = mqtt_up();
-    draft.system.sd_ok = sd_ok;
-    const auto encoded = serializer_.encode(draft, payload_, sizeof(payload_));
-    if (encoded.status != protocol::SerializeStatus::Encoded || !mqtt_up()) {
-        ++rejected_;
+    if (work_ != Work::Idle || !mqtt_up()) return;
+#ifndef CONFIG_NODE01_FIELD_GATEWAY
+    if (!subscribed_) {
+        enqueue_deadline_ = now + enqueue_budget_us;
+        post_work(Work::Subscribe);
         return;
     }
-    payload_bytes_ = static_cast<int>(encoded.bytes_written);
-    enqueue_deadline_ = now + enqueue_budget_us;
-    post_work(Work::Enqueue);
+#endif
+    if (now >= next_publish_) {
+        next_publish_ = now + 1'000'000;
+        auto draft = make_draft(sensors, now);
+        draft.site_id = site_;
+        draft.identity = identity_.next_original();
+        draft.system.wifi_up = wifi_up();
+        draft.system.mqtt_up = mqtt_up();
+        draft.system.sd_ok = sd_ok;
+        const auto encoded = serializer_.encode(draft, payload_, sizeof(payload_));
+        if (encoded.status != protocol::SerializeStatus::Encoded || !mqtt_up()) {
+            ++rejected_;
+            return;
+        }
+        payload_bytes_ = static_cast<int>(encoded.bytes_written);
+        enqueue_deadline_ = now + enqueue_budget_us;
+        post_work(Work::Enqueue);
+        return;
+    }
+#ifndef CONFIG_NODE01_FIELD_GATEWAY
+    if (status_has_data_ && (status_urgent_ || now >= next_status_publish_)) {
+        status_urgent_ = false;
+        next_status_publish_ = now + 5'000'000;
+        enqueue_deadline_ = now + enqueue_budget_us;
+        post_work(Work::EnqueueStatus);
+    }
+#endif
 }
 }
