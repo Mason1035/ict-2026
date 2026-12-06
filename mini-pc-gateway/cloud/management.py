@@ -9,9 +9,10 @@ import os
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from fastapi import HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from field_keys import LABEL, now
 
 SCHEMA = """
@@ -28,6 +29,7 @@ INSERT OR IGNORE INTO gateways(gateway) SELECT DISTINCT gateway FROM keys;
 """
 PERMS = ["upload", "heartbeat", "read"]
 ROLES = ["admin", "member", "ops", "guest"]
+WINDOWS_PACKAGE = Path(__file__).with_name("zhishao-field-3.0-windows-x64.zip")
 
 
 def check(condition, detail="参数无效", code=422):
@@ -203,6 +205,18 @@ def register(app, field, admin, prefix):
             )
         return {"ok": True}
 
+    @app.get(prefix + "/downloads/windows-x64")
+    def download_windows(request: Request):
+        with field.connection() as db:
+            identity(db, request, ["admin"])
+        check(WINDOWS_PACKAGE.is_file(), "现场网关安装包暂不可用", 503)
+        return FileResponse(
+            WINDOWS_PACKAGE,
+            media_type="application/zip",
+            filename=WINDOWS_PACKAGE.name,
+            headers={"Cache-Control": "private, no-store"},
+        )
+
     @app.post(prefix + "/pairing-code")
     def pairing_code(request: Request, body: dict):
         with field.connection() as db:
@@ -324,6 +338,11 @@ def register(app, field, admin, prefix):
             actor, _ = identity(db, request, ["admin"])
             row = next((k for k in key_list(db) if k["id"] == kid), None)
             check(row, "密钥不存在", 404)
+            if action == "delete":
+                db.execute("DELETE FROM keys WHERE id=?", (kid,))
+                db.execute("DELETE FROM policy WHERE id=?", (kid,))
+                audit(db, actor, "删除密钥", kid)
+                return {"deleted": True}
             check(action in ("revoke", "rotate", "enable", "disable"))
             check(not row["revoked"] or action == "revoke", "已撤销", 409)
             audit(db, actor, action, kid)

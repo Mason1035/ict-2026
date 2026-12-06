@@ -32,7 +32,9 @@ python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.priva
 
 | 方法与路由 | 范围与用途 |
 | --- | --- |
-| GET /gateway-keys | 管理页面 |
+| GET /gateway-keys | 管理页面。进入「API 密钥」后点击「新增密钥」打开签发表单 |
+| GET /api/v1/edge/downloads/windows-x64 | 管理员下载 3.0 Windows x64 安装包 |
+| POST /api/v1/edge/keys/{id}/delete | 管理员永久删除密钥及其授权，保留监测数据和操作日志 |
 | POST /api/v1/edge/pairing-code | 仅管理员。JSON 字段 `hardware` 接受板号或 STA MAC，响应 `hardware` 和八位字符串 `code` |
 | GET、POST /api/v1/edge/keys | 管理员列出或签发，POST JSON 含 gateway、site、name、owner、permissions、expires |
 | DELETE /api/v1/edge/keys/{id} | 管理员撤销 |
@@ -49,7 +51,7 @@ python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.priva
 
 管理员管理全部站点、账号、公开范围和密钥。项目成员可登记和改名，现场运维可查看全部内部监测站和设备。访客只看公开内容。站点默认内部可见，公开后展示通过本站绑定密钥上传的记录，包括设置公开前已绑定的记录。旧版无站点密钥兼容原接口，建议在网页重新签发绑定密钥。软件自检进入隔离库，带 REAL_REPLAY 标记的回放排除在现场视图之外。旧 EDGE_TOKEN 独立实验库仍通过原 status 查询。
 
-在 Mac 使用仓库根目录 `./deploy-web.command --check` 验证候选版本，`./deploy-web.command` 发布网站和网关 API。脚本使用已有 SSH 别名 zhishao-fangzai。更新安装包时，将下述文件打成 `cloud/zhishao-windows-x64.zip`，文件放在压缩包根目录。首次部署需要此包，后续缺省沿用服务器版本。
+在 Mac 使用仓库根目录 `./deploy-web.command --check` 验证候选版本，`./deploy-web.command` 发布网站和网关 API。脚本使用已有 SSH 别名 zhishao-fangzai。更新安装包时，将下述文件打成 `cloud/zhishao-field-3.0-windows-x64.zip`，文件放在压缩包根目录。首次部署需要此包，后续缺省沿用服务器版本。
 
 - 两个编译后的 exe、`windows/launchers/` 中的安装 cmd 与两个 ps1。
 - `Windows接线与使用.txt` 和 `THIRD-PARTY-NOTICES.txt`。
