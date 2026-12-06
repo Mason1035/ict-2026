@@ -36,6 +36,8 @@ public:
     bool mqtt_up() const;
     std::uint32_t enqueued() const { return enqueued_; }
     std::uint32_t rejected() const { return rejected_; }
+    void set_command_handler(void (*handler)(const char*)) { cmd_handler_.store(handler, std::memory_order_release); }
+    void queue_status_json(const char* json, bool urgent);
 #else
 #ifdef CONFIG_NODE01_MQTT_ONLY
     bool mqtt_up() const { return mqtt_only_.up(); }
@@ -71,7 +73,18 @@ private:
 
 #ifdef CONFIG_NODE01_NETWORK_ENABLE
     enum class Signal { Inactive, Connecting, Online, Failed };
-    enum class Work { Idle, Enqueue, EnqueueDone, Retire, RetireDone, RetireFailed };
+    enum class Work {
+        Idle,
+        Enqueue,
+        EnqueueDone,
+        Subscribe,
+        SubscribeDone,
+        EnqueueStatus,
+        EnqueueStatusDone,
+        Retire,
+        RetireDone,
+        RetireFailed
+    };
     static void mqtt_event(void*, esp_event_base_t, std::int32_t, void*);
     static void mqtt_worker(void*);
     esp_err_t provision_mqtt();
@@ -92,12 +105,15 @@ private:
     std::atomic<std::uint32_t> attempt_epoch_{0};
     std::uint64_t connect_deadline_ = 0;
     bool retiring_ = false, retire_deadline_reported_ = false, online_observed_ = false;
-    std::uint64_t retire_deadline_ = 0, enqueue_deadline_ = 0, next_publish_ = 0;
+    bool subscribed_ = false, status_urgent_ = false, status_has_data_ = false;
+    std::uint64_t retire_deadline_ = 0, enqueue_deadline_ = 0, next_publish_ = 0, next_status_publish_ = 0;
     std::uint32_t enqueued_ = 0, rejected_ = 0;
-    int payload_bytes_ = 0, enqueue_result_ = 0;
+    int payload_bytes_ = 0, status_payload_bytes_ = 0, enqueue_result_ = 0;
     bool tls_ = false;
-    char uri_[192]{}, user_[65]{}, password_[129]{}, site_[65]{}, device_[65]{}, topic_[128]{};
-    char payload_[2048]{};
+    char uri_[192]{}, user_[65]{}, password_[129]{}, site_[65]{}, device_[65]{};
+    char topic_[128]{}, status_topic_[128]{}, cmd_topic_[128]{};
+    char payload_[2048]{}, status_payload_[512]{};
+    std::atomic<void (*)(const char*)> cmd_handler_{nullptr};
     DurableIdentity identity_;
     V2Serializer serializer_;
     policy::RetrySchedule mqtt_retry_;

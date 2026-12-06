@@ -8,6 +8,7 @@
 #include "node/ports.hpp"
 #include "node/board.hpp"
 #include "node/i2c_bus.hpp"
+#include "node/tft_st7735.hpp"
 #include "node/timeout_budget.hpp"
 #include "node/acquisition.hpp"
 #include "node/imu_irq_policy.hpp"
@@ -70,6 +71,9 @@
 #include "driver/sdspi_host.h"
 #endif
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
 #include "node/reliability.hpp"
 
 namespace node::runtime {
@@ -961,15 +965,337 @@ void risk_task(void*) {
         }
     }
 }
+enum class LocalAlarmCmd : std::uint8_t {
+    None = 0,
+    Status,
+    TestOn,
+    Ack,
+    Clear,
+    Rezero,
+    AutoOn,
+    AutoOff,
+};
+std::atomic<std::uint8_t> pending_alarm_cmd{static_cast<std::uint8_t>(LocalAlarmCmd::None)};
+
+void handle_alarm_command(const char* subcmd) {
+    if (!subcmd) return;
+    struct CmdMap { const char* text; LocalAlarmCmd cmd; };
+    static constexpr CmdMap map[]{
+        {"STATUS", LocalAlarmCmd::Status},
+        {"ON", LocalAlarmCmd::TestOn},
+        {"TEST", LocalAlarmCmd::TestOn},
+        {"ACK", LocalAlarmCmd::Ack},
+        {"OFF", LocalAlarmCmd::Clear},
+        {"CLEAR", LocalAlarmCmd::Clear},
+        {"REZERO", LocalAlarmCmd::Rezero},
+        {"AUTO ON", LocalAlarmCmd::AutoOn},
+        {"AUTO OFF", LocalAlarmCmd::AutoOff},
+    };
+    for (const auto& m : map) {
+        if (std::strcmp(subcmd, m.text) == 0) {
+            pending_alarm_cmd.store(static_cast<std::uint8_t>(m.cmd), std::memory_order_release);
+            return;
+        }
+    }
+    ESP_LOGW(tag, "ALARM_CMD_UNKNOWN cmd=%s; valid: STATUS|TEST|ON|ACK|CLEAR|OFF|REZERO|AUTO ON|AUTO OFF", subcmd);
+}
+
+struct LocalAlarmReport {
+    std::uint8_t state = 0;   // 0=NORMAL, 1=WARNING, 2=DANGER, 3=ACKED, 4=FAULT
+    std::uint8_t reason = 0;  // 0=NONE, 1=TILT, 2=SOIL_WET, 3=MANUAL, 4=SENSOR_FAULT
+    bool led = false;
+    bool buzzer = false;
+    bool acked = false;
+    bool auto_enabled = true;
+    std::uint32_t fault_mask = 0; // bit0=TOP, bit1=TOE, bit2..4=SOIL0..2
+    float tilt_deg[2]{};
+    float soil_wet[3]{};
+    std::uint32_t seq = 0;
+};
+LocalAlarmReport local_alarm_report{}; // protected by snapshot_lock
+
+const char* alarm_state_name(std::uint8_t s) {
+    switch (s) {
+    case 1: return "WARNING";
+    case 2: return "DANGER";
+    case 3: return "ACKED";
+    case 4: return "FAULT";
+    default: return "NORMAL";
+    }
+}
+
+const char* alarm_reason_name(std::uint8_t r) {
+    switch (r) {
+    case 1: return "TILT";
+    case 2: return "SOIL_WET";
+    case 3: return "MANUAL";
+    case 4: return "SENSOR_FAULT";
+    default: return "NONE";
+    }
+}
+
 void alarm_task(void*) {
     await_start();
     alarm::Controller controller;
     risk_runtime::Snapshot input;
+    board::set_siren_led_output(false);
+    board::set_buzzer_output(false);
+
+    if (events) {
+        xEventGroupWaitBits(
+            events, imu_initialized | startup_aborted, pdFALSE, pdFALSE,
+            drivers::timing::guarded_wait_ticks(config::startup_timeout_ms + 3000U, configTICK_RATE_HZ));
+    }
+
+    struct ImuBaseline {
+        bool ready = false;
+        unsigned count = 0;
+        double sum[3]{};
+        float unit[3]{};
+        float tilt_deg = 0.0f;
+    };
+    std::array<ImuBaseline, 2> baselines{};
+    std::array<float, 3> soil_wet_pct{};
+
+    constexpr std::array<float, 3> raw_dry{20550.0f, 20523.0f, 20370.0f};
+    constexpr std::array<float, 3> soil_span{3980.0f, 2943.5f, 4219.0f};
+    constexpr float warn_tilt_deg = 10.0f;
+    constexpr float danger_tilt_deg = 20.0f;
+    constexpr float clear_tilt_deg = 8.0f;
+    constexpr float warn_soil_pct = 50.0f;
+    constexpr float danger_soil_pct = 70.0f;
+    constexpr float clear_soil_pct = 40.0f;
+    constexpr std::uint64_t warn_tilt_dwell_ms = 1500;
+    constexpr std::uint64_t danger_tilt_dwell_ms = 1000;
+    constexpr std::uint64_t warn_soil_dwell_ms = 2000;
+    constexpr std::uint64_t danger_soil_dwell_ms = 1500;
+    constexpr std::uint64_t clear_dwell_ms = 2000;
+
+    bool auto_enabled = true;
+    bool manual_active = false;
+    std::uint8_t auto_tier = 0;   // 0=none, 1=warning, 2=danger
+    std::uint8_t trigger_reason = 0; // 0=NONE, 1=TILT, 2=SOIL_WET, 3=MANUAL
+    bool acked = false;
+    bool led_applied = false;
+    bool buzzer_applied = false;
+    std::uint8_t prev_report_state = 255;
+    std::uint32_t prev_fault_mask = 0xFFFFFFFFU;
+    std::uint64_t trigger_ms = 0;
+    std::uint64_t warn_tilt_since = 0, danger_tilt_since = 0;
+    std::uint64_t warn_soil_since = 0, danger_soil_since = 0;
+    std::uint64_t clear_since_ms = 0;
+
     for (;;) {
-        if (xQueueReceive(alarm_queue, &input, portMAX_DELAY) == pdTRUE) {
+        if (xQueueReceive(alarm_queue, &input, pdMS_TO_TICKS(100)) == pdTRUE) {
             controller.consume(input);
-            mark_progress(TaskId::Alarm);
-            // No GPIO drive until electrical interface/polarity is verified.
+        }
+        mark_progress(TaskId::Alarm);
+
+        const auto now_ms = uptime_ms();
+        const auto snap = sensor_snapshot();
+        const auto ev_bits = events ? xEventGroupGetBits(events) : 0U;
+        const bool monitor_faults = (ev_bits & (capture_ready | startup_aborted)) != 0U;
+        std::uint32_t fault_mask = 0;
+
+        for (unsigned i = 0; i < 2; ++i) {
+            const auto& imu = snap.imu[i];
+            auto& b = baselines[i];
+            if (imu.validity != sampling::Validity::Valid) {
+                b.tilt_deg = 0.0f;
+                if (monitor_faults) fault_mask |= (1U << i);
+                continue;
+            }
+            const float ax = imu.acceleration_mps2[0];
+            const float ay = imu.acceleration_mps2[1];
+            const float az = imu.acceleration_mps2[2];
+            const float norm = std::sqrt(ax * ax + ay * ay + az * az);
+            if (norm <= 1.0f) continue;
+            if (!b.ready) {
+                b.sum[0] += ax; b.sum[1] += ay; b.sum[2] += az;
+                if (++b.count >= 20) {
+                    const double mx = b.sum[0] / b.count, my = b.sum[1] / b.count, mz = b.sum[2] / b.count;
+                    const double mnorm = std::sqrt(mx * mx + my * my + mz * mz);
+                    if (mnorm > 1.0) {
+                        b.unit[0] = static_cast<float>(mx / mnorm);
+                        b.unit[1] = static_cast<float>(my / mnorm);
+                        b.unit[2] = static_cast<float>(mz / mnorm);
+                        b.ready = true;
+                        ESP_LOGI(tag, "LOCAL_ALARM_BASELINE_READY site=%s ref=(%.3f,%.3f,%.3f)",
+                                 i == 0 ? "TOP" : "TOE", b.unit[0], b.unit[1], b.unit[2]);
+                    } else {
+                        b.count = 0; b.sum[0] = b.sum[1] = b.sum[2] = 0.0;
+                    }
+                }
+            } else {
+                const float dot = std::clamp((ax / norm) * b.unit[0] + (ay / norm) * b.unit[1] + (az / norm) * b.unit[2],
+                                             -1.0f, 1.0f);
+                b.tilt_deg = std::acos(dot) * (180.0f / 3.14159265f);
+            }
+        }
+
+        float max_wet = 0.0f;
+        for (unsigned c = 0; c < 3; ++c) {
+            const auto& s = snap.soil[c];
+            if (s.validity == sampling::Validity::Valid && s.raw && *s.raw >= 5000) {
+                const float pct = std::clamp((raw_dry[c] - static_cast<float>(*s.raw)) / soil_span[c] * 100.0f,
+                                             0.0f, 100.0f);
+                soil_wet_pct[c] = pct;
+                max_wet = std::max(max_wet, pct);
+            } else {
+                soil_wet_pct[c] = 0.0f;
+                if (monitor_faults) fault_mask |= (1U << (2U + c));
+            }
+        }
+        const float max_tilt = std::max(
+            baselines[0].ready ? baselines[0].tilt_deg : 0.0f,
+            baselines[1].ready ? baselines[1].tilt_deg : 0.0f);
+
+        const auto cmd = static_cast<LocalAlarmCmd>(
+            pending_alarm_cmd.exchange(static_cast<std::uint8_t>(LocalAlarmCmd::None), std::memory_order_acq_rel));
+        if (cmd == LocalAlarmCmd::TestOn) {
+            manual_active = true;
+            acked = false;
+            trigger_reason = 3; // MANUAL
+            trigger_ms = now_ms;
+            ESP_LOGW(tag, "LOCAL_ALARM_TRIGGER source=MANUAL_TEST tilt=%.1f soil_wet=%.1f", max_tilt, max_wet);
+        } else if (cmd == LocalAlarmCmd::Ack) {
+            if ((manual_active || auto_tier > 0) && !acked) {
+                acked = true;
+                ESP_LOGI(tag, "LOCAL_ALARM_ACK buzzer=SILENCED led=ON");
+            }
+        } else if (cmd == LocalAlarmCmd::Clear) {
+            manual_active = false;
+            auto_tier = 0;
+            trigger_reason = 0;
+            acked = false;
+            warn_tilt_since = danger_tilt_since = warn_soil_since = danger_soil_since = clear_since_ms = 0;
+            ESP_LOGI(tag, "LOCAL_ALARM_CLEARED source=MANUAL_CLEAR");
+        } else if (cmd == LocalAlarmCmd::Rezero) {
+            for (auto& b : baselines) b = ImuBaseline{};
+            ESP_LOGI(tag, "LOCAL_ALARM_REZERO capturing new 20-sample resting baseline");
+        } else if (cmd == LocalAlarmCmd::AutoOn) {
+            auto_enabled = true;
+            ESP_LOGI(tag, "LOCAL_ALARM_AUTO enabled=1");
+        } else if (cmd == LocalAlarmCmd::AutoOff) {
+            auto_enabled = false;
+            auto_tier = 0;
+            if (!manual_active) { acked = false; trigger_reason = 0; }
+            warn_tilt_since = danger_tilt_since = warn_soil_since = danger_soil_since = clear_since_ms = 0;
+            ESP_LOGI(tag, "LOCAL_ALARM_AUTO enabled=0");
+        }
+
+        if (auto_enabled && !manual_active) {
+            const bool any_imu_ready = baselines[0].ready || baselines[1].ready;
+            const bool tilt_danger_now = any_imu_ready && max_tilt >= danger_tilt_deg;
+            const bool tilt_warn_now = any_imu_ready && max_tilt >= warn_tilt_deg;
+            const bool soil_danger_now = max_wet >= danger_soil_pct;
+            const bool soil_warn_now = max_wet >= warn_soil_pct;
+
+            danger_tilt_since = tilt_danger_now ? (danger_tilt_since ? danger_tilt_since : now_ms) : 0;
+            warn_tilt_since = tilt_warn_now ? (warn_tilt_since ? warn_tilt_since : now_ms) : 0;
+            danger_soil_since = soil_danger_now ? (danger_soil_since ? danger_soil_since : now_ms) : 0;
+            warn_soil_since = soil_warn_now ? (warn_soil_since ? warn_soil_since : now_ms) : 0;
+
+            const bool hit_danger_tilt = danger_tilt_since && (now_ms - danger_tilt_since >= danger_tilt_dwell_ms);
+            const bool hit_danger_soil = danger_soil_since && (now_ms - danger_soil_since >= danger_soil_dwell_ms);
+            const bool hit_warn_tilt = warn_tilt_since && (now_ms - warn_tilt_since >= warn_tilt_dwell_ms);
+            const bool hit_warn_soil = warn_soil_since && (now_ms - warn_soil_since >= warn_soil_dwell_ms);
+
+            if ((hit_danger_tilt || hit_danger_soil) && auto_tier < 2) {
+                auto_tier = 2;
+                acked = false;
+                trigger_reason = hit_danger_tilt ? 1 : 2;
+                trigger_ms = now_ms;
+                clear_since_ms = 0;
+                ESP_LOGW(tag, "LOCAL_ALARM_TRIGGER tier=DANGER reason=%s tilt=%.1f/%.1f soil_wet=%.1f/%.1f/%.1f",
+                         alarm_reason_name(trigger_reason), baselines[0].tilt_deg, baselines[1].tilt_deg,
+                         soil_wet_pct[0], soil_wet_pct[1], soil_wet_pct[2]);
+            } else if ((hit_warn_tilt || hit_warn_soil) && auto_tier == 0) {
+                auto_tier = 1;
+                acked = false;
+                trigger_reason = hit_warn_tilt ? 1 : 2;
+                trigger_ms = now_ms;
+                clear_since_ms = 0;
+                ESP_LOGW(tag, "LOCAL_ALARM_TRIGGER tier=WARNING reason=%s tilt=%.1f/%.1f soil_wet=%.1f/%.1f/%.1f",
+                         alarm_reason_name(trigger_reason), baselines[0].tilt_deg, baselines[1].tilt_deg,
+                         soil_wet_pct[0], soil_wet_pct[1], soil_wet_pct[2]);
+            }
+
+            if (auto_tier > 0) {
+                const bool safe = max_tilt < clear_tilt_deg && max_wet < clear_soil_pct;
+                clear_since_ms = safe ? (clear_since_ms ? clear_since_ms : now_ms) : 0;
+                if (clear_since_ms && (now_ms - clear_since_ms >= clear_dwell_ms)) {
+                    auto_tier = 0;
+                    trigger_reason = 0;
+                    acked = false;
+                    clear_since_ms = 0;
+                    ESP_LOGI(tag, "LOCAL_ALARM_CLEARED source=AUTO_RECOVER tilt=%.1f/%.1f soil_wet=%.1f/%.1f/%.1f",
+                             baselines[0].tilt_deg, baselines[1].tilt_deg,
+                             soil_wet_pct[0], soil_wet_pct[1], soil_wet_pct[2]);
+                }
+            }
+        }
+
+        const std::uint8_t active_tier = manual_active ? 2 : auto_tier;
+        std::uint8_t state_code = 0; // NORMAL
+        std::uint8_t reason_code = 0;
+        bool want_led = false;
+        bool want_buzzer = false;
+
+        if (active_tier > 0 && acked) {
+            state_code = 3; // ACKED
+            reason_code = trigger_reason;
+            want_led = true;
+            want_buzzer = false;
+        } else if (active_tier == 2) {
+            state_code = 2; // DANGER
+            reason_code = trigger_reason;
+            want_led = true;
+            want_buzzer = ((now_ms - trigger_ms) % 700ULL) < 300ULL;
+        } else if (active_tier == 1) {
+            state_code = 1; // WARNING (slow blink, quiet)
+            reason_code = trigger_reason;
+            want_led = (now_ms % 2000ULL) < 500ULL;
+            want_buzzer = false;
+        } else if (fault_mask != 0) {
+            state_code = 4; // FAULT (double short blink, quiet)
+            reason_code = 4;
+            const auto phase = now_ms % 2400ULL;
+            want_led = phase < 120ULL || (phase >= 220ULL && phase < 340ULL);
+            want_buzzer = false;
+        }
+
+        if (want_led != led_applied) {
+            if (board::set_siren_led_output(want_led) == ESP_OK) led_applied = want_led;
+        }
+        if (want_buzzer != buzzer_applied) {
+            if (board::set_buzzer_output(want_buzzer) == ESP_OK) buzzer_applied = want_buzzer;
+        }
+
+        const bool report_changed = (state_code != prev_report_state) || (fault_mask != prev_fault_mask);
+        prev_report_state = state_code;
+        prev_fault_mask = fault_mask;
+        portENTER_CRITICAL(&snapshot_lock);
+        local_alarm_report.state = state_code;
+        local_alarm_report.reason = reason_code;
+        local_alarm_report.led = led_applied;
+        local_alarm_report.buzzer = buzzer_applied;
+        local_alarm_report.acked = acked;
+        local_alarm_report.auto_enabled = auto_enabled;
+        local_alarm_report.fault_mask = fault_mask;
+        local_alarm_report.tilt_deg[0] = baselines[0].tilt_deg;
+        local_alarm_report.tilt_deg[1] = baselines[1].tilt_deg;
+        for (unsigned c = 0; c < 3; ++c) local_alarm_report.soil_wet[c] = soil_wet_pct[c];
+        if (report_changed) ++local_alarm_report.seq;
+        portEXIT_CRITICAL(&snapshot_lock);
+
+        if (cmd == LocalAlarmCmd::Status) {
+            ESP_LOGI(tag, "ALARM_STATUS state=%s reason=%s auto=%d active=%d manual=%d acked=%d led=%d buzzer=%d fault_mask=0x%lx baseline=%d/%d tilt=%.1f/%.1f soil_wet=%.1f/%.1f/%.1f",
+                     alarm_state_name(state_code), alarm_reason_name(reason_code), auto_enabled,
+                     active_tier > 0, manual_active, acked, led_applied, buzzer_applied,
+                     static_cast<unsigned long>(fault_mask),
+                     baselines[0].ready, baselines[1].ready, baselines[0].tilt_deg, baselines[1].tilt_deg,
+                     soil_wet_pct[0], soil_wet_pct[1], soil_wet_pct[2]);
         }
     }
 }
@@ -988,9 +1314,15 @@ void comm_task(void*) {
     while (!reliability::network_allowed()) vTaskDelay(pdMS_TO_TICKS(100));
 #endif
     static comm::Network network;
+#ifdef CONFIG_NODE01_NETWORK_ENABLE
+    network.set_command_handler(handle_alarm_command);
+#endif
     const auto init = network.start();
     if (init != ESP_OK) ESP_LOGE(tag, "COMM_BLOCKED %s; network remains disabled; sampling continues", esp_err_to_name(init));
     unsigned cycles = 0;
+#ifdef CONFIG_NODE01_NETWORK_ENABLE
+    std::uint32_t last_alarm_seq = 0xFFFFFFFFU;
+#endif
     for (;;) {
 #if defined(CONFIG_NODE01_REAL_TEST_ONLY)
         const auto capture_status = []() -> comm::MqttOnly::CapturePermit {
@@ -1010,6 +1342,44 @@ void comm_task(void*) {
 #elif defined(CONFIG_NODE01_WIFI_ONLY) || defined(CONFIG_NODE01_MQTT_ONLY)
         network.poll({}, false);
 #else
+#ifdef CONFIG_NODE01_NETWORK_ENABLE
+        {
+            LocalAlarmReport alarm_copy{};
+            std::uint64_t sd_errs = 0;
+            portENTER_CRITICAL(&snapshot_lock);
+            alarm_copy = local_alarm_report;
+            sd_errs = storage_observation.stats.errors;
+            portEXIT_CRITICAL(&snapshot_lock);
+            const bool changed = (alarm_copy.seq != last_alarm_seq);
+            last_alarm_seq = alarm_copy.seq;
+#ifdef CONFIG_NODE01_CORE_DUMP
+            const bool cd_present = reliability::coredump_present();
+#else
+            const bool cd_present = false;
+#endif
+            char status_json[448]{};
+            const int sn = std::snprintf(
+                status_json, sizeof(status_json),
+                "{\"schema\":\"zhifang.status.v1\",\"alarm_state\":\"%s\",\"reason\":\"%s\","
+                "\"led\":%s,\"buzzer\":%s,\"acked\":%s,\"auto\":%s,"
+                "\"tilt_deg\":[%.1f,%.1f],\"soil_wet_pct\":[%.1f,%.1f,%.1f],"
+                "\"fault_mask\":%lu,\"i2c_errors\":%lu,\"sd_errors\":%lu,"
+                "\"coredump_present\":%s,\"uptime_ms\":%" PRIu64 "}",
+                alarm_state_name(alarm_copy.state), alarm_reason_name(alarm_copy.reason),
+                alarm_copy.led ? "true" : "false", alarm_copy.buzzer ? "true" : "false",
+                alarm_copy.acked ? "true" : "false", alarm_copy.auto_enabled ? "true" : "false",
+                static_cast<double>(alarm_copy.tilt_deg[0]), static_cast<double>(alarm_copy.tilt_deg[1]),
+                static_cast<double>(alarm_copy.soil_wet[0]), static_cast<double>(alarm_copy.soil_wet[1]),
+                static_cast<double>(alarm_copy.soil_wet[2]),
+                static_cast<unsigned long>(alarm_copy.fault_mask),
+                static_cast<unsigned long>(i2c_errors.load()),
+                static_cast<unsigned long>(sd_errs),
+                cd_present ? "true" : "false", uptime_ms());
+            if (sn > 0 && static_cast<unsigned>(sn) < sizeof(status_json)) {
+                network.queue_status_json(status_json, changed);
+            }
+        }
+#endif
         network.poll(sensor_snapshot(), (system_events() & event::SD_OK) != 0);
 #endif
 #ifdef CONFIG_NODE01_RELIABILITY_OTA
@@ -1979,8 +2349,49 @@ void sample_health() {
     reliability::observe(h);
 }
 #endif
+void service_tft(drivers::TftSt7735& tft, bool& tft_inited, std::uint64_t& next_tft_us) {
+    if (!events) return;
+    const auto bits_now = xEventGroupGetBits(events);
+    if (!(bits_now & (capture_ready | startup_aborted))) return;
+    if (!tft_inited) {
+        tft_inited = true;
+        tft.init();
+        next_tft_us = 0;
+    }
+    if (!tft.ready()) return;
+    const auto now = static_cast<std::uint64_t>(esp_timer_get_time());
+    if (next_tft_us != 0 && now < next_tft_us) return;
+    next_tft_us = now + 1000000ULL;
+
+    LocalAlarmReport alarm_copy{};
+    portENTER_CRITICAL(&snapshot_lock);
+    alarm_copy = local_alarm_report;
+    portEXIT_CRITICAL(&snapshot_lock);
+
+    const auto sys = system_events();
+    drivers::TftDashboard dash{};
+    dash.alarm_state = alarm_copy.state;
+    dash.alarm_reason = alarm_copy.reason;
+    dash.wifi_up = (sys & event::WIFI_UP) != 0;
+    dash.mqtt_up = (sys & event::MQTT_UP) != 0;
+    dash.sd_ok = (sys & event::SD_OK) != 0;
+    dash.led_on = alarm_copy.led;
+    dash.buzzer_on = alarm_copy.buzzer;
+    dash.fault_mask = alarm_copy.fault_mask;
+    dash.tilt_top = alarm_copy.tilt_deg[0];
+    dash.tilt_toe = alarm_copy.tilt_deg[1];
+    dash.soil_wet[0] = alarm_copy.soil_wet[0];
+    dash.soil_wet[1] = alarm_copy.soil_wet[1];
+    dash.soil_wet[2] = alarm_copy.soil_wet[2];
+    dash.i2c_errors = i2c_errors.load();
+    tft.render(dash);
+}
+
 void health_task(void*) {
     await_start();
+    drivers::TftSt7735 tft;
+    bool tft_inited = false;
+    std::uint64_t next_tft_us = 0;
     const auto observation_start = uptime_ms();
     std::array<policy::ProgressWatch, count> watches{
         policy::ProgressWatch(observation_start), policy::ProgressWatch(observation_start),
@@ -2353,15 +2764,22 @@ void health_task(void*) {
             if (finite_output.pending()) { vTaskDelay(1); continue; }
         }
 #endif
+        service_tft(tft, tft_inited, next_tft_us);
 #ifdef CONFIG_NODE01_RELIABILITY_OTA
-        for (unsigned ms = 0; ms < config::health_period_ms && reliability::pending(); ms += 200) {
-            sample_health();
-            vTaskDelay(pdMS_TO_TICKS(200));
-            if (!reliability::pending()) break;
+        for (unsigned elapsed = 0; elapsed < config::health_period_ms;) {
+            const bool ota_pending = reliability::pending();
+            const unsigned step_ms = std::min(ota_pending ? 200U : 1000U, config::health_period_ms - elapsed);
+            if (ota_pending) sample_health();
+            vTaskDelay(pdMS_TO_TICKS(step_ms));
+            elapsed += step_ms;
+            service_tft(tft, tft_inited, next_tft_us);
         }
-        if (!reliability::pending()) vTaskDelay(pdMS_TO_TICKS(config::health_period_ms));
 #else
-        vTaskDelay(pdMS_TO_TICKS(config::health_period_ms));
+        for (unsigned elapsed = 0; elapsed < config::health_period_ms; elapsed += 1000U) {
+            const unsigned step_ms = std::min(1000U, config::health_period_ms - elapsed);
+            vTaskDelay(pdMS_TO_TICKS(step_ms));
+            service_tft(tft, tft_inited, next_tft_us);
+        }
 #endif
     }
 }
@@ -2507,9 +2925,9 @@ esp_err_t start() {
             esp_err_to_name(irq_result), board::pin::imu_top_int1, board::pin::imu_toe_int1, imu_irqs_ready ? "timeout_counted" : "POLLING_ONLY");
     }
 #ifdef CONFIG_NODE01_RELIABILITY_OTA
-    if (reliability::start_console({maintenance_stop, storage_closed}) != ESP_OK) { cleanup_failed_start(); return ESP_ERR_NO_MEM; }
+    if (reliability::start_console({maintenance_stop, storage_closed, handle_alarm_command}) != ESP_OK) { cleanup_failed_start(); return ESP_ERR_NO_MEM; }
 #elif defined(CONFIG_NODE01_FAULT_INJECT_TEST_ONLY)
-    if (reliability::start_console({nullptr, nullptr}) != ESP_OK) { cleanup_failed_start(); return ESP_ERR_NO_MEM; }
+    if (reliability::start_console({nullptr, nullptr, handle_alarm_command}) != ESP_OK) { cleanup_failed_start(); return ESP_ERR_NO_MEM; }
 #endif
     started = true;
     xEventGroupSetBits(events, runtime_ready);

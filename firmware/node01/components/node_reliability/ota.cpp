@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include <fcntl.h>
 #ifdef CONFIG_NODE01_RELIABILITY_OTA
+#include "node/board.hpp"
 #include "esp_ota_ops.h"
 #include "node/ota_transport_policy.hpp"
 #include "esp_http_client.h"
@@ -161,6 +162,49 @@ namespace node::reliability {
 namespace {
 void dispatch(char* line) {
 #ifdef CONFIG_NODE01_RELIABILITY_OTA
+    if (std::strncmp(line, "ALARM ", 6) == 0) {
+        if (hooks.alarm_command) hooks.alarm_command(line + 6);
+        else ESP_LOGW("reliability", "ALARM_CMD_IGNORED no_handler");
+        return;
+    }
+    if (std::strcmp(line, "GPIO PROBE STATUS") == 0) {
+        ESP_LOGI("reliability", "GPIO_PROBE_STATUS buzzer_gpio=%d level=%d led_gpio=%d level=%d",
+                 board::pin::buzzer, board::read_alarm_pin_level(board::pin::buzzer),
+                 board::pin::siren_out, board::read_alarm_pin_level(board::pin::siren_out));
+        return;
+    }
+    if (std::strcmp(line, "GPIO PROBE ALL HIZ") == 0) {
+        const auto b_rc = board::set_alarm_pin_mode(board::pin::buzzer, board::AlarmPinMode::HighZ);
+        const auto l_rc = board::set_alarm_pin_mode(board::pin::siren_out, board::AlarmPinMode::HighZ);
+        ESP_LOGI("reliability", "GPIO_PROBE_ALL_HIZ buzzer_rc=%s buzzer_lvl=%d led_rc=%s led_lvl=%d",
+                 esp_err_to_name(b_rc), board::read_alarm_pin_level(board::pin::buzzer),
+                 esp_err_to_name(l_rc), board::read_alarm_pin_level(board::pin::siren_out));
+        return;
+    }
+    struct ProbeCmd {
+        const char* cmd;
+        const char* pin_name;
+        int gpio;
+        board::AlarmPinMode mode;
+        const char* mode_name;
+    };
+    static constexpr ProbeCmd probe_cmds[]{
+        {"GPIO PROBE BUZZER HIGH", "buzzer", board::pin::buzzer, board::AlarmPinMode::DriveHigh, "HIGH"},
+        {"GPIO PROBE BUZZER LOW", "buzzer", board::pin::buzzer, board::AlarmPinMode::DriveLow, "LOW"},
+        {"GPIO PROBE BUZZER HIZ", "buzzer", board::pin::buzzer, board::AlarmPinMode::HighZ, "HIZ"},
+        {"GPIO PROBE LED HIGH", "led", board::pin::siren_out, board::AlarmPinMode::DriveHigh, "HIGH"},
+        {"GPIO PROBE LED LOW", "led", board::pin::siren_out, board::AlarmPinMode::DriveLow, "LOW"},
+        {"GPIO PROBE LED HIZ", "led", board::pin::siren_out, board::AlarmPinMode::HighZ, "HIZ"},
+    };
+    for (const auto& entry : probe_cmds) {
+        if (std::strcmp(line, entry.cmd) == 0) {
+            const auto rc = board::set_alarm_pin_mode(entry.gpio, entry.mode);
+            ESP_LOGI("reliability", "GPIO_PROBE pin=%s gpio=%d mode=%s rc=%s readback=%d",
+                     entry.pin_name, entry.gpio, entry.mode_name, esp_err_to_name(rc),
+                     board::read_alarm_pin_level(entry.gpio));
+            return;
+        }
+    }
     if(std::strncmp(line,"OTA START ",10)!=0) return;
     char* url=line+10; char* sha=std::strchr(url,' '); if(!sha)return; *sha++=0;
     const auto rc=request_update({url,sha,nullptr}); ESP_LOGI("reliability","OTA_REQUEST rc=%s",esp_err_to_name(rc));
