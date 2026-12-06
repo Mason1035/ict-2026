@@ -273,3 +273,21 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 - **网站地址**：[公网监测面板](https://123.249.30.2/) · [三维仿真沙盘](https://123.249.30.2/?mode=local)。Let’s Encrypt 为该公网 IP 签发证书，HTTP 以 `308` 跳转至 HTTPS，保留路径和查询参数。服务器每日检查两次续期，续期成功后重载 Nginx。
 - **数据与访问范围**：云端使用新建 SQLite WAL 演示库，公开遥测标为 `MOCK / TEST_ONLY`。公网提供监测查看及浏览器内仿真，设备配置和共享状态写入走服务器内部访问。本次验收覆盖 Web 演示，真实设备接入、生产告警与研究数据迁移另行验收。
 - **实际验证**：前端类型检查及 Vite 构建通过。公网 HTTPS 首页、前端资源、沙盘和健康接口返回 `200`，浏览器显示「后端已连接」并渲染三维沙盘。公网设备配置接口返回 `404`，监测接口的 `POST` 请求返回 `405`。证书信任校验、HTTP 跳转及 Certbot 模拟续期与重载均通过。
+
+## 2026-12-06 — 实验室网关与 NODE-01 联调
+
+| 环节 | 当日结果 | 核对依据 |
+| --- | --- | --- |
+| 华为云网站与 Windows 客户端 | 网站、网关 API 和 Windows x64 安装包已发布。公网下载包与本地构建逐字节一致 | 部署版本 [`607124c`](https://github.com/Mason1035/ict-2026/commit/607124cab4e0dbb5d9dd2237992612085d9b7d05)，入口见[项目首页](../README.md#公网演示) |
+| 小主机 → 云端 HTTPS | 已为实验室私有站点签发独立网关密钥，有效期 90 天，权限为上传、心跳和状态读取。现场人员已安装客户端并确认「测试云端密钥」成功 | Mac 另行验证公网 `identity` 和 `status` 接口；Windows 端结果来自现场反馈 |
+| 网关心跳与现场遥测 | 截至 17:51（UTC+8），该网关尚无首次心跳，云端设备遥测累计 0 条 | 当日只读核对网关管理接口。软件自检数据单独存储 |
+| ESP32 → 小主机热点及 MQTT | 已核对板端参数和 Windows 端审批流程。热点关联、MQTT 登录、人工批准及首包入库待实板验证 | [现场接线与使用说明](../mini-pc-gateway/Windows接线与使用.txt) |
+
+**固件基线。** 当日核对 GitHub 上全部三个分支，`firmware/node01` 目录内容一致。项目版本为 `0.2.7-sandisk-1mhz-auditfix`。12 月 3 日记录的联网实板基线是 `build_full`，含 Wi-Fi/MQTT 与 A/B OTA，先前通过 Atlas 链路累计入库 18,567 条。实验室手上这块板当前运行的版本仍须通过启动日志核对。当日 GitHub 无 NODE-01 固件 Release 或版本标签。[固件版本声明](../firmware/node01/CMakeLists.txt) · [实板基线与证据索引](../firmware/node01/README.md)
+
+**现场下一步**
+
+1. 在 Windows 客户端保存并启动网关，先到网站「设备与网关管理」确认首次心跳。这一步可以在 ESP32 上电前完成。
+2. 使用 2.4 GHz 热点。正式联网固件从 `node01_net` 读取 `ssid`、`psk`，上电后主动连接并在断线后重试。两端使用一致的热点名称和密码；`user`、`pass` 单独对应 MQTT 发布账号和密码。若板上仍保存旧 Atlas 地址，把 `uri` 指向 `mqtt://<小主机热点适配器的实际 IPv4>:1883`。[Wi-Fi 连接逻辑](../firmware/node01/components/node_comm/network.cpp) · [MQTT 参数](../firmware/node01/components/node_comm/network_mqtt.cpp)
+3. 客户端显示「MQTT 已连接」后，选中目标节点并点「允许交换数据」。核对云端首包的站点、设备、`boot_id` 和 `seq`，在现场监测页查看对应的 `REAL / TEST_ONLY` 记录。
+4. 固定地址链路跑通后，再验证热点 IP 变化的场景。仓库已有[DHCP 网关寻址补丁](../mini-pc-gateway/firmware/hotspot-dhcp.patch)，约定 `uri` 为 `mqtt://dhcp-gateway:1883`。当日仅完成补丁适配检查，尚待合入固件、编译、刷板及变更热点 IP 后的重连实测。

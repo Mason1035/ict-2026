@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'"
+  /><title>设备与网关管理 · 智哨防灾</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1220px;
+      padding: 24px;
+      background: #f3f6f7;
+      color: #163247;
+      font:
+        15px/1.6 system-ui,
+        sans-serif;
+    }
+    header,
+    nav,
+    form,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      justify-content: space-between;
+    }
+    h1 {
+      font-size: clamp(23px, 4vw, 34px);
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0 0 14px;
+    }
+    a {
+      color: #006961;
+    }
+    section,
+    article,
+    dialog {
+      background: white;
+      border: 1px solid #cbdadd;
+      border-radius: 12px;
+      padding: 22px;
+      margin: 16px 0;
+    }
+    dialog {
+      margin: auto;
+      width: min(500px, 95vw);
+    }
+    dialog::backdrop {
+      background: #10273988;
+    }
+    input,
+    select,
+    button,
+    textarea {
+      font: inherit;
+      padding: 8px 12px;
+      border: 1px solid #abbdc5;
+      border-radius: 7px;
+      max-width: 100%;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    button.primary,
+    button[aria-current="true"] {
+      background: #006961;
+      color: white;
+      border-color: #006961;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    label {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    form {
+      align-items: end;
+    }
+    form .checks {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    textarea {
+      width: 100%;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      white-space: nowrap;
+      text-align: left;
+    }
+    td,
+    th {
+      padding: 10px;
+      border-bottom: 1px solid #e2eaeb;
+    }
+    td button {
+      margin: 2px;
+    }
+    small,
+    th {
+      color: #516777;
+    }
+    strong {
+      color: #006961;
+    }
+    #message {
+      color: #973e0a;
+      overflow-wrap: anywhere;
+    }
+    progress {
+      accent-color: #00766b;
+    }
+    article {
+      overflow-wrap: anywhere;
+    }
+    article p {
+      word-spacing: 5px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+      }
+      section,
+      article {
+        padding: 14px;
+      }
+      form label {
+        width: 100%;
+      }
+    }
+  </style>
+  <header>
+    <a href="/">← 智哨防灾监测大屏</a
+    ><a href="/downloads/zhishao-windows-x64.zip">下载 Windows x64 现场网关</a>
+  </header>
+  <h1>设备与网关管理</h1>
+  <p id="message" role="status"></p>
+  <section id="login">
+    <h2>登录管理平台</h2>
+    <form id="signin" method="post">
+      <label
+        >账号<input
+          name="name"
+          value="admin"
+          autocomplete="username"
+          required /></label
+      ><label
+        >密码或管理员凭据<input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required /></label
+      ><button class="primary">登录</button>
+    </form>
+  </section>
+  <main hidden>
+    <div class="row">
+      <strong id="who"></strong><a href="/?mode=field">查看现场数据</a
+      ><button id="logout">退出登录</button>
+    </div>
+    <nav></nav>
+    <div id="fleet"></div>
+    <section id="sites">
+      <h2>监测站</h2>
+      <form method="post" id="station">
+        <label
+          >站点编号（与 ESP32 site_id 一致）<input
+            name="site"
+            required /></label
+        ><label>名称<input name="name" required /></label
+        ><label
+          ><span
+            ><input type="checkbox" name="public" />公开本站绑定数据</span
+          ></label
+        ><button class="primary">保存站点</button>
+      </form>
+      <div id="stations"></div>
+    </section>
+    <section id="keys">
+      <h2>签发网关 API 密钥</h2>
+      <form method="post" id="issue">
+        <label>监测站<select name="site" required></select></label
+        ><label
+          >网关编号<input
+            name="gateway"
+            placeholder="mini-01"
+            required /></label
+        ><label>密钥名称<input name="name" required /></label
+        ><label>负责人<input name="owner" required /></label
+        ><label
+          >有效期<select name="days">
+            <option value="90">90 天</option>
+            <option value="30">30 天</option>
+            <option value="0">永久</option>
+            <option value="custom">自定义</option>
+          </select></label
+        ><label hidden
+          >本地到期时间<input name="end" type="datetime-local"
+        /></label>
+        <div class="checks">
+          <span
+            ><input
+              type="checkbox"
+              name="permissions"
+              value="upload"
+              checked
+            />上传</span
+          ><span
+            ><input
+              type="checkbox"
+              name="permissions"
+              value="heartbeat"
+              checked
+            />心跳</span
+          ><span
+            ><input
+              type="checkbox"
+              name="permissions"
+              value="read"
+              checked
+            />读取状态</span
+          >
+        </div>
+        <button class="primary">生成密钥</button>
+      </form>
+      <p>首次接入请先登记监测站。每台小主机使用独立网关编号。</p>
+      <div id="tokens"></div>
+    </section>
+    <section id="users">
+      <h2>账号与权限</h2>
+      <form method="post" id="account">
+        <label>账号<input name="name" required autocomplete="off" /></label
+        ><label>角色<select name="role"></select></label
+        ><label
+          >新密码（修改角色时可留空）<input
+            name="password"
+            type="password"
+            minlength="12"
+            autocomplete="new-password" /></label
+        ><label
+          ><span
+            ><input name="enabled" type="checkbox" checked />启用</span
+          ></label
+        ><button class="primary">保存账号</button>
+      </form>
+      <div id="accounts"></div>
+    </section>
+    <section id="audit">
+      <h2>最近 200 条管理记录</h2>
+      <div id="events"></div>
+    </section>
+  </main>
+  <dialog>
+    <h2>请立即保存密钥</h2>
+    <p>
+      完整配置只显示一次。在 Windows 客户端停止网关后，点击「从剪贴板导入」。
+    </p>
+    <textarea readonly rows="6"></textarea>
+    <div class="row">
+      <button id="copy" class="primary">复制完整配置</button
+      ><button id="keyOnly">仅复制密钥</button><button id="close">完成</button>
+    </div>
+    <p id="copied"></p>
+  </dialog>
+  <script>
+    const $ = (s) => document.querySelector(s),
+      roles = {
+        admin: "管理员",
+        member: "项目成员",
+        ops: "现场运维",
+        guest: "访客",
+      },
+      tabs = {
+        fleet: "网关与设备",
+        sites: "监测站",
+        keys: "API 密钥",
+        users: "账号权限",
+        audit: "操作日志",
+      };
+    let active = "fleet",
+      session = sessionStorage.edgeSession || "",
+      revision = 0;
+    const msg = (t) => ($("#message").textContent = t),
+      date = (t) => (t ? new Date(t).toLocaleString() : "—");
+    function el(tag, text) {
+      const n = document.createElement(tag);
+      n.textContent = text ?? "";
+      return n;
+    }
+    function button(title, fn) {
+      const b = el("button", title);
+      b.onclick = () => run(fn, b);
+      return b;
+    }
+    async function run(fn, b) {
+      if (b) b.disabled = true;
+      try {
+        msg("");
+        await fn();
+      } catch (e) {
+        msg(e.message);
+      } finally {
+        if (b) b.disabled = false;
+      }
+    }
+    function reset() {
+      revision++;
+      session = "";
+      sessionStorage.removeItem("edgeSession");
+      $("nav").dataset.role = "";
+      $("main").hidden = true;
+      $("#login").hidden = false;
+      $("dialog").close();
+      for (const id of ["fleet", "stations", "tokens", "accounts", "events"])
+        $("#" + id).replaceChildren();
+      document.querySelectorAll("form").forEach((f) => f.reset());
+    }
+    async function api(path, body) {
+      const saved = session,
+        r = await fetch("/api/v1/edge/" + path, {
+          method: body ? "POST" : "GET",
+          headers: {
+            "Content-Type": "application/json",
+            ...(saved ? { Authorization: "Bearer " + saved } : {}),
+          },
+          body: JSON.stringify(body),
+          cache: "no-store",
+        });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        if (r.status === 401 && saved === session) reset();
+        throw Error(data.detail || "请求失败 " + r.status);
+      }
+      return data;
+    }
+    function table(target, heads, rows) {
+      const wrap = el("div"),
+        t = el("table");
+      wrap.className = "scroll";
+      wrap.append(t);
+      target.replaceChildren(wrap);
+      for (const [i, row] of [heads, ...rows].entries()) {
+        const tr = t.insertRow();
+        for (const value of row) {
+          const cell = el(i ? "td" : "th");
+          cell.append(...(Array.isArray(value) ? value : [value ?? "—"]));
+          tr.append(cell);
+        }
+      }
+      if (!rows.length) wrap.append(el("p", "暂无记录"));
+    }
+    function options(select, items) {
+      const old = select.value;
+      if (JSON.stringify(items) === select.dataset.items) return;
+      select.dataset.items = JSON.stringify(items);
+      select.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+      if (items.some(([v]) => v === old)) select.value = old;
+    }
+    options($("#account [name=role]"), Object.entries(roles).reverse());
+    function edit(id, obj) {
+      const f = $("#" + id);
+      for (const [k, v] of Object.entries(obj)) {
+        const n = f.elements.namedItem(k);
+        if (n) n.type === "checkbox" ? (n.checked = !!v) : (n.value = v);
+      }
+      f.elements[0].focus();
+    }
+    function reveal(k) {
+      $("textarea").value = JSON.stringify({
+        Server: location.origin,
+        Gateway: k.gateway,
+        Site: k.site,
+        Token: k.key,
+      });
+      $("#copied").textContent = "";
+      $("dialog").showModal();
+    }
+    $("dialog").onclose = () => {
+      $("textarea").value = "";
+    };
+    $("#close").onclick = () => $("dialog").close();
+    for (const id of ["copy", "keyOnly"])
+      $("#" + id).onclick = async () => {
+        try {
+          const s = $("textarea").value;
+          await navigator.clipboard.writeText(
+            id === "copy" ? s : JSON.parse(s).Token,
+          );
+          $("#copied").textContent = "已复制";
+        } catch {
+          $("textarea").select();
+          $("#copied").textContent = "请手动复制完整配置";
+        }
+      };
+    async function change(k, action) {
+      if (
+        ["rotate", "revoke"].includes(action) &&
+        !confirm(`立即使 ${k.gateway} 的旧密钥失效？`)
+      )
+        return;
+      const r = await api(`keys/${k.id}/${action}`, {});
+      if (r.key) reveal(r);
+      await refresh();
+    }
+    function fleet(list) {
+      const box = $("#fleet");
+      box.replaceChildren();
+      if (!list.length)
+        box.append(
+          el(
+            "p",
+            "暂无网关。登记监测站并签发密钥后，在 Windows 客户端导入配置。",
+          ),
+        );
+      for (const g of list) {
+        const r = g.report,
+          a = el("article");
+        box.append(a);
+        a.append(
+          el(
+            "h2",
+            `${g.gateway} · ${g.online ? "在线" : g.beat ? "心跳超时" : "等待心跳"} · ${g.site || "旧版未绑定"}`,
+          ),
+          el(
+            "small",
+            `最后心跳 ${date(g.beat)}　客户端 ${r.Version || "—"}　最后入库 ${date(g.last)}`,
+          ),
+          el(
+            "p",
+            `累计 ${g.total} 条　近一分钟 ${g.rate} 条　待传 ${r.Pending ?? "—"}　已确认 ${r.Uploaded ?? "—"}　隔离 ${r.Rejected ?? "—"}`,
+          ),
+        );
+        if (r.Batch) {
+          const p = el("progress");
+          p.max = r.Batch;
+          p.value = r.Batch - r.Remaining;
+          a.append(`补传处理 ${p.value}/${p.max} `, p);
+        }
+        const d = el("div");
+        a.append(d);
+        table(
+          d,
+          ["ESP32 / MQTT ID", "连接", "审批", "上次接入"],
+          (r.Devices || []).map((x) => [
+            x.Client,
+            !g.online ? "未知" : x.Online ? "在线" : "离线",
+            { pending: "待确认", approved: "允许", blocked: "拒绝" }[
+              x.Decision
+            ],
+            date(x.Seen),
+          ]),
+        );
+      }
+    }
+    function select(tab) {
+      active = tab;
+      for (const id in tabs) $("#" + id).hidden = id !== tab;
+      for (const n of $("nav").children)
+        n.setAttribute("aria-current", n.dataset.id === tab);
+    }
+    async function refresh() {
+      if (!session) return;
+      const n = ++revision,
+        d = await api("console");
+      if (n !== revision) return;
+      $("#login").hidden = true;
+      $("main").hidden = false;
+      $("#who").textContent = d.actor + " · " + roles[d.role];
+      const admin = d.role === "admin",
+        ids = admin
+          ? Object.keys(tabs)
+          : d.role === "guest"
+            ? []
+            : ["fleet", "sites"];
+      if ($("nav").dataset.role !== d.role) {
+        $("nav").dataset.role = d.role;
+        $("nav").replaceChildren(
+          ...ids.map((id) => {
+            const b = button(tabs[id], () => select(id));
+            b.dataset.id = id;
+            return b;
+          }),
+        );
+        select(ids.includes(active) ? active : ids[0]);
+      }
+      if (!d.sites) return;
+      fleet(d.gateways);
+      const editSite = admin || d.role === "member";
+      $("#station").hidden = !editSite;
+      $("#station [name=public]").disabled = !admin;
+      table(
+        $("#stations"),
+        ["编号", "名称", "可见范围", ""],
+        d.sites.map((x) => [
+          x.site,
+          x.name,
+          x.public ? "公开" : "内部",
+          editSite ? button("编辑", () => edit("station", x)) : "",
+        ]),
+      );
+      if (!admin) return;
+      options(
+        $("#issue [name=site]"),
+        d.sites.map((x) => [x.site, x.name + " · " + x.site]),
+      );
+      table(
+        $("#tokens"),
+        [
+          "名称 / 编号",
+          "网关 / 站点",
+          "负责人",
+          "权限",
+          "到期",
+          "状态",
+          "操作",
+        ],
+        d.keys.map((k) => [
+          `${k.name || "旧版"} · ${k.id}`,
+          `${k.gateway} / ${k.site || "未绑定"}`,
+          k.owner,
+          k.permissions || "全部",
+          k.expires ? date(k.expires) : "永久",
+          k.revoked
+            ? "已撤销"
+            : Date.parse(k.expires) <= Date.now()
+              ? "已过期"
+              : k.enabled
+                ? "启用"
+                : "停用",
+          k.revoked
+            ? ""
+            : [
+                ["轮换", "rotate"],
+                k.enabled ? ["停用", "disable"] : ["启用", "enable"],
+                ["撤销", "revoke"],
+              ].map(([t, a]) => button(t, () => change(k, a))),
+        ]),
+      );
+      table(
+        $("#accounts"),
+        ["账号", "角色", "状态", ""],
+        d.users.map((x) => [
+          x.name,
+          roles[x.role],
+          x.enabled ? "启用" : "停用",
+          button("编辑", () => edit("account", { ...x, password: "" })),
+        ]),
+      );
+      table(
+        $("#events"),
+        ["时间", "操作者", "操作", "对象"],
+        d.audit.map((x) => [date(x.at), x.actor, x.action, x.target]),
+      );
+    }
+    $("#issue [name=days]").onchange = (e) =>
+      ($("#issue [name=end]").parentElement.hidden =
+        e.target.value !== "custom");
+    for (const f of document.forms)
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        run(async () => {
+          const fd = new FormData(f),
+            b = Object.fromEntries(fd);
+          switch (f.id) {
+            case "signin":
+              session = (await api("login", b)).token;
+              sessionStorage.edgeSession = session;
+              f.reset();
+              break;
+            case "station":
+              await api("sites", { ...b, public: fd.has("public") });
+              break;
+            case "account":
+              await api("users", { ...b, enabled: fd.has("enabled") });
+              f.reset();
+              break;
+            case "issue":
+              b.permissions = fd.getAll("permissions");
+              b.expires =
+                b.days === "custom"
+                  ? new Date(b.end).toISOString()
+                  : +b.days
+                    ? new Date(Date.now() + 86400000 * b.days).toISOString()
+                    : null;
+              reveal(await api("keys", b));
+              break;
+          }
+          await refresh();
+          msg("操作成功");
+        }, f.querySelector("button"));
+      };
+    $("#logout").onclick = () =>
+      run(async () => {
+        try {
+          await api("logout", {});
+        } finally {
+          reset();
+        }
+      });
+    run(refresh);
+    setInterval(() => {
+      if (session) refresh().catch((e) => msg(e.message));
+    }, 15000);
+  </script>
+</html>

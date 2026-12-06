@@ -16,6 +16,10 @@ import { readExperimentTerrain } from "./platform/terrainReadings";
 import { connectionSettings, errorMessage, saveConnection } from "./platform/api";
 import { dateTime, deviceKey, levelNames, reading, sensorFields, normalizeLevel, type Alarm, type Device, type Level, type SensorKey, type Source, type TelemetryRow } from "./platform/types";
 import "./styles/platform.css";
+function switchSource(event: Event) {
+  const mode = (event.target as HTMLSelectElement).value;
+  if (mode !== 'platform') window.location.assign('/?mode=' + mode);
+}
 const emit = defineEmits<{ localDemo: []; research: []; realTest: [] }>();
 const { predictions, predictionError, dashboard, health, devices, selectedKey, selected, history, historyCursor, historyLoading, moreHistory, connection, error, actionError, updatedAt, busy, reconnect, select, action } = usePlatform();
 const aclState = computed(() => health.value?.capabilities?.atlas_acl || "not_connected");
@@ -240,12 +244,17 @@ function stateLabel(key: string) { const value = fresh.value ? latest.value?.sys
           {{ connection === 'online' ? '后端已连接' : connection === 'offline' ? '后端失联' : '连接中…' }}
         </span>
         <button class="icon-button" aria-label="刷新后端数据" title="刷新后端数据" @click="reconnect"><RefreshCw :size="16" /></button>
-        <a class="secondary-button" href="/gateway-keys">网关密钥</a>
+        <a class="secondary-button" href="/gateway-keys">设备与网关管理</a>
         <button class="secondary-button settings-trigger" @click="openSettings"><Settings2 :size="15" />连接设置</button>
         <button class="icon-button" aria-label="平台使用说明" title="平台使用说明" @click="guide?.showModal()"><CircleHelp :size="18" /></button>
       </div>
     </header>
     <nav class="platform-navigation" aria-label="平台导航">
+      <select aria-label="数据源" class="secondary-button" value="platform" @change="switchSource">
+        <option value="platform">{{ isReplay ? 'REPLAY · 平台回放' : isMock ? 'MOCK · 演示大屏' : '平台监测' }}</option>
+        <option value="field">REAL · 现场接入</option>
+        <option value="research">REPLAY · 研究回放</option>
+      </select>
       <button v-for="item in nav" :key="item.id" type="button" :aria-current="page === item.id ? 'page' : undefined" @click="navigate(item.id)">
         <component :is="item.icon" :size="16" />{{ item.label }}
         <span v-if="item.id === 'alarms' && unacknowledged" class="platform-nav-count" :aria-label="`${unacknowledged} 条待确认`">{{ unacknowledged }}</span>
