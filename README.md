@@ -6,6 +6,7 @@
 - [三维仿真沙盘](https://123.249.30.2/?mode=local)
 - [现场监测大屏](https://123.249.30.2/?mode=field)
 - [设备与网关管理、API 密钥签发](https://123.249.30.2/gateway-keys)
+- [在线计算 ESP32 机器码（管理员）](https://123.249.30.2/gateway-keys#pairing)
 - [Windows x64 热点客户端](https://123.249.30.2/downloads/zhishao-windows-x64.zip)
 
 2026-12-06 新增 Windows 小主机网关。ESP32 接入热点并获准后，通过 MQTT 上传到本地队列，再由小主机通过 HTTPS 补传到华为云。管理员登记站点、签发密钥并复制配置，现场人员在 Windows 客户端导入。首页可切换演示、现场和研究回放。现场数据标记为 `REAL / TEST_ONLY`，管理员按站点控制公开范围。详见[部署、接口与权限](mini-pc-gateway/README.md)和[现场使用说明](mini-pc-gateway/Windows接线与使用.txt)。

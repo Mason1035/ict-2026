@@ -140,6 +140,17 @@
     [hidden] {
       display: none !important;
     }
+    #pairingWindow h2 { margin-bottom: 4px; }
+    #pairingWindow p { margin: 0 0 16px; }
+    #pairingWindow input, #pairingWindow form label { width: 100%; }
+    #pairingWindow output {
+      display: block;
+      font: 600 32px/1.4 ui-monospace, monospace;
+      letter-spacing: .12em;
+      color: #006961;
+    }
+    #pairingResult { margin-top: 16px; }
+    #pairingFeedback { color: #86400e; }
     @media (max-width: 600px) {
       body {
         padding: 14px;
@@ -180,7 +191,7 @@
   <main hidden>
     <div class="row">
       <strong id="who"></strong><a href="/?mode=field">查看现场数据</a
-      ><button id="logout">退出登录</button>
+      ><button id="openPairing" hidden>计算机器码</button><button id="logout">退出登录</button>
     </div>
     <nav></nav>
     <div id="fleet"></div>
@@ -274,7 +285,7 @@
       <div id="events"></div>
     </section>
   </main>
-  <dialog>
+  <dialog id="keyWindow">
     <h2>请立即保存密钥</h2>
     <p>
       完整配置只显示一次。在 Windows 客户端停止网关后，点击「从剪贴板导入」。
@@ -285,6 +296,24 @@
       ><button id="keyOnly">仅复制密钥</button><button id="close">完成</button>
     </div>
     <p id="copied"></p>
+  </dialog>
+  <dialog id="pairingWindow" aria-labelledby="pairingTitle">
+    <h2 id="pairingTitle">计算设备机器码</h2>
+    <p>从 Windows 网关的「板号 / 标签」列复制板号，也可以输入 ESP32 的 Wi-Fi STA MAC。</p>
+    <form id="pairingForm" method="post">
+      <label>板号或 Wi-Fi STA MAC
+        <input id="boardId" name="hardware" required maxlength="64" autocomplete="off"
+          spellcheck="false" autocapitalize="none" placeholder="N01-xxxxxxxxxxxx" />
+      </label>
+      <button type="submit" class="primary">计算</button>
+      <button type="button" id="closePairing">关闭</button>
+    </form>
+    <div id="pairingResult" hidden>
+      <small id="pairedBoard"></small>
+      <output id="boardCode" aria-label="八位机器码" aria-live="polite"></output>
+      <button id="copyPairing" type="button">复制机器码</button>
+    </div>
+    <div id="pairingFeedback" role="status" aria-live="polite"></div>
   </dialog>
   <script>
     const $ = (s) => document.querySelector(s),
@@ -304,6 +333,7 @@
     let active = "fleet",
       session = sessionStorage.edgeSession || "",
       revision = 0;
+    let openPairingAfterLogin = location.hash === "#pairing";
     const msg = (t) => ($("#message").textContent = t),
       date = (t) => (t ? new Date(t).toLocaleString() : "—");
     function el(tag, text) {
@@ -334,7 +364,10 @@
       $("nav").dataset.role = "";
       $("main").hidden = true;
       $("#login").hidden = false;
-      $("dialog").close();
+      $("#keyWindow").close();
+      $("#pairingWindow").close();
+      clearPairing();
+      $("#openPairing").hidden = true;
       for (const id of ["fleet", "stations", "tokens", "accounts", "events"])
         $("#" + id).replaceChildren();
       document.querySelectorAll("form").forEach((f) => f.reset());
@@ -397,12 +430,58 @@
         Token: k.key,
       });
       $("#copied").textContent = "";
-      $("dialog").showModal();
+      $("#keyWindow").showModal();
     }
-    $("dialog").onclose = () => {
+    $("#keyWindow").onclose = () => {
       $("textarea").value = "";
     };
-    $("#close").onclick = () => $("dialog").close();
+    $("#close").onclick = () => $("#keyWindow").close();
+    let pairingRequest = 0;
+    function clearPairing() {
+      pairingRequest++;
+      $("#boardCode").textContent = "";
+      $("#pairedBoard").textContent = "";
+      $("#pairingFeedback").textContent = "";
+      $("#pairingResult").hidden = true;
+      $("#pairingForm button[type=submit]").disabled = false;
+    }
+    $("#openPairing").onclick = () => {
+      clearPairing();
+      $("#pairingForm").reset();
+      $("#pairingWindow").showModal();
+      $("#boardId").focus();
+    };
+    $("#closePairing").onclick = () => $("#pairingWindow").close();
+    $("#pairingWindow").onclose = clearPairing;
+    $("#boardId").oninput = clearPairing;
+    $("#copyPairing").onclick = async () => {
+      const id = pairingRequest;
+      try {
+        await navigator.clipboard.writeText($("#boardCode").textContent);
+        if (id === pairingRequest) $("#pairingFeedback").textContent = "已复制";
+      } catch {
+        if (id === pairingRequest) $("#pairingFeedback").textContent = "请选中上方八位数字并手动复制";
+      }
+    };
+    $("#pairingForm").onsubmit = async (event) => {
+      event.preventDefault();
+      clearPairing();
+      const id = pairingRequest;
+      const button = $("#pairingForm button[type=submit]");
+      button.disabled = true;
+      try {
+        const result = await api("pairing-code", {hardware: $("#boardId").value.trim()});
+        if (id !== pairingRequest || !$("#pairingWindow").open) return;
+        $("#pairedBoard").textContent = result.hardware;
+        $("#pairingResult").hidden = false;
+        $("#boardCode").textContent = result.code;
+      } catch (e) {
+        if (id === pairingRequest) $("#pairingFeedback").textContent = e.message;
+        else if (!session) msg("请重新登录");
+      } finally {
+        if (id === pairingRequest) button.disabled = false;
+      }
+    };
     for (const id of ["copy", "keyOnly"])
       $("#" + id).onclick = async () => {
         try {
@@ -496,6 +575,12 @@
           : d.role === "guest"
             ? []
             : ["fleet", "sites"];
+      $("#openPairing").hidden = !admin;
+      if (!admin && $("#pairingWindow").open) $("#pairingWindow").close();
+      if (admin && openPairingAfterLogin) {
+        openPairingAfterLogin = false;
+        $("#openPairing").click();
+      }
       if ($("nav").dataset.role !== d.role) {
         $("nav").dataset.role = d.role;
         $("nav").replaceChildren(
@@ -579,7 +664,7 @@
     $("#issue [name=days]").onchange = (e) =>
       ($("#issue [name=end]").parentElement.hidden =
         e.target.value !== "custom");
-    for (const f of document.forms)
+    for (const f of document.querySelectorAll("#signin, #account, #station, #issue"))
       f.onsubmit = (e) => {
         e.preventDefault();
         run(async () => {

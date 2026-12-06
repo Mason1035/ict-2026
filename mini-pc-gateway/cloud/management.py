@@ -5,10 +5,13 @@ import time
 import hashlib
 import hmac
 import json
+import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException, Request
+from fastapi.responses import JSONResponse
 from field_keys import LABEL, now
 
 SCHEMA = """
@@ -199,6 +202,40 @@ def register(app, field, admin, prefix):
                 (digest(request.headers.get("authorization", "")[7:]),),
             )
         return {"ok": True}
+
+    @app.post(prefix + "/pairing-code")
+    def pairing_code(request: Request, body: dict):
+        with field.connection() as db:
+            actor, _ = identity(db, request, ["admin"])
+            value = body.get("hardware")
+            check(
+                isinstance(value, str) and len(value) <= 64,
+                "请输入 ESP32 板号或 Wi-Fi STA MAC",
+            )
+            mac = value.strip().lower().removeprefix("n01-")
+            check(
+                re.fullmatch(
+                    r"[0-9a-f]{12}|(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|(?:[0-9a-f]{2}-){5}[0-9a-f]{2}",
+                    mac,
+                ),
+                "请核对板号，示例格式为 N01- 后接 12 位十六进制字符",
+            )
+            hardware = "N01-" + mac.replace(":", "").replace("-", "")
+            key = os.environ.get("EDGE_FIELD_PAIRING_KEY", "")
+            check(
+                re.fullmatch(r"[0-9a-fA-F]{64}", key),
+                "此服务器尚未配置现场配对密钥",
+                503,
+            )
+            signature = hmac.digest(
+                bytes.fromhex(key), ("label-v1/" + hardware).encode("ascii"), "sha256"
+            )
+            code = int.from_bytes(signature[:4], "big") % 100_000_000
+            audit(db, actor, "查询机器码", hardware)
+        return JSONResponse(
+            {"hardware": hardware, "code": f"{code:08d}"},
+            headers={"Cache-Control": "no-store"},
+        )
 
     @app.post(prefix + "/users")
     def account(request: Request, body: dict):

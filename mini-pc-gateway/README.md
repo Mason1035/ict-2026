@@ -26,11 +26,14 @@ python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.priva
 
 ## 云端维护
 
+管理员可打开 [计算设备机器码](https://123.249.30.2/gateway-keys#pairing)，粘贴 Windows 网关的「板号 / 标签」或 Wi-Fi STA MAC，复制八位数字用于现场配对。服务器通过现有服务的 `/etc/ict-windows-edge.env` 读取 `EDGE_FIELD_PAIRING_KEY`，其值须与所用批次私有构建配置的 `pairing` 字段一致。权限沿用 root 专用的 0600 环境文件。缺少配置时，计算接口返回 503。审计记录保留查询人、板号和时间。
+
 `https://123.249.30.2/gateway-keys` 提供管理员登录、列出、签发和撤销。管理凭据 `EDGE_ADMIN` 与兼容旧版的 `EDGE_TOKEN` 分开，存放在服务器 `/etc/ict-windows-edge.env`。网页明文显示新密钥一次，服务端只存随机密钥的 SHA-256 摘要。网页使用 8 小时会话，令牌保存在当前标签页 sessionStorage，退出或修改账号即失效。新密钥的遥测按网关编号分区，同一网关可同时有多个有效密钥用于轮换。
 
 | 方法与路由 | 范围与用途 |
 | --- | --- |
 | GET /gateway-keys | 管理页面 |
+| POST /api/v1/edge/pairing-code | 仅管理员。JSON 字段 `hardware` 接受板号或 STA MAC，响应 `hardware` 和八位字符串 `code` |
 | GET、POST /api/v1/edge/keys | 管理员列出或签发，POST JSON 含 gateway、site、name、owner、permissions、expires |
 | DELETE /api/v1/edge/keys/{id} | 管理员撤销 |
 | POST /api/v1/edge/telemetry | 网关 Bearer 密钥；topic、edge_received_at、payload；payload 遵循 zhifang.telemetry.v2，主题必须与站点和设备匹配 |
