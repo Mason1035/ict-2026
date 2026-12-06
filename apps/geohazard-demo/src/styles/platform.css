@@ -1,6 +1,6 @@
-/* 智哨防灾 · 平台监测视图样式（基于统一令牌，紧凑实用） */
+/* 智哨防灾 · 浅色精密科研观测台平台视图样式 */
 .platform-shell {
-  background: var(--background);
+  background: transparent;
 }
 
 .platform-shell input,
@@ -693,7 +693,8 @@
 }
 
 .alarm-severity {
-  background: color-mix(in srgb, var(--alarm-color) 12%, var(--surface));
+  background: color-mix(in oklab, var(--alarm-color) 11%, var(--surface));
+  border: 1px solid color-mix(in oklab, var(--alarm-color) 32%, var(--border));
   color: var(--alarm-color);
   display: flex;
   align-items: center;
@@ -856,15 +857,19 @@
   }
 }
 
-/* 指挥台导航及三列工作区 */
+/* 科研观测台页眉与导航 */
 .platform-masthead {
-  min-height: 65px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) clamp(16px, 3vw, 48px);
-  background: var(--masthead-bg);
+  background:
+    linear-gradient(90deg, rgba(86, 176, 235, 0.1) 0%, transparent 42%),
+    var(--masthead-bg);
+  border-top: 2px solid #3576b0;
+  border-bottom: 1px solid var(--masthead-border);
   color: var(--masthead-ink);
   flex-wrap: wrap;
 }
@@ -879,11 +884,23 @@
 
 .platform-brand-mark {
   display: grid;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   place-items: center;
-  border: 1px solid var(--masthead-border);
+  border: 0;
   border-radius: var(--radius-card);
+}
+
+.platform-brand-copy {
+  display: block;
+  min-width: 0;
+}
+
+.platform-brand-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
 }
 
 .platform-brand strong, .platform-brand small {
@@ -891,14 +908,35 @@
 }
 
 .platform-brand strong {
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: .035em;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+}
+
+.competition-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px solid rgba(138, 198, 242, 0.36);
+  border-radius: var(--radius-badge);
+  background: rgba(53, 118, 176, 0.24);
+  color: #dbeeff;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  white-space: nowrap;
 }
 
 .platform-brand small {
+  font-family: var(--font-data);
   color: var(--masthead-muted);
-  font-size: 11px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  margin-top: 3px;
 }
 
 .platform-masthead-tools {
@@ -938,20 +976,23 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 45px;
+  min-height: 44px;
   padding-inline: var(--space-3);
-  border-bottom: 3px solid transparent;
-  font-weight: 600;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
   font-size: 13px;
+  letter-spacing: 0.02em;
   color: var(--text-secondary);
 }
 
 .platform-navigation button:hover {
+  color: var(--text-primary);
   background: var(--surface-subtle);
 }
 
 .platform-navigation button[aria-current="page"] {
   color: var(--accent);
+  font-weight: 600;
   border-bottom-color: var(--accent);
   background: var(--accent-soft);
 }
@@ -979,9 +1020,11 @@
 }
 
 .platform-page-heading h1 {
-  font-size: clamp(24px, 2.6vw, 34px);
-  font-weight: 700;
-  letter-spacing: -.035em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-wrap: balance;
 }
 
 .platform-page-heading p {
@@ -1053,14 +1096,17 @@
   flex-wrap: wrap;
   min-height: 44px;
   padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
   border-bottom: 1px solid var(--border-subtle);
   color: var(--accent);
 }
 
 .console-panel-heading h2 {
   flex: 1;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
 }
 
 .platform-device-selector {
@@ -1088,7 +1134,8 @@
 
 .platform-context > strong {
   max-width: 100%;
-  font-size: 13px;
+  font-family: var(--font-data);
+  font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;
   color: var(--text-primary);
@@ -1159,6 +1206,133 @@
   padding: var(--space-2) var(--space-3);
   margin-bottom: var(--space-3);
   background: var(--surface-subtle);
+}
+
+/* 多站点分阶段科研工况演示条（支持公网只读一键切换） */
+.showcase-strip {
+  margin-bottom: var(--space-3);
+}
+
+.showcase-strip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.showcase-strip-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.showcase-strip-title strong {
+  color: var(--text-primary);
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.showcase-strip-title span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+}
+
+.showcase-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 11px;
+  text-align: left;
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--station-tone, var(--accent));
+  border-radius: var(--radius-control);
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+}
+
+.showcase-card:hover {
+  border-color: var(--border);
+  border-left-color: var(--station-tone, var(--accent));
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.showcase-card.selected {
+  border-color: var(--accent-border);
+  border-left: 3px solid var(--station-tone, var(--accent));
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+.showcase-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.showcase-card-code {
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--station-tone, var(--accent));
+}
+
+.showcase-card-band {
+  font-family: var(--font-data);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.showcase-card strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.showcase-card small {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.showcase-notice {
+  margin: 0 0 var(--space-3);
+  padding: 8px 12px;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-control);
+  background: var(--accent-soft);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 980px) {
+  .showcase-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .platform-scenarios button[aria-pressed="true"] {
@@ -1374,7 +1548,7 @@
 
 .platform-shell .chart-empty {
   left: 40px;
-  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
 }
 
 .platform-shell .chart-tooltip {
@@ -1461,6 +1635,89 @@
 
 .console-risk-plot .trend-header {
   flex-wrap: wrap;
+}
+
+/* 赛事与华为云码道 CodeArts 署名页脚 */
+.platform-footer {
+  margin-top: var(--space-6);
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 2px rgba(15, 29, 48, 0.04);
+}
+
+.platform-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.platform-footer-brand strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.platform-footer-brand p {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.platform-footer-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+  min-width: 0;
+}
+
+.platform-footer-codearts {
+  font-size: 12.5px;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.platform-footer-codearts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.platform-footer-codearts a:hover {
+  color: var(--accent-hover);
+}
+
+.platform-footer-meta small {
+  font-family: var(--font-data);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+@media (max-width: 900px) {
+  .platform-footer-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
 @media (max-width: 1130px) {

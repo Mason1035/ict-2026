@@ -122,8 +122,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.vision = VisionService(db, settings.media_dir)
         app.state.demo = BackendDemo(db, settings.demo_enabled, ingest=ingest)
         app.state.settings = settings
-        if settings.demo_enabled and latest(db, device_id=DEVICE) is None:
-            app.state.demo.sample()
+        if settings.demo_enabled:
+            if latest(db, device_id=DEVICE) is None:
+                app.state.demo.sample()
+            app.state.demo.ensure_showcase()
         mqtt.start()
 
         async def clock():

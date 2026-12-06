@@ -1,0 +1,26 @@
+[Unit]
+Description=ICT-2026 Windows edge telemetry intake
+After=network.target
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=ict-windows-edge
+StateDirectoryMode=0700
+WorkingDirectory=/opt/ict-windows-edge
+EnvironmentFile=/etc/ict-windows-edge.env
+Environment=PYTHONPATH=/opt/ict-windows-edge/platform:/opt/ict-windows-edge/platform/platform_backend/src
+Environment=EDGE_DATA_DIR=/var/lib/ict-windows-edge
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=OPENBLAS_NUM_THREADS=1
+ExecStart=/opt/ict-windows-edge/platform/.venv/bin/python -m uvicorn gateway_api:factory --factory --host 127.0.0.1 --port 18083 --no-proxy-headers
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+[Install]
+WantedBy=multi-user.target

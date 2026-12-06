@@ -4,6 +4,8 @@ import PlatformDashboard from "./PlatformDashboard.vue";
 const DemoDashboard = defineAsyncComponent(() => import("./DemoDashboard.vue"));
 const ResearchReplay = defineAsyncComponent(() => import("./research/ResearchReplay.vue"));
 const RealTestView = defineAsyncComponent(() => import("./platform/RealTestView.vue"));
+const field = new URLSearchParams(window.location.search).get("mode") === "field";
+const FieldDashboard = defineAsyncComponent(() => import("./platform/FieldDashboard.vue"));
 const localDemo = ref(new URLSearchParams(window.location.search).get("mode") === "local");
 const research = ref(new URLSearchParams(window.location.search).get("mode") === "research");
 const realTest = ref(new URLSearchParams(window.location.search).get("mode") === "real-test");
@@ -40,7 +42,8 @@ function openRealTest() {
     <span>独立本地仿真演示 · 未连接真实设备或后端，数据仅存在于浏览器内存</span>
     <button class="secondary-button" @click="changeMode(false)">返回后端平台</button>
   </div>
-  <RealTestView v-if="realTest" @back="changeMode(false)" />
+  <FieldDashboard v-if="field" />
+  <RealTestView v-else-if="realTest" @back="changeMode(false)" />
   <ResearchReplay v-else-if="research" @back="changeMode(false)" />
   <DemoDashboard v-else-if="localDemo" />
   <PlatformDashboard v-else @local-demo="changeMode(true)" @research="openResearch" @real-test="openRealTest" />
@@ -57,9 +60,9 @@ function openRealTest() {
   gap: 8px 14px;
   min-height: 40px;
   padding: 6px 16px;
-  background: var(--source-demo-bg, #eef2f6);
-  border-bottom: 1px dashed var(--source-demo-border, #5c6a7a);
-  color: var(--source-demo-ink, #364150);
+  background: var(--source-demo-bg, #edf2f7);
+  border-bottom: 1px dashed var(--source-demo-border, #7e94ab);
+  color: var(--source-demo-ink, #33485e);
   font-size: 12px;
   font-weight: 500;
 }

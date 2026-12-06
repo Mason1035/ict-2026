@@ -1,0 +1,31 @@
+--- a/firmware/node01/components/node_comm/network_mqtt.cpp
++++ b/firmware/node01/components/node_comm/network_mqtt.cpp
+@@ -5,6 +5,7 @@
+ #endif
+ #include "esp_log.h"
+ #include "esp_timer.h"
++#include "esp_netif_ip_addr.h"
+ #include "nvs.h"
+ #include <cstdio>
+ #include <cstring>
+@@ -79,7 +80,19 @@
+ 
+ void Network::begin_mqtt(std::uint64_t now, std::uint32_t epoch) {
+     esp_mqtt_client_config_t config{};
+-    config.broker.address.uri = uri_;
++    // An autonomous field hotspot supplies its own address by DHCP. Resolve it
++    // again after each reconnect, while retaining fixed and TLS URI profiles.
++    char field_uri[48]{};
++    const bool follow_gateway = std::strcmp(uri_, "mqtt://dhcp-gateway:1883") == 0;
++    if (follow_gateway) {
++        esp_netif_ip_info_t ip{};
++        if (!netif_ || esp_netif_get_ip_info(netif_, &ip) != ESP_OK || !ip.gw.addr) {
++            mqtt_retry_.failed(now);
++            return;
++        }
++        std::snprintf(field_uri, sizeof(field_uri), "mqtt://" IPSTR ":1883", IP2STR(&ip.gw));
++    }
++    config.broker.address.uri = follow_gateway ? field_uri : uri_;
+     config.credentials.username = user_;
+     config.credentials.authentication.password = password_;
+     config.credentials.client_id = device_;
