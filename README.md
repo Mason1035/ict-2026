@@ -6,7 +6,7 @@
 
 **[打开在线监测平台](https://123.249.30.2/)　·　[体验三维仿真沙盘](https://123.249.30.2/?mode=local)　·　[进入设备与网关管理](https://123.249.30.2/gateway-keys)**
 
-**[下载 Windows x64 现场网关 3.0（管理员登录）](https://123.249.30.2/gateway-keys)**　登录后点右上角「下载 Windows x64 现场网关 3.0」，完整解压 ZIP，再双击 `安装现场网关.cmd`。队友也可以安装项目管理员单独发给自己的同一份 ZIP。[Mac 安装与配对说明](mini-pc-gateway/macos/README.md)
+**[直接下载 Windows x64 现场网关 3.0](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.0.0/Zhishao-FieldGateway-3.0-Windows-x64.7z)**　所有人均可下载。用 7-Zip 打开 `.7z`，输入项目负责人单独提供的解压密码。完整解压里面的 ZIP，再双击 `安装现场网关.cmd`。网站管理员也可以[登录下载原版 ZIP](https://123.249.30.2/gateway-keys)。[Mac 安装与配对说明](mini-pc-gateway/macos/README.md)
 
 ![公网监测总览，四种模拟边坡工况、顶部和坡脚的传感器布点、右侧遥测读数同屏展示](docs/readme-media/monitor-overview.png)
 
