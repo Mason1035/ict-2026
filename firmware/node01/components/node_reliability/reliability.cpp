@@ -16,9 +16,11 @@ namespace {
 static esp_core_dump_summary_t summary;
 static char reason[200];
 static bool identity_ok;
+static bool coredump_found;
 char image_hash[65];
 }
 bool identity_readable() { return identity_ok; }
+bool coredump_present() { return coredump_found; }
 const char* active_hash() { return image_hash; }
 void inspect_coredump_on_boot() {
     const auto* app=esp_app_get_description();
@@ -47,6 +49,7 @@ void inspect_coredump_on_boot() {
         uint32_t marker=0;
         if(part && esp_partition_read(part,0,&marker,sizeof(marker))==ESP_OK && marker==UINT32_MAX) present=0;
     }
+    coredump_found = (present == 1);
     const auto sr=(check==ESP_OK && get==ESP_OK)?esp_core_dump_get_summary(&summary):ESP_ERR_INVALID_STATE;
     const auto pr=sr==ESP_OK?esp_core_dump_get_panic_reason(reason,sizeof(reason)):ESP_ERR_INVALID_STATE;
     // Panic strings can contain arbitrary application data. Only log a bounded category.
