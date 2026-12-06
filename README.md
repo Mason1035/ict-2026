@@ -1,100 +1,106 @@
-# 智哨防灾：开发仓库
+# 智哨防灾
+
+**基于昇腾与边缘计算的地质灾害多模态早期预警系统** · 华为 ICT 大赛创新赛项目
+
+降雨入渗时，坡顶、坡腰和坡脚的土壤读数怎样变化？地表开始倾斜时，两枚惯性传感器记录到的运动是否一致？智哨防灾把这些观测按设备和时间保存下来，让实验人员可以对照原始遥测、地形示意、图像和历史记录，追查一次异常从哪里开始。项目目前用于边坡沙盘实验、设备联调和算法研究，页面中的演示分数尚未经过现场灾害预警标定。
+
+**[打开在线监测平台](https://123.249.30.2/)　·　[体验三维仿真沙盘](https://123.249.30.2/?mode=local)　·　[进入设备与网关管理](https://123.249.30.2/gateway-keys)**
+
+![公网监测总览，四种模拟边坡工况、顶部和坡脚的传感器布点、右侧遥测读数同屏展示](docs/readme-media/monitor-overview.png)
 
 ## 公网演示
 
-- [监测面板](https://123.249.30.2/)
-- [三维仿真沙盘](https://123.249.30.2/?mode=local)
-- [现场监测大屏](https://123.249.30.2/?mode=field)
-- [设备与网关管理、API 密钥签发](https://123.249.30.2/gateway-keys)
-- [在线计算 ESP32 机器码（管理员）](https://123.249.30.2/gateway-keys#pairing)
-- [Windows x64 现场网关 3.0 下载（管理员登录）](https://123.249.30.2/gateway-keys)
+第一次体验可以先打开监测总览，依次选择「稳定基线站」「持续暴雨入渗」「位移加速预警」「极端滑坡演练」，对照各工况的湿润度、倾角和振动读数。然后进入独立沙盘，切换「持续暴雨」和「风险热力」，暂停仿真查看同一时刻的读数与趋势。两种体验均可直接在浏览器中打开。
 
-2026-12-06 新增 Windows 小主机网关。ESP32 接入热点并获准后，通过 MQTT 上传到本地队列，再由小主机通过 HTTPS 补传到华为云。管理员登记站点、签发密钥并复制配置，现场人员在 Windows 客户端导入。首页可切换演示、现场和研究回放。现场数据标记为 `REAL / TEST_ONLY`，管理员按站点控制公开范围。详见[部署、接口与权限](mini-pc-gateway/README.md)和[现场使用说明](mini-pc-gateway/Windows接线与使用.txt)。
+| 入口 | 能看到什么 | 数据来源与访问条件 |
+| --- | --- | --- |
+| [监测总览](https://123.249.30.2/) | 多站工况、地形、遥测时间轴、事件和历史记录 | 公网演示站提供 `MOCK / TEST_ONLY` 样本 |
+| [三维仿真沙盘](https://123.249.30.2/?mode=local) | 切换场景、调整参数和倍速，模拟断网、缓存与恢复补传 | `DEMO`，模拟状态保存在当前浏览器内存 |
+| [现场监测](https://123.249.30.2/?mode=field) | 按站点、网关、节点查看最近上传的实验记录 | `REAL / TEST_ONLY`。访客只看公开站点；没有可见样本时显示空状态 |
+| [设备与网关管理](https://123.249.30.2/gateway-keys) | 登记站点、查看网关心跳、签发或删除 API 密钥、下载 Windows x64 网关 3.0 | 登录后按角色授权，密钥管理和安装包下载需要管理员权限 |
+| [研究回放](https://123.249.30.2/?mode=research) | 按已登记的 SD 采集会话复核历史样本与研究规则输出 | 需部署研究接口并提供会话。2026-12-06 核对时，公网回放页可打开，数据请求返回 404。[回放格式与工具](docs/protocols/sd_replay_analysis.md) |
 
-**现场配对版（开发分支）**　ESP32-S3 `0.3.0-field-pairing` 与 Windows 网关 3.0 使用固定热点和 MQTT 凭据，首次接入需输入设备的八位机器码。配套固件和客户端由同一批次私有配置构建。管理员登录后可在页面右上角下载 3.0 安装包。[构建与制签说明](mini-pc-gateway/README.md#构建) · [现场配对步骤](mini-pc-gateway/Windows接线与使用.txt)
+![独立三维沙盘中的持续暴雨场景，热力图与模拟湿润度、地表倾斜、振动及演示评分同步变化](docs/readme-media/rain-simulation.png)
 
-**实验室联调进度（2026-12-06）**　现场串口确认 NODE-01 正在 `ota_1` 运行 `0.3.0-field-pairing`，OTA 状态为 `VALID`。Windows 网关已发现实板，界面显示“待配对”，上次 MQTT 接入时间为 19:50:58。此前现场人员已验证公网 API 密钥；本次截图仍有心跳连接失败提示。首次配对成功、重连后自动授权和首条实板遥测入云待现场确认。[现场操作说明](mini-pc-gateway/Windows接线与使用.txt) · [当日较早的联调记录](docs/engineering-handover-log.md#2026-12-06--实验室网关与-node-01-联调)
+上图截自浏览器仿真。可以在同一场景重做实验，观察输入变化怎样影响评分。这里的降雨和裂缝是模拟输入，三维地形是布点示意图。
 
-2026-12-04，已将 `f231343` 的 Vue 前端和 FastAPI 后端部署到华为云。两个入口可直接打开，旧 HTTP 地址会跳转到 HTTPS，证书已配置自动续期。监测面板展示 `MOCK / TEST_ONLY` 演示遥测，三维沙盘在浏览器中独立运行。详见[当日部署与验证记录](docs/engineering-handover-log.md#2026-12-04--公网演示部署与-https)。
+## 从山坡上的传感器到网页
 
-当前已有本地多模态监测平台、MQTT 遥测接入、图像/OpenCV 基线、合成模拟与训练基础设施骨架。平台支持配置、遥测、告警和视觉证据持久化；正式模型训练及真实设备、Atlas、云端的完整联调仍待完成。
-2026-10-19 新增[土壤模型＋运动模型＋规则融合研究入口](ai_training/MULTIMODAL.md)：
-已用公开实测序列拟合两个辅助预测模型；尚无自采CSV，未训练本地滑移分类或标定告警阈值。
-项目名称：**智哨防灾——基于昇腾与边缘计算的地质灾害多模态早期预警系统**。
+实验室当前使用 **ESP32-S3 加 Windows 小主机**搭建现场链路。小主机自己提供 2.4 GHz Wi-Fi 热点，ESP32 主动加入；即使现场没有路由器，两者也可以在本地配对和采集。小主机具备上行网络后，再把已收到的记录补传到华为云。如果中断的是板子到小主机的无线连接，漏收时段需要查板载 SD 原始记录。
 
-2026-10-20 新增 [TinyQuake / ESP32 进度交接](docs/team_handoffs/TINYQUAKE_PROGRESS_2026-10-20.md)：官方 CNN 桌面评估、独立参考固件及平台实验通道已交付；实板与双 IMU 验证待完成。[模型与烧录接入步骤](docs/model_evaluation/TINYQUAKE_ESP32_GUIDE.md)。
+```mermaid
+flowchart LR
+    S[三路土壤探针与两枚 IMU] --> N[ESP32-S3 采集节点]
+    N --> SD[MicroSD 原始记录]
+    N -->|热点内 MQTT| W[Windows 现场网关]
+    W --> Q[本地持久化队列]
+    Q -->|HTTPS 与网关密钥| C[华为云接入 API]
+    C --> D[(SQLite 实验记录)]
+    D --> V[网页监测与历史核查]
+```
 
-2026-11-21 新增[项目状态与证据边界](docs/team_handoffs/PROJECT_STATUS_2026-11-21.md)：分开说明仓库静态实现（main 0e6e552）、2026-11-16 板端 10 条 MOCK/TEST_ONLY 测试遥测闭环人工验收、2026-11-19 正式 NODE-01 握手未执行，以及 11-21 尚未复核的在线状态；未校准，不是正式预警。
+| 层级 | 实现与职责 |
+| --- | --- |
+| **采集节点** | ESP-IDF / FreeRTOS 固件通过 ADS1115 读取三路土壤探针，通过两枚 ICM-42688-P 采集运动数据。原始采集可写入 MicroSD，联网时按 `zhifang.telemetry.v2` 发布遥测。[NODE-01 固件](firmware/node01/README.md) |
+| **现场网关** | Windows 客户端提供热点、发现设备并管理首次配对。Go 接收程序处理 MQTT，用 bbolt 保存授权和待传队列；上传重试时保留设备编号、启动编号 `boot_id` 和采样序号 `seq`，供云端识别重复样本。[网关实现与接口](mini-pc-gateway/README.md) |
+| **云端与网页** | FastAPI 接收入库、鉴权并提供查询，SQLite 保存实验记录。Vue 3、TypeScript 和 Three.js 负责监测视图与交互沙盘。现场人员可以从页面上的一条记录追溯到对应站点、网关与设备。[平台后端](platform_backend/README.md) · [网页前端](apps/geohazard-demo/README.md) |
+| **视觉与模型研究** | OpenCV 基线用于对照参考帧和指定区域的变化；土壤、运动两条研究分支分别预测下一次观测变化。公开序列拟合、实验规则和昇腾部署验证各自记录，模型研究结果不作为现场报警依据。[多模态研究](ai_training/MULTIMODAL.md) · [项目验证记录](PROJECT_STATUS_AND_READINESS.md) |
 
-最高依据：[00_TEAM_SHARED_CONTRACT.pdf](docs/00_TEAM_SHARED_CONTRACT.pdf)。
-个人文档、交付契约、README 或代码发生冲突时，以 00 为准；正式资料只读。
+## 接入一台现场网关
 
-本地多模态平台：[FastAPI 后端与运行说明](platform_backend/README.md)，从仓库根目录执行 `./scripts/run-platform.sh`，打开 `http://127.0.0.1:8000`。脚本自动准备依赖并在页面源码更新后重新构建。[Vue 指挥中心](apps/geohazard-demo/README.md) 默认读取后端，独立本地演示可从页脚进入。ESP32 的 MQTT 接收端已实现，独立 TinyQuake 参考固件已通过构建，真板联调尚未执行，详见 [ESP32 接入状态](platform_backend/README.md#esp32-接入状态)。
+1. **在网页登记站点。** 管理员进入「设备与网关管理」，登记与板端配置一致的监测站。在「API 密钥 → 新增密钥」中填写网关编号、负责人和有效期，选择上传、心跳或读取权限，保存生成的完整配置。
+2. **让小主机接通云端。** 从管理页右上角下载 Windows x64 现场网关 3.0。将 ZIP 完整解压，在支持 2.4 GHz Wi-Fi Direct 的 Windows 10（2004 或以上）或 Windows 11 小主机上运行 `安装现场网关.cmd`。导入网页生成的配置，运行客户端的云端连接测试。
+3. **把实板与小主机配对。** 配套的 ESP32-S3 固件 `0.3.0-field-pairing` 会搜索热点。板子出现在客户端的「待配对」列表后，用板号或 Wi-Fi STA MAC 在管理员页面计算八位机器码，再到 Windows 客户端输入。网关保存配对，板子重连后可继续发送遥测。[计算机器码](https://123.249.30.2/gateway-keys#pairing) · [现场安装与配对手册](mini-pc-gateway/Windows接线与使用.txt)
+4. **核对第一条样本。** 先在管理页看网关心跳，再到现场监测页选择对应站点、网关和节点，核对设备编号、`boot_id` 和 `seq`。心跳可验证小主机在线；收到对应设备的首条样本，才能确认采集链路已走通。
 
-| 路径 | Owner | 当前用途和状态 |
-|---|---|---|
-| `docs/` | A/B/C | 00 共享契约、01/02/03 个人文档、04 资产表，文档基线 1.0 |
-| [physics_sim/](physics_sim/README.md) | C 何宇轩 | 0.1.1 合成观测生成器；第一阶段软件已验证，PRE_B / TODO_CALIBRATION |
-| [team_handoffs/B_revised/](team_handoffs/B_revised/README.md) | B 张鹏飞 | B-adaptation-0.1；DEMO_ONLY Risk、TEST_ONLY fixture、DRAFT 正式训练契约 |
-| `team_handoffs/B_original/` | B | 原始交付归档，保留，不作为新正式契约入口 |
-| [ai_training/](ai_training/README.md) | C 何宇轩 | 0.1.1 正式骨架；另增 multimodal 0.1.0 公开实测双分支研究模型与规则融合，待本地适配 |
-| [edge_intake/](edge_intake/README.md) | C 何宇轩 | 0.1.0；已验证 v2 对象的内存接收边界，Mock 四例通过；生产下游未实现 |
-| [platform_backend/](platform_backend/README.md) | C 何宇轩 | 0.3.0 本地软件平台；FastAPI、SQLite、MQTT 接收、图像/OpenCV、历史与告警 API；真实 Atlas/云与正式融合未接入 |
-| [apps/geohazard-demo/](apps/geohazard-demo/README.md) | C 何宇轩 | 1.2.0 后端平台页面与独立本地演示；来源与未知值明确区分 |
-| `outputs/`、模块内 `outputs/` | 验证记录 | 历史/新软件验证产物；合成数据与测试 checkpoint 不等于真实数据/正式模型 |
-| `work/` | 本地环境 | 开发虚拟环境，不作为项目交付或真实实验数据 |
+![网关管理的 API 密钥列表，可查看网关权限和有效期，新增、停用、轮换或删除密钥；图中为隔离环境的虚构站点](docs/readme-media/gateway-management.png)
 
-详细事实、证据、职责、阻塞项与依赖路线见：
+**两种凭据解决不同的问题。** 八位机器码用于批准一块板接入小主机；网关 API 密钥决定这台小主机能向哪个云端站点发送或读取数据。管理员删除某把 API 密钥后，使用它的后续请求会被拒绝，既有监测记录与审计日志可继续核查。上图使用与主分支一致的管理页，在本地临时数据库中创建了两个演示网关。
 
-- [PROJECT_STATUS_AND_READINESS.md](PROJECT_STATUS_AND_READINESS.md)
-- [project_status.json](project_status.json)
+## 当前验证进度
 
-各模块独立版本化；没有用单一版本号代表整个项目。model_version、正式 dataset_version、
-calibration_version 当前均为 null。A 的真实数据与 B 的正式科学契约仍未完成交接。
+| 环节 | 已有依据 | 仍需现场验证 |
+| --- | --- | --- |
+| Windows 小主机 ↔ 华为云 | 实验室已确认客户端的云端密钥测试通过；网关 3.0 的 HTTPS 安装包已发布 | 用现场网关的心跳与实板样本核对连续上传 |
+| ESP32-S3 ↔ Windows 小主机 | 2026-12-06 实板串口确认运行 `0.3.0-field-pairing`，网关界面已发现节点并显示「待配对」 | 首次配对成功、重连后自动授权、实板首包入云与断网补传 |
+| 算法与边缘推理 | 已有土壤与运动预测基线、研究规则和独立 TinyQuake 实验入口 | 本地实验标定、独立真实测试集上的预警性能，以及 Atlas 硬件上的端到端验收 |
 
-正式主线：A Real Data + B Formal Contract + 经约束/校准的 C Synthetic → C Adapter → Dataset →
-Training/Evaluation → Model Artifact → ONNX/Parity → ATC/OM/ACL → Atlas。
-目前只能运行其中的软件骨架与模拟段。
+公开现场页在 2026-12-06 截图核对时显示「暂无可见现场数据」。这反映的是访客可查看的样本范围；实验室的接入进度以设备日志、云端回执和实验记录为准。[工程交接日志](docs/engineering-handover-log.md) · [TinyQuake 实验记录](docs/team_handoffs/TINYQUAKE_PROGRESS_2026-10-20.md)
 
-独立旁路：B Demo Rules → Rule-distillation Fixture → C TEST_ONLY Reader。
-其四特征、代理标签、demo split 不能约束 physics_sim 或成为正式训练默认值。
+## 在本机运行
 
-2026-10-05 新增接入支线：Validated raw Telemetry 同时分给 B Feature/Risk 与 C Edge Intake。
-C 的新入口保留 payload、三元身份、MOCK sidecar 与 null；仅表示内存接收，不是可靠持久化确认。
-A 当前 he_adapter.py 仍指向 RealAdapter，需由李青原切换至新入口后重跑三人 Mock。
-接口说明见 [telemetry_v2_edge_intake.md](docs/protocols/telemetry_v2_edge_intake.md)。
+在 macOS 或 Linux 上准备 Git、Python 3.11+、Node.js 22.12+（或 Node.js 20.19+ 的 20.x 版本）和 npm。以下命令从全新检出启动网页和平台后端，首次运行需要联网安装依赖。
+
+```bash
+git clone https://github.com/Mason1035/ict-2026.git
+cd ict-2026
+./scripts/run-platform.sh
+```
+
+打开 <http://127.0.0.1:8000> 查看平台，打开 <http://127.0.0.1:8000/docs> 浏览 API。脚本会创建 Python 虚拟环境并构建前端，`Ctrl+C` 可停止服务。设备管理页 `/gateway-keys` 由单独的网关服务提供，部署说明见[网关云端维护](mini-pc-gateway/README.md#云端维护)。
 
 ## 验证
 
-以下从根目录运行，使用现有 Python 环境。完整回归不包含历史 outputs 中的源码副本。
+从仓库根目录进入前端目录后可运行下面两项检查。`npm test` 验证仿真引擎，`npm run build` 执行类型检查和生产构建。
 
 ```bash
-PYTHONPATH='team_handoffs/B_revised/队员B_算法开发交付:team_handoffs/B_revised:ai_training/src' \
-PYTHONDONTWRITEBYTECODE=1 MPLCONFIGDIR=/private/tmp/zhifang_mpl \
-work/.venv/bin/python -m pytest -c ai_training/pyproject.toml \
-  'team_handoffs/B_revised/队员B_算法开发交付/tests' \
-  team_handoffs/B_revised/tests ai_training/tests physics_sim/tests -q
-
-PYTHONPATH=ai_training/src PYTHONDONTWRITEBYTECODE=1 work/.venv/bin/python \
-  ai_training/scripts/validate_b_handoff.py \
-  --handoff-root team_handoffs/B_revised \
-  --artifact team_handoffs/B_revised/artifacts/rule_distillation_demo
-
-PYTHONPATH=ai_training/src PYTHONDONTWRITEBYTECODE=1 work/.venv/bin/python \
-  ai_training/scripts/validate_framework.py --self-test
+cd apps/geohazard-demo
+npm ci
+npm test
+npm run build
 ```
 
-2026-09-25 实际回归：210 passed / 0 failed / 0 skipped，另有 20 subtests passed。
-软件测试通过不是灾害预警性能验证。正式模型、独立真实 Test、ONNX 导出和 Atlas 部署未执行。
-未来 meaningful change 更新对应模块 README/CHANGELOG，并同步总状态；不改写历史测试记录。
+后端、算法与浏览器测试的环境和命令分别见[软件验收说明](docs/SOFTWARE_ACCEPTANCE_20261123.md)和[GitHub Actions 工作流](.github/workflows/software-acceptance.yml)。复查早期实验时，可以查阅[原版 README 中的回归命令与结果](https://github.com/Mason1035/ict-2026/blob/5fb0a4a269394e8c51eef622d4e15848ce171439/README.md#验证)。
 
-2026-10-05 本轮相关验证（stdlib，无新增依赖）：
+## 仓库导航
 
-```bash
-PYTHONDONTWRITEBYTECODE=1 work/.venv/bin/python -m pytest edge_intake/tests -q
-PYTHONDONTWRITEBYTECODE=1 work/.venv/bin/python -m edge_intake.scripts.verify_mock_intake
-```
+| 想做什么 | 从这里开始 |
+| --- | --- |
+| 修改采集、Wi-Fi 或 MQTT 固件 | [固件工程](firmware/node01/README.md) · [网络通信组件](firmware/node01/components/node_comm/) |
+| 开发 Windows 客户端、配对或云端鉴权 | [现场网关](mini-pc-gateway/README.md) · [网关服务](mini-pc-gateway/cloud/) |
+| 修改监测页面、沙盘或平台 API | [前端](apps/geohazard-demo/README.md) · [后端](platform_backend/README.md) |
+| 核对遥测身份、数据协议与接收边界 | [遥测 v2 说明](docs/protocols/telemetry_v2_edge_intake.md) · [边缘接入](edge_intake/README.md) |
+| 研究特征、模拟数据或训练模型 | [算法参考实现](algorithm/B_revised/README.md) · [物理模拟](physics_sim/README.md) · [训练框架](ai_training/README.md) |
+| 查阅约定、项目分工或实验依据 | [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
 
-实际 37 passed / 0 failed；M01/M02/M07 各接收 1 次，M08 四拒绝后入口 0 调用。
-[测试记录](docs/test_records/integration/2026-10-05_edge_intake_v0.1.0/README.md)含固定 A 源码、输入与 C 代码 hash。
-三人 Mock `NOT_RUN`，生产 Validator、持久化、Atlas/MQTT/Cloud `NOT_IMPLEMENTED`。
+硬件、固件、网关、前端与模型分别管理版本。跨模块接口和职责以团队共享契约为准，具体实验结论以对应日期的测试记录为准。
