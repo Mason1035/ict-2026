@@ -96,7 +96,11 @@ private:
     std::uint32_t enqueued_ = 0, rejected_ = 0;
     int payload_bytes_ = 0, enqueue_result_ = 0;
     bool tls_ = false;
-    char uri_[192]{}, user_[65]{}, password_[129]{}, site_[65]{}, device_[65]{}, topic_[128]{};
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    bool field_telemetry_ready_ = false;
+    char field_client_id_[115]{}; // hardware, authentication tag and telemetry ID
+#endif
+    char uri_[192]{}, user_[65]{}, password_[129]{}, site_[65]{}, device_[65]{}, topic_[160]{};
     char payload_[2048]{};
     DurableIdentity identity_;
     V2Serializer serializer_;

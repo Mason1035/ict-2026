@@ -6,11 +6,14 @@
 - [三维仿真沙盘](https://123.249.30.2/?mode=local)
 - [现场监测大屏](https://123.249.30.2/?mode=field)
 - [设备与网关管理、API 密钥签发](https://123.249.30.2/gateway-keys)
-- [Windows x64 热点客户端](https://123.249.30.2/downloads/zhishao-windows-x64.zip)
+- [在线计算 ESP32 机器码（管理员）](https://123.249.30.2/gateway-keys#pairing)
+- [Windows x64 现场网关 3.0 下载（管理员登录）](https://123.249.30.2/gateway-keys)
 
 2026-12-06 新增 Windows 小主机网关。ESP32 接入热点并获准后，通过 MQTT 上传到本地队列，再由小主机通过 HTTPS 补传到华为云。管理员登记站点、签发密钥并复制配置，现场人员在 Windows 客户端导入。首页可切换演示、现场和研究回放。现场数据标记为 `REAL / TEST_ONLY`，管理员按站点控制公开范围。详见[部署、接口与权限](mini-pc-gateway/README.md)和[现场使用说明](mini-pc-gateway/Windows接线与使用.txt)。
 
-**实验室联调进度（2026-12-06）**：现场人员已在 Windows 小主机安装客户端，并确认公网 API 密钥测试通过。当天 17:51（UTC+8）核对时，云端尚未收到这台网关的心跳或实板遥测。下一步是用 NODE-01 验证热点接入、MQTT 审批和首条遥测入库。[当日联调记录与固件版本](docs/engineering-handover-log.md#2026-12-06--实验室网关与-node-01-联调)
+**现场配对版（开发分支）**　ESP32-S3 `0.3.0-field-pairing` 与 Windows 网关 3.0 使用固定热点和 MQTT 凭据，首次接入需输入设备的八位机器码。配套固件和客户端由同一批次私有配置构建。管理员登录后可在页面右上角下载 3.0 安装包。[构建与制签说明](mini-pc-gateway/README.md#构建) · [现场配对步骤](mini-pc-gateway/Windows接线与使用.txt)
+
+**实验室联调进度（2026-12-06）**　现场串口确认 NODE-01 正在 `ota_1` 运行 `0.3.0-field-pairing`，OTA 状态为 `VALID`。Windows 网关已发现实板，界面显示“待配对”，上次 MQTT 接入时间为 19:50:58。此前现场人员已验证公网 API 密钥；本次截图仍有心跳连接失败提示。首次配对成功、重连后自动授权和首条实板遥测入云待现场确认。[现场操作说明](mini-pc-gateway/Windows接线与使用.txt) · [当日较早的联调记录](docs/engineering-handover-log.md#2026-12-06--实验室网关与-node-01-联调)
 
 2026-12-04，已将 `f231343` 的 Vue 前端和 FastAPI 后端部署到华为云。两个入口可直接打开，旧 HTTP 地址会跳转到 HTTPS，证书已配置自动续期。监测面板展示 `MOCK / TEST_ONLY` 演示遥测，三维沙盘在浏览器中独立运行。详见[当日部署与验证记录](docs/engineering-handover-log.md#2026-12-04--公网演示部署与-https)。
 

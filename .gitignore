@@ -26,3 +26,6 @@ __pycache__/
 *.elf
 *.map
 **/*nvs*.bin
+
+# Private fixed radio/MQTT build profile
+field-profile.private.json

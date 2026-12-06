@@ -8,154 +8,113 @@
     content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'"
   /><title>设备与网关管理 · 智哨防灾</title>
   <style>
-    * {
-      box-sizing: border-box;
+    :root {
+      --ink: #172f32;
+      --muted: #526768;
+      --line: #ccd8d6;
+      --accent: #00695c;
+      --paper: #fff;
+      --wash: #f1f5f3;
+      --danger: #9c322e;
+      color-scheme: light;
+      font: 16px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background: var(--wash);
+      accent-color: var(--accent);
     }
-    body {
-      margin: auto;
-      max-width: 1220px;
-      padding: 24px;
-      background: #f3f6f7;
-      color: #163247;
-      font:
-        15px/1.6 system-ui,
-        sans-serif;
+    * { box-sizing: border-box; }
+    body { max-width: 1328px; margin: auto; padding: 0 clamp(16px, 4vw, 56px) 50px; }
+    header, nav, .row, .section-head, .dialog-actions, form { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    header { min-height: 70px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0; }
+    h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.18; letter-spacing: -.04em; margin: 32px 0 22px; }
+    h2 { font-size: 21px; letter-spacing: -.025em; margin: 0 0 16px; }
+    a { color: var(--accent); text-underline-offset: 4px; }
+    header a { font-weight: 650; }
+    .row { gap: 10px; }
+    #who { margin-right: 6px; }
+    nav { gap: 4px; border-bottom: 1px solid var(--line); margin: 18px 0 22px; }
+    nav button { border: 0; border-radius: 0; background: transparent; border-bottom: 3px solid transparent; color: var(--muted); }
+    nav button[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+    section, article, dialog { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 2.5vw, 30px); }
+    article + article { margin-top: 16px; }
+    #login { max-width: 540px; }
+    #signin { display: grid; gap: 14px; }
+    #signin button { justify-self: start; }
+    dialog { color: var(--ink); width: min(520px, calc(100% - 32px)); max-height: 90dvh; overflow: auto; margin: auto; box-shadow: 0 20px 70px #173a3228; }
+    dialog::backdrop { background: #122b2b85; }
+    dialog p, small, th, dt { color: var(--muted); }
+    dialog h2, .section-head h2 { margin: 0; }
+    dialog p { margin: 8px 0 18px; }
+    input, select, button, textarea { font: inherit; color: inherit; background: var(--paper); border: 1px solid #a7bab5; border-radius: 7px; max-width: 100%; min-width: 0; }
+    input:not([type=checkbox]), select, button, textarea { padding: 8px 12px; min-height: 43px; }
+    button { cursor: pointer; font-weight: 550; }
+    button:hover:enabled { background: #e7efec; }
+    button:active:enabled { transform: translateY(1px); }
+    button:disabled { opacity: .55; cursor: default; }
+    button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    button.primary:hover:enabled { background: #05574d; }
+    button.destructive { background: var(--danger); border-color: var(--danger); color: #fff; }
+    button.destructive:hover:enabled { background: #812621; }
+    :focus-visible { outline: 3px solid #277e76; outline-offset: 3px; }
+    label { display: grid; gap: 5px; min-width: 0; }
+    form { align-items: end; }
+    textarea { width: 100%; }
+    .scroll { overflow: auto; margin-top: 16px; }
+    table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
+    td, th { padding: 12px; border-bottom: 1px solid #dde6e2; }
+    th { background: #f5f8f6; font-size: 14px; }
+    td button + button { margin-left: 5px; }
+    .section-head, .dialog-actions { justify-content: space-between; }
+    .section-head small { font-size: 15px; font-weight: 500; margin-left: 5px; }
+    .dialog-actions { justify-content: flex-end; }
+    #issue { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    #issue label:first-child, #issue .checks, #issue .dialog-actions, #issue .form-error { grid-column: 1 / -1; }
+    .checks { display: flex; flex-wrap: wrap; gap: 12px; border: 0; border-top: 1px solid var(--line); padding: 5px 0; margin: 0; }
+    .checks legend { padding: 0 8px 0 0; }
+    .checks label { display: inline-flex; align-items: center; gap: 4px; }
+    .key-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1.6fr) minmax(0,1fr) auto; gap: 9px 20px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }
+    #tokens { margin-top: 18px; }
+    .key-row strong, .key-row small { display: block; overflow-wrap: anywhere; }
+    .key-row small { margin-top: 3px; font-size: 14px; }
+    .key-row code { font: 14px/1.5 ui-monospace, monospace; }
+    .key-state { border-radius: 5px; background: #edf1ef; color: #425755; font-size: 14px; font-weight: 600; padding: 2px 8px; }
+    .key-state.live { color: #075649; background: #deefe8; }
+    .key-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+    .key-actions button { font-size: 14px; background: transparent; border-color: transparent; min-height: 32px; padding: 3px 8px; color: var(--accent); }
+    .key-actions .delete-key { color: var(--danger); }
+    #message, .form-error, #pairingFeedback { overflow-wrap: anywhere; color: #89401e; }
+    #message:empty, .form-error:empty { display: none; }
+    .form-error { margin: 0; }
+    article, #deleteTarget { overflow-wrap: anywhere; }
+    #deleteTarget { font-weight: 650; color: var(--ink); }
+    #pairingWindow input, #pairingWindow form label { width: 100%; }
+    #pairingWindow output { display: block; font: 600 32px/1.4 ui-monospace, monospace; letter-spacing: .12em; color: var(--accent); }
+    #pairingResult { margin-top: 16px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 700px) {
+      header { gap: 6px; }
+      h1 { margin: 24px 0 16px; }
+      nav { gap: 0; }
+      nav button { padding: 8px; }
+      .key-row { grid-template-columns: 1fr auto; gap: 10px; }
+      .key-row > .key-status { grid-column: 2; grid-row: 1; }
+      .key-row > div:not(.key-status) { grid-column: 1 / -1; }
+      .key-row > div:first-child { grid-column: 1; }
+      .key-actions button { min-height: 44px; }
+      form label { width: 100%; }
+      .checks label { width: auto; }
+      #issue { grid-template-columns: 1fr; }
+      #signin button { justify-self: stretch; }
     }
-    header,
-    nav,
-    form,
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    header {
-      justify-content: space-between;
-    }
-    h1 {
-      font-size: clamp(23px, 4vw, 34px);
-    }
-    h2 {
-      font-size: 19px;
-      margin: 0 0 14px;
-    }
-    a {
-      color: #006961;
-    }
-    section,
-    article,
-    dialog {
-      background: white;
-      border: 1px solid #cbdadd;
-      border-radius: 12px;
-      padding: 22px;
-      margin: 16px 0;
-    }
-    dialog {
-      margin: auto;
-      width: min(500px, 95vw);
-    }
-    dialog::backdrop {
-      background: #10273988;
-    }
-    input,
-    select,
-    button,
-    textarea {
-      font: inherit;
-      padding: 8px 12px;
-      border: 1px solid #abbdc5;
-      border-radius: 7px;
-      max-width: 100%;
-      background: white;
-      color: inherit;
-    }
-    button {
-      cursor: pointer;
-    }
-    button.primary,
-    button[aria-current="true"] {
-      background: #006961;
-      color: white;
-      border-color: #006961;
-    }
-    button:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-    label {
-      display: grid;
-      gap: 4px;
-      min-width: 0;
-    }
-    form {
-      align-items: end;
-    }
-    form .checks {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    textarea {
-      width: 100%;
-    }
-    .scroll {
-      overflow: auto;
-    }
-    table {
-      border-collapse: collapse;
-      width: 100%;
-      white-space: nowrap;
-      text-align: left;
-    }
-    td,
-    th {
-      padding: 10px;
-      border-bottom: 1px solid #e2eaeb;
-    }
-    td button {
-      margin: 2px;
-    }
-    small,
-    th {
-      color: #516777;
-    }
-    strong {
-      color: #006961;
-    }
-    #message {
-      color: #973e0a;
-      overflow-wrap: anywhere;
-    }
-    progress {
-      accent-color: #00766b;
-    }
-    article {
-      overflow-wrap: anywhere;
-    }
-    article p {
-      word-spacing: 5px;
-    }
-    [hidden] {
-      display: none !important;
-    }
-    @media (max-width: 600px) {
-      body {
-        padding: 14px;
-      }
-      section,
-      article {
-        padding: 14px;
-      }
-      form label {
-        width: 100%;
-      }
+    @media (prefers-reduced-motion: no-preference) {
+      button, a { transition: background-color .15s, transform .15s; }
+      dialog[open] { animation: appear .15s ease-out; }
+      @keyframes appear { from { opacity: .5; transform: translateY(4px); } }
     }
   </style>
   <header>
-    <a href="/">← 智哨防灾监测大屏</a
-    ><a href="/downloads/zhishao-windows-x64.zip">下载 Windows x64 现场网关</a>
+    <a href="/">← 智哨防灾监测大屏</a>
+    <button type="button" id="download" hidden>下载 Windows x64 现场网关 3.0</button>
   </header>
   <h1>设备与网关管理</h1>
   <p id="message" role="status"></p>
@@ -180,9 +139,9 @@
   <main hidden>
     <div class="row">
       <strong id="who"></strong><a href="/?mode=field">查看现场数据</a
-      ><button id="logout">退出登录</button>
+      ><button id="openPairing" hidden>计算机器码</button><button id="logout">退出登录</button>
     </div>
-    <nav></nav>
+    <nav aria-label="管理功能"></nav>
     <div id="fleet"></div>
     <section id="sites">
       <h2>监测站</h2>
@@ -201,7 +160,14 @@
       <div id="stations"></div>
     </section>
     <section id="keys">
-      <h2>签发网关 API 密钥</h2>
+      <div class="section-head"><h2>网关 API 密钥 <small id="keyCount"></small></h2>
+        <button type="button" id="newKey" class="primary">新增密钥</button>
+      </div>
+      <div id="tokens"></div>
+    </section>
+    <dialog id="issueWindow" aria-labelledby="issueTitle">
+      <h2 id="issueTitle">签发网关 API 密钥</h2>
+      <p id="issueHelp">每台小主机使用独立的网关编号。</p>
       <form method="post" id="issue">
         <label>监测站<select name="site" required></select></label
         ><label
@@ -221,35 +187,35 @@
         ><label hidden
           >本地到期时间<input name="end" type="datetime-local"
         /></label>
-        <div class="checks">
-          <span
+        <fieldset class="checks"><legend>网关权限</legend>
+          <label
             ><input
               type="checkbox"
               name="permissions"
               value="upload"
               checked
-            />上传</span
-          ><span
+            />上传</label
+          ><label
             ><input
               type="checkbox"
               name="permissions"
               value="heartbeat"
               checked
-            />心跳</span
-          ><span
+            />心跳</label
+          ><label
             ><input
               type="checkbox"
               name="permissions"
               value="read"
               checked
-            />读取状态</span
+            />读取状态</label
           >
-        </div>
-        <button class="primary">生成密钥</button>
+        </fieldset>
+        <p class="form-error" id="issueError" role="alert"></p>
+        <div class="dialog-actions"><button type="button" id="cancelIssue">取消</button>
+          <button type="submit" class="primary">生成密钥</button></div>
       </form>
-      <p>首次接入请先登记监测站。每台小主机使用独立网关编号。</p>
-      <div id="tokens"></div>
-    </section>
+    </dialog>
     <section id="users">
       <h2>账号与权限</h2>
       <form method="post" id="account">
@@ -274,17 +240,43 @@
       <div id="events"></div>
     </section>
   </main>
-  <dialog>
-    <h2>请立即保存密钥</h2>
+  <dialog id="deleteWindow" aria-labelledby="deleteTitle" aria-describedby="deleteTarget deleteEffect">
+    <h2 id="deleteTitle">删除网关密钥？</h2>
+    <p id="deleteTarget"></p>
+    <p id="deleteEffect">删除后，使用这把密钥的网关将立即失去上传、心跳和读取状态的权限。已有监测数据和操作日志会保留。</p>
+    <p class="form-error" id="deleteError" role="alert"></p>
+    <div class="dialog-actions"><button type="button" id="cancelDelete" autofocus>取消</button>
+      <button type="button" id="confirmDelete" class="destructive">确认删除</button></div>
+  </dialog>
+  <dialog id="keyWindow" aria-labelledby="keyTitle">
+    <h2 id="keyTitle">请立即保存密钥</h2>
     <p>
       完整配置只显示一次。在 Windows 客户端停止网关后，点击「从剪贴板导入」。
     </p>
-    <textarea readonly rows="6"></textarea>
+    <textarea aria-label="Windows 网关完整配置" readonly rows="6"></textarea>
     <div class="row">
       <button id="copy" class="primary">复制完整配置</button
       ><button id="keyOnly">仅复制密钥</button><button id="close">完成</button>
     </div>
     <p id="copied"></p>
+  </dialog>
+  <dialog id="pairingWindow" aria-labelledby="pairingTitle">
+    <h2 id="pairingTitle">计算设备机器码</h2>
+    <p>从 Windows 网关的「板号 / 标签」列复制板号，也可以输入 ESP32 的 Wi-Fi STA MAC。</p>
+    <form id="pairingForm" method="post">
+      <label>板号或 Wi-Fi STA MAC
+        <input id="boardId" name="hardware" required maxlength="64" autocomplete="off"
+          spellcheck="false" autocapitalize="none" placeholder="N01-xxxxxxxxxxxx" />
+      </label>
+      <button type="submit" class="primary">计算</button>
+      <button type="button" id="closePairing">关闭</button>
+    </form>
+    <div id="pairingResult" hidden>
+      <small id="pairedBoard"></small>
+      <output id="boardCode" aria-label="八位机器码" aria-live="polite"></output>
+      <button id="copyPairing" type="button">复制机器码</button>
+    </div>
+    <div id="pairingFeedback" role="status" aria-live="polite"></div>
   </dialog>
   <script>
     const $ = (s) => document.querySelector(s),
@@ -304,6 +296,7 @@
     let active = "fleet",
       session = sessionStorage.edgeSession || "",
       revision = 0;
+    let openPairingAfterLogin = location.hash === "#pairing";
     const msg = (t) => ($("#message").textContent = t),
       date = (t) => (t ? new Date(t).toLocaleString() : "—");
     function el(tag, text) {
@@ -334,7 +327,13 @@
       $("nav").dataset.role = "";
       $("main").hidden = true;
       $("#login").hidden = false;
-      $("dialog").close();
+      $("#keyWindow").close();
+      $("#issueWindow").close();
+      $("#deleteWindow").close();
+      $("#download").hidden = true;
+      $("#pairingWindow").close();
+      clearPairing();
+      $("#openPairing").hidden = true;
       for (const id of ["fleet", "stations", "tokens", "accounts", "events"])
         $("#" + id).replaceChildren();
       document.querySelectorAll("form").forEach((f) => f.reset());
@@ -397,12 +396,110 @@
         Token: k.key,
       });
       $("#copied").textContent = "";
-      $("dialog").showModal();
+      $("#keyWindow").showModal();
     }
-    $("dialog").onclose = () => {
+    $("#download").onclick = () => run(async () => {
+      const saved = session;
+      const r = await fetch("/api/v1/edge/downloads/windows-x64", {
+        headers: { Authorization: "Bearer " + saved }, cache: "no-store",
+      });
+      if (!r.ok) {
+        if (r.status === 401 && saved === session) reset();
+        throw Error("下载失败，请确认已使用管理员账号登录后重试。");
+      }
+      const blob = await r.blob();
+      if (saved !== session) return;
+      const url = URL.createObjectURL(blob);
+      const link = el("a");
+      link.href = url;
+      link.download = "zhishao-field-3.0-windows-x64.zip";
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }, $("#download"));
+    $("#newKey").onclick = () => {
+      const form = $("#issue");
+      form.reset();
+      form.elements.end.required = false;
+      form.elements.end.parentElement.hidden = true;
+      $("#issueError").textContent = "";
+      const hasSite = form.elements.site.options.length > 0;
+      $("#issueHelp").textContent = hasSite ? "每台小主机使用独立的网关编号。" : "请先在「监测站」登记站点，再回来签发密钥。";
+      form.querySelector("[type=submit]").disabled = !hasSite;
+      $("#issueWindow").showModal();
+    };
+    $("#cancelIssue").onclick = () => $("#issueWindow").close();
+    $("#cancelDelete").onclick = () => $("#deleteWindow").close();
+    function confirmDelete(k) {
+      $("#deleteTarget").textContent = `${k.name || k.gateway} · ${k.id}`;
+      $("#deleteError").textContent = "";
+      $("#deleteWindow").dataset.id = k.id;
+      $("#deleteWindow").showModal();
+    }
+    $("#confirmDelete").onclick = () => run(async () => {
+      try {
+        await api(`keys/${$("#deleteWindow").dataset.id}/delete`, {});
+      } catch (e) {
+        if ($("#deleteWindow").open) $("#deleteError").textContent = e.message;
+        else msg(e.message);
+        return;
+      }
+      $("#deleteWindow").close();
+      await refresh();
+      msg("密钥已删除，网关权限已撤销。");
+      $("#newKey").focus();
+    }, $("#confirmDelete"));
+    $("#keyWindow").onclose = () => {
       $("textarea").value = "";
     };
-    $("#close").onclick = () => $("dialog").close();
+    $("#close").onclick = () => $("#keyWindow").close();
+    let pairingRequest = 0;
+    function clearPairing() {
+      pairingRequest++;
+      $("#boardCode").textContent = "";
+      $("#pairedBoard").textContent = "";
+      $("#pairingFeedback").textContent = "";
+      $("#pairingResult").hidden = true;
+      $("#pairingForm button[type=submit]").disabled = false;
+    }
+    $("#openPairing").onclick = () => {
+      clearPairing();
+      $("#pairingForm").reset();
+      $("#pairingWindow").showModal();
+      $("#boardId").focus();
+    };
+    $("#closePairing").onclick = () => $("#pairingWindow").close();
+    $("#pairingWindow").onclose = clearPairing;
+    $("#boardId").oninput = clearPairing;
+    $("#copyPairing").onclick = async () => {
+      const id = pairingRequest;
+      try {
+        await navigator.clipboard.writeText($("#boardCode").textContent);
+        if (id === pairingRequest) $("#pairingFeedback").textContent = "已复制";
+      } catch {
+        if (id === pairingRequest) $("#pairingFeedback").textContent = "请选中上方八位数字并手动复制";
+      }
+    };
+    $("#pairingForm").onsubmit = async (event) => {
+      event.preventDefault();
+      clearPairing();
+      const id = pairingRequest;
+      const button = $("#pairingForm button[type=submit]");
+      button.disabled = true;
+      try {
+        const result = await api("pairing-code", {hardware: $("#boardId").value.trim()});
+        if (id !== pairingRequest || !$("#pairingWindow").open) return;
+        $("#pairedBoard").textContent = result.hardware;
+        $("#pairingResult").hidden = false;
+        $("#boardCode").textContent = result.code;
+      } catch (e) {
+        if (id === pairingRequest) $("#pairingFeedback").textContent = e.message;
+        else if (!session) msg("请重新登录");
+      } finally {
+        if (id === pairingRequest) button.disabled = false;
+      }
+    };
     for (const id of ["copy", "keyOnly"])
       $("#" + id).onclick = async () => {
         try {
@@ -425,6 +522,41 @@
       const r = await api(`keys/${k.id}/${action}`, {});
       if (r.key) reveal(r);
       await refresh();
+    }
+    function showKeys(keys) {
+      const list = $("#tokens");
+      list.replaceChildren();
+      $("#keyCount").textContent = `${keys.length} 把`;
+      if (!keys.length) list.append(el("p", "暂无密钥，点击「新增密钥」签发第一把。"));
+      const permissions = {upload: "上传", heartbeat: "心跳", read: "读取状态"};
+      for (const k of keys) {
+        const row = el("div"), name = el("div"), owner = el("div"), access = el("div"), status = el("div"), actions = el("div");
+        row.className = "key-row";
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", k.name || k.gateway);
+        const id = el("small");
+        id.append(el("code", k.id));
+        name.append(el("strong", k.name || "旧版密钥"), id);
+        owner.append(el("strong", k.gateway), el("small", `站点　${k.site || "未绑定"}`), el("small", `负责人　${k.owner || "—"}`));
+        const rights = (k.permissions || "").split(",").filter(Boolean).map(p => permissions[p] || p).join("、");
+        access.append(el("small", rights || "全部权限"), el("small", k.expires ? `${date(k.expires)} 到期` : "永久有效"));
+        const state = k.revoked ? "已撤销" : k.expires && Date.parse(k.expires) <= Date.now() ? "已过期" : k.enabled ? "启用" : "停用";
+        const badge = el("span", state);
+        badge.className = "key-state" + (state === "启用" ? " live" : "");
+        status.className = "key-status";
+        status.append(badge);
+        actions.className = "key-actions";
+        if (!k.revoked) {
+          actions.append(button("轮换", () => change(k, "rotate")),
+            button(k.enabled ? "停用" : "启用", () => change(k, k.enabled ? "disable" : "enable")),
+            button("撤销", () => change(k, "revoke")));
+        }
+        const remove = button("删除密钥", () => confirmDelete(k));
+        remove.className = "delete-key";
+        actions.append(remove);
+        row.append(name, owner, access, status, actions);
+        list.append(row);
+      }
     }
     function fleet(list) {
       const box = $("#fleet");
@@ -496,6 +628,13 @@
           : d.role === "guest"
             ? []
             : ["fleet", "sites"];
+      $("#openPairing").hidden = !admin;
+      $("#download").hidden = !admin;
+      if (!admin && $("#pairingWindow").open) $("#pairingWindow").close();
+      if (admin && openPairingAfterLogin) {
+        openPairingAfterLogin = false;
+        $("#openPairing").click();
+      }
       if ($("nav").dataset.role !== d.role) {
         $("nav").dataset.role = d.role;
         $("nav").replaceChildren(
@@ -527,39 +666,7 @@
         $("#issue [name=site]"),
         d.sites.map((x) => [x.site, x.name + " · " + x.site]),
       );
-      table(
-        $("#tokens"),
-        [
-          "名称 / 编号",
-          "网关 / 站点",
-          "负责人",
-          "权限",
-          "到期",
-          "状态",
-          "操作",
-        ],
-        d.keys.map((k) => [
-          `${k.name || "旧版"} · ${k.id}`,
-          `${k.gateway} / ${k.site || "未绑定"}`,
-          k.owner,
-          k.permissions || "全部",
-          k.expires ? date(k.expires) : "永久",
-          k.revoked
-            ? "已撤销"
-            : Date.parse(k.expires) <= Date.now()
-              ? "已过期"
-              : k.enabled
-                ? "启用"
-                : "停用",
-          k.revoked
-            ? ""
-            : [
-                ["轮换", "rotate"],
-                k.enabled ? ["停用", "disable"] : ["启用", "enable"],
-                ["撤销", "revoke"],
-              ].map(([t, a]) => button(t, () => change(k, a))),
-        ]),
-      );
+      showKeys(d.keys);
       table(
         $("#accounts"),
         ["账号", "角色", "状态", ""],
@@ -576,10 +683,12 @@
         d.audit.map((x) => [date(x.at), x.actor, x.action, x.target]),
       );
     }
-    $("#issue [name=days]").onchange = (e) =>
-      ($("#issue [name=end]").parentElement.hidden =
-        e.target.value !== "custom");
-    for (const f of document.forms)
+    $("#issue [name=days]").onchange = (e) => {
+      const input = $("#issue [name=end]");
+      input.required = e.target.value === "custom";
+      input.parentElement.hidden = !input.required;
+    };
+    for (const f of document.querySelectorAll("#signin, #account, #station, #issue"))
       f.onsubmit = (e) => {
         e.preventDefault();
         run(async () => {
@@ -600,18 +709,30 @@
               break;
             case "issue":
               b.permissions = fd.getAll("permissions");
+              if (!b.permissions.length) {
+                $("#issueError").textContent = "请至少选择一项网关权限。";
+                return;
+              }
               b.expires =
                 b.days === "custom"
                   ? new Date(b.end).toISOString()
                   : +b.days
                     ? new Date(Date.now() + 86400000 * b.days).toISOString()
                     : null;
-              reveal(await api("keys", b));
+              try {
+                const key = await api("keys", b);
+                $("#issueWindow").close();
+                reveal(key);
+              } catch (e) {
+                if ($("#issueWindow").open) $("#issueError").textContent = e.message;
+                else msg(e.message);
+                return;
+              }
               break;
           }
           await refresh();
           msg("操作成功");
-        }, f.querySelector("button"));
+        }, f.querySelector("button[type=submit]") || f.querySelector("button"));
       };
     $("#logout").onclick = () =>
       run(async () => {

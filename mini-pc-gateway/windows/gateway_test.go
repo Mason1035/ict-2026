@@ -17,6 +17,15 @@ import (
 	bolt "go.etcd.io/bbolt"
 )
 
+// Synthetic factory inputs, including a label with a leading zero.
+var testFleet = fieldCredentials{"bench", "local-only", "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"}
+
+const testHW = "N01-02aabbcc0006"
+const testID = "NODE-01-REAL-TEST"
+const testClient = testHW + ".67dfb2130dc9751f115b8858286727d5." + testID
+const testCode = "01090545"
+const testKey = "physical-one|" + testHW + "|" + testID
+
 type localConn struct{ net.Conn }
 
 func (localConn) LocalAddr() net.Addr {
@@ -32,19 +41,22 @@ func TestOfflineRestartReceipts(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := gateway{db: db, wake: make(chan struct{}, 1)}
-	a := newAdmissions(db)
+	a := newAdmissions(db, testFleet)
 	g.admissions = a
-	c := &mqtt.Client{ID: "NODE-01-REAL-TEST", Net: mqtt.ClientConnection{Conn: localConn{}}}
+	c := &mqtt.Client{ID: testClient, Net: mqtt.ClientConnection{Conn: localConn{}}}
 	a.updatePeers([]peer{{"physical-one", "192.168.5.1", "192.168.5.8"}})
-	if !a.connect(c) {
-		t.Fatal("hotspot binding")
+	if a.connect(c) {
+		t.Fatal("unpaired MQTT connection accepted")
 	}
 	packet := packets.Packet{TopicName: topic, Payload: probePayload}
 	if _, err = g.OnPublish(c, packet); err == nil {
 		t.Fatal("pending device allowed")
 	}
-	if err = a.decide("physical-one|NODE-01-REAL-TEST", "approved"); err != nil {
+	if err = a.decide(testKey, "approved", testCode); err != nil {
 		t.Fatal(err)
+	}
+	if !a.connect(c) {
+		t.Fatal("paired node could not connect")
 	}
 	if _, err = g.OnPublish(c, packet); err != nil {
 		t.Fatal(err)
@@ -127,3 +139,49 @@ func TestProbeReceipt(t *testing.T) {
 type roundTripFunc func(*http.Request) (*http.Response, error)
 
 func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestLabelsAndSignedClient(t *testing.T) {
+	if !testFleet.codeMatches(testHW, testCode) {
+		t.Fatal("invalid factory vector")
+	}
+	for _, code := range []string{"1090545", " 01090545", "０１０９０５４５", "82015355"} {
+		if testFleet.codeMatches(testHW, code) {
+			t.Fatal("accepted incorrect label format or another board's code")
+		}
+	}
+	for _, id := range []string{testHW, testClient + "X", testID, "N01-02aabbcc0001.67dfb2130dc9751f115b8858286727d5." + testID} {
+		if _, _, ok := testFleet.deviceFromClient(id); ok {
+			t.Fatal("accepted unsigned or altered ID")
+		}
+	}
+}
+
+func TestUpgradePairingAndRetry(t *testing.T) {
+	db, err := openStore(filepath.Join(t.TempDir(), "spool.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	old := device{Key: "physical-one|" + testID, Peer: "physical-one", Client: testID, Decision: "approved"}
+	err = db.Update(func(tx *bolt.Tx) error {
+		b, _ := json.Marshal(old)
+		return tx.Bucket(deviceBucket).Put([]byte(old.Key), b)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := newAdmissions(db, testFleet)
+	a.updatePeers([]peer{{"physical-one", "192.168.5.1", "192.168.5.8"}})
+	c := &mqtt.Client{ID: testClient, Net: mqtt.ClientConnection{Conn: localConn{}}}
+	if a.connect(c) || a.allowed(c, topic) || a.decide(old.Key, "approved", testCode) == nil {
+		t.Fatal("legacy approval bypass")
+	}
+	for i := 0; i < 5; i++ {
+		if a.decide(testKey, "approved", "") == nil {
+			t.Fatal("approval without code")
+		}
+	}
+	if a.connect(c) || a.decide(testKey, "approved", testCode) == nil {
+		t.Fatal("reconnect bypassed the cooldown")
+	}
+}

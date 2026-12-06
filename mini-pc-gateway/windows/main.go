@@ -1,7 +1,6 @@
 package main
 
 import (
-	"bufio"
 	"bytes"
 	"context"
 	"crypto/subtle"
@@ -34,7 +33,7 @@ const maxPayload = 16 * 1024
 
 var pending, history, rejected = []byte("pending"), []byte("uploaded"), []byte("rejected")
 
-type config struct{ User, Password, Token, Server, Gateway, Site string }
+type config struct{ Token, Server, Gateway, Site string }
 type envelope struct {
 	Topic    string          `json:"topic"`
 	Received string          `json:"edge_received_at"`
@@ -56,29 +55,15 @@ func readSecret(label string) (string, error) {
 	return string(b), err
 }
 func configure(path string) error {
-	fmt.Println("请填写 ESP32 已配置的 MQTT 发布账号，以及这台网关的华为云接入密钥。")
-	fmt.Print("MQTT 用户名 [node01-stage23-test-pub]: ")
-	user, err := bufio.NewReader(os.Stdin).ReadString('\n')
-	if err != nil {
-		return err
-	}
-	user = strings.TrimSpace(user)
-	if user == "" {
-		user = "node01-stage23-test-pub"
-	}
-	password, err := readSecret("MQTT 密码（隐藏输入）: ")
-	if err != nil {
-		return err
-	}
 	token, err := readSecret("云端接入密钥（隐藏输入）: ")
 	if err != nil {
 		return err
 	}
 	token = strings.TrimSpace(token)
-	if password == "" || len(token) < 32 || strings.ContainsAny(token, " \r\n\t") {
-		return errors.New("MQTT 密码或云端密钥无效")
+	if len(token) < 32 || strings.ContainsAny(token, " \r\n\t") {
+		return errors.New("云端密钥无效")
 	}
-	data, _ := json.Marshal(config{User: user, Password: password, Token: token})
+	data, _ := json.Marshal(config{Token: token})
 	sealed, err := protect(data)
 	if err != nil {
 		return err
@@ -112,8 +97,8 @@ func (g *gateway) Provides(k byte) bool {
 	return k == mqtt.OnConnectAuthenticate || k == mqtt.OnACLCheck || k == mqtt.OnPublish || k == mqtt.OnDisconnect
 }
 func (g *gateway) OnConnectAuthenticate(c *mqtt.Client, p packets.Packet) bool {
-	u := subtle.ConstantTimeCompare(p.Connect.Username, []byte(g.cfg.User))
-	s := subtle.ConstantTimeCompare(p.Connect.Password, []byte(g.cfg.Password))
+	u := subtle.ConstantTimeCompare(p.Connect.Username, []byte(g.admissions.credentials.user))
+	s := subtle.ConstantTimeCompare(p.Connect.Password, []byte(g.admissions.credentials.password))
 	return u&s == 1 && !p.Connect.WillFlag && g.admissions.connect(c)
 }
 func (g *gateway) OnDisconnect(c *mqtt.Client, _ error, _ bool) { g.admissions.disconnect(c) }
@@ -323,7 +308,10 @@ func raw(v *int) string {
 	}
 	return fmt.Sprint(*v)
 }
-func start(ctx context.Context, c config, dataDir, addr, url string, client *http.Client, control controls) error {
+func start(ctx context.Context, c config, dataDir, addr, url string, client *http.Client, control controls, credentials fieldCredentials) error {
+	if !credentials.ready() {
+		return errors.New("接收器缺少固定现场配置，请安装与固件匹配的构建")
+	}
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	db, err := openStore(filepath.Join(dataDir, "telemetry.db"))
@@ -339,7 +327,7 @@ func start(ctx context.Context, c config, dataDir, addr, url string, client *htt
 			return err
 		}
 	}
-	g := &gateway{cfg: c, db: db, wake: make(chan struct{}, 1), admissions: newAdmissions(db)}
+	g := &gateway{cfg: c, db: db, wake: make(chan struct{}, 1), admissions: newAdmissions(db, credentials)}
 	caps := mqtt.NewDefaultServerCapabilities()
 	caps.MaximumPacketSize = 24 * 1024
 	caps.MaximumClients = 8
@@ -427,7 +415,7 @@ func run() error {
 	if len(os.Args) < 2 || os.Args[1] != "field" {
 		return errors.New("请从智哨现场网关桌面程序启动热点和设备管理")
 	}
-	return start(ctx, cfg, dir, "0.0.0.0:1883", baseURL+"telemetry", client, controls{os.Stdin, os.Stdout})
+	return start(ctx, cfg, dir, "0.0.0.0:1883", baseURL+"telemetry", client, controls{os.Stdin, os.Stdout}, fleet)
 }
 func main() {
 	if err := run(); err != nil {

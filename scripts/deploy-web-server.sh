@@ -124,10 +124,11 @@ with tempfile.TemporaryDirectory() as folder:
     make_app(path,secrets.token_urlsafe(32))
     FieldStore(path).initialize()
 PY
-if [[ -f "$edge/zhishao-windows-x64.zip" ]]; then
-    "$python" -m zipfile -t "$edge/zhishao-windows-x64.zip"
+package=zhishao-field-3.0-windows-x64.zip
+if [[ -f "$edge/$package" ]]; then
+    "$python" -m zipfile -t "$edge/$package"
 else
-    test -s /opt/ict-windows-edge/zhishao-windows-x64.zip
+    test -s "/opt/ict-windows-edge/$package"
 fi
 if [[ "$mode" == --check ]]; then
     printf '检查通过：云端候选版首页和后端均可用。\n'

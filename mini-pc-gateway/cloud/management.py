@@ -5,10 +5,14 @@ import time
 import hashlib
 import hmac
 import json
+import os
+import re
 import secrets
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 from fastapi import HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
 from field_keys import LABEL, now
 
 SCHEMA = """
@@ -25,6 +29,7 @@ INSERT OR IGNORE INTO gateways(gateway) SELECT DISTINCT gateway FROM keys;
 """
 PERMS = ["upload", "heartbeat", "read"]
 ROLES = ["admin", "member", "ops", "guest"]
+WINDOWS_PACKAGE = Path(__file__).with_name("zhishao-field-3.0-windows-x64.zip")
 
 
 def check(condition, detail="参数无效", code=422):
@@ -200,6 +205,52 @@ def register(app, field, admin, prefix):
             )
         return {"ok": True}
 
+    @app.get(prefix + "/downloads/windows-x64")
+    def download_windows(request: Request):
+        with field.connection() as db:
+            identity(db, request, ["admin"])
+        check(WINDOWS_PACKAGE.is_file(), "现场网关安装包暂不可用", 503)
+        return FileResponse(
+            WINDOWS_PACKAGE,
+            media_type="application/zip",
+            filename=WINDOWS_PACKAGE.name,
+            headers={"Cache-Control": "private, no-store"},
+        )
+
+    @app.post(prefix + "/pairing-code")
+    def pairing_code(request: Request, body: dict):
+        with field.connection() as db:
+            actor, _ = identity(db, request, ["admin"])
+            value = body.get("hardware")
+            check(
+                isinstance(value, str) and len(value) <= 64,
+                "请输入 ESP32 板号或 Wi-Fi STA MAC",
+            )
+            mac = value.strip().lower().removeprefix("n01-")
+            check(
+                re.fullmatch(
+                    r"[0-9a-f]{12}|(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|(?:[0-9a-f]{2}-){5}[0-9a-f]{2}",
+                    mac,
+                ),
+                "请核对板号，示例格式为 N01- 后接 12 位十六进制字符",
+            )
+            hardware = "N01-" + mac.replace(":", "").replace("-", "")
+            key = os.environ.get("EDGE_FIELD_PAIRING_KEY", "")
+            check(
+                re.fullmatch(r"[0-9a-fA-F]{64}", key),
+                "此服务器尚未配置现场配对密钥",
+                503,
+            )
+            signature = hmac.digest(
+                bytes.fromhex(key), ("label-v1/" + hardware).encode("ascii"), "sha256"
+            )
+            code = int.from_bytes(signature[:4], "big") % 100_000_000
+            audit(db, actor, "查询机器码", hardware)
+        return JSONResponse(
+            {"hardware": hardware, "code": f"{code:08d}"},
+            headers={"Cache-Control": "no-store"},
+        )
+
     @app.post(prefix + "/users")
     def account(request: Request, body: dict):
         with field.connection() as db:
@@ -287,6 +338,11 @@ def register(app, field, admin, prefix):
             actor, _ = identity(db, request, ["admin"])
             row = next((k for k in key_list(db) if k["id"] == kid), None)
             check(row, "密钥不存在", 404)
+            if action == "delete":
+                db.execute("DELETE FROM keys WHERE id=?", (kid,))
+                db.execute("DELETE FROM policy WHERE id=?", (kid,))
+                audit(db, actor, "删除密钥", kid)
+                return {"deleted": True}
             check(action in ("revoke", "rotate", "enable", "disable"))
             check(not row["revoked"] or action == "revoke", "已撤销", 409)
             audit(db, actor, action, kid)

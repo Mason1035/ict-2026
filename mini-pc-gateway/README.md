@@ -2,19 +2,40 @@
 
 现场使用说明见 `Windows接线与使用.txt`。Windows 10/11 x64 客户端使用 WinForms 和 WinRT WiFiDirectAdvertisementPublisher 建立自主热点，WiFiDirectConnectionListener 维护终端和 IP 对。Go broker 通过桌面程序私有的标准输入输出获取无线身份和审批，bbolt 持久化权限及断网队列。编译后 `ZhishaoField.exe` 与 `ZhishaoGateway.exe` 需在同一目录，正常入口为前者。
 
+## 现场配对版 3.0
+
+配套固件为 `0.3.0-field-pairing`。板号取 Wi-Fi STA MAC，云端遥测继续使用已配置的设备编号。Windows 授权绑定无线终端、板号和遥测编号。设备首次尝试 MQTT 登录时列为待配对。网关在协议层拒绝未配对设备的 CONNECT，输入该板的八位机器码后才允许建立会话、接收遥测。热点和 MQTT 凭据由同一份私有配置生成。安装、升级与撤销见 [现场使用说明](Windows接线与使用.txt)。
+
 ## 构建
+
+在仓库根目录用 Python 3 生成构建输入。团队现有批次应使用同一份私有 JSON。仅为全新批次生成配置时在命令末尾添加 `--create`。把配置文件保存在仓库外，通过私密渠道交给负责构建或制签的成员。
+
+```sh
+python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.private.json
+```
+
+每块板从串口 `FIELD_DEVICE hardware=N01-…` 或 USB 读取 Wi-Fi STA MAC 后，在管理员电脑生成标签。`--label` 可接受完整板号或带冒号的 MAC，输出板号和包括前导零的八位码。配对码不随 MQTT 或云端心跳发送。共用凭据会编译进交付的二进制，有权获取固件或安装包的人员可以提取内置材料。
+
+```sh
+python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.private.json --label <STA_MAC>
+```
 
 - `hotspot/` 使用 .NET 10 SDK，运行 `dotnet publish FieldGateway.csproj -c Release -r win-x64 --self-contained true`。项目已设置 Windows targeting 和单文件发布。桌面 GUI 自带运行时。
 - `windows/` 使用 `go.mod` 记录的工具链，执行 `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ZhishaoGateway.exe .`。同目录 `go test -race ./...` 验证落盘、审批和回执。`launchers/install.ps1` 安装 GUI、接收程序、桌面快捷方式及无线防火墙规则。
-- `firmware/hotspot-dhcp.patch` 针对项目 live Wi-Fi/MQTT 路径，预设可选 DHCP 网关别名；旧版固定 URI 仍受支持。板端基线为 Mason1035/ict-2026@f23134349511cbbaf44a11b79f7980e481175185。
+- 在完整 `firmware/node01/` 工程中用 ESP-IDF 5.5.3 构建现场镜像，命令见[固件文档](../firmware/node01/README.md)。历史热点补丁面向旧 Atlas 固件，现场版已经内置 DHCP 发现。
 
 ## 云端维护
+
+管理员可打开 [计算设备机器码](https://123.249.30.2/gateway-keys#pairing)，粘贴 Windows 网关的「板号 / 标签」或 Wi-Fi STA MAC，复制八位数字用于现场配对。服务器通过现有服务的 `/etc/ict-windows-edge.env` 读取 `EDGE_FIELD_PAIRING_KEY`，其值须与所用批次私有构建配置的 `pairing` 字段一致。权限沿用 root 专用的 0600 环境文件。缺少配置时，计算接口返回 503。审计记录保留查询人、板号和时间。
 
 `https://123.249.30.2/gateway-keys` 提供管理员登录、列出、签发和撤销。管理凭据 `EDGE_ADMIN` 与兼容旧版的 `EDGE_TOKEN` 分开，存放在服务器 `/etc/ict-windows-edge.env`。网页明文显示新密钥一次，服务端只存随机密钥的 SHA-256 摘要。网页使用 8 小时会话，令牌保存在当前标签页 sessionStorage，退出或修改账号即失效。新密钥的遥测按网关编号分区，同一网关可同时有多个有效密钥用于轮换。
 
 | 方法与路由 | 范围与用途 |
 | --- | --- |
-| GET /gateway-keys | 管理页面 |
+| GET /gateway-keys | 管理页面。进入「API 密钥」后点击「新增密钥」打开签发表单 |
+| GET /api/v1/edge/downloads/windows-x64 | 管理员下载 3.0 Windows x64 安装包 |
+| POST /api/v1/edge/keys/{id}/delete | 管理员永久删除密钥及其授权，保留监测数据和操作日志 |
+| POST /api/v1/edge/pairing-code | 仅管理员。JSON 字段 `hardware` 接受板号或 STA MAC，响应 `hardware` 和八位字符串 `code` |
 | GET、POST /api/v1/edge/keys | 管理员列出或签发，POST JSON 含 gateway、site、name、owner、permissions、expires |
 | DELETE /api/v1/edge/keys/{id} | 管理员撤销 |
 | POST /api/v1/edge/telemetry | 网关 Bearer 密钥；topic、edge_received_at、payload；payload 遵循 zhifang.telemetry.v2，主题必须与站点和设备匹配 |
@@ -30,7 +51,7 @@
 
 管理员管理全部站点、账号、公开范围和密钥。项目成员可登记和改名，现场运维可查看全部内部监测站和设备。访客只看公开内容。站点默认内部可见，公开后展示通过本站绑定密钥上传的记录，包括设置公开前已绑定的记录。旧版无站点密钥兼容原接口，建议在网页重新签发绑定密钥。软件自检进入隔离库，带 REAL_REPLAY 标记的回放排除在现场视图之外。旧 EDGE_TOKEN 独立实验库仍通过原 status 查询。
 
-在 Mac 使用仓库根目录 `./deploy-web.command --check` 验证候选版本，`./deploy-web.command` 发布网站和网关 API。脚本使用已有 SSH 别名 zhishao-fangzai。更新安装包时，将下述文件打成 `cloud/zhishao-windows-x64.zip`，文件放在压缩包根目录。首次部署需要此包，后续缺省沿用服务器版本。
+在 Mac 使用仓库根目录 `./deploy-web.command --check` 验证候选版本，`./deploy-web.command` 发布网站和网关 API。脚本使用已有 SSH 别名 zhishao-fangzai。更新安装包时，将下述文件打成 `cloud/zhishao-field-3.0-windows-x64.zip`，文件放在压缩包根目录。首次部署需要此包，后续缺省沿用服务器版本。
 
 - 两个编译后的 exe、`windows/launchers/` 中的安装 cmd 与两个 ps1。
 - `Windows接线与使用.txt` 和 `THIRD-PARTY-NOTICES.txt`。

@@ -1,6 +1,18 @@
 # NODE-01 V0.1 集成固件
 
-## 当前状态（2026-12-03：`0.2.7-sandisk-1mhz-auditfix` + 256 KiB 黑匣子 + 乒乓 A/B OTA 实机闭环通过）
+## Windows 小主机现场配对版（2026-12-06）
+
+`0.3.0-field-pairing` 供 ESP32-S3 N8R8 搭配 Windows 网关 3.0 使用。先在仓库根运行[私有现场配置生成器](../../mini-pc-gateway/README.md#构建)，再在 `firmware/node01` 的 ESP-IDF 5.5.3 环境中构建。此配置复用实时采集、SD、黑匣子和 A/B OTA，最后一项选择现场网络。
+
+```sh
+idf.py -B build-field -DSDKCONFIG="build-field/sdkconfig" -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;config/live-mqtt-r4-fix.defaults;config/reliability-coredump.defaults;config/reliability-ota.defaults;config/windows-field.defaults" build
+```
+
+固件自动扫描固定热点，用 DHCP 网关地址连接 TCP 1883。离线热点若省略默认路由，固件会使用同一租约的 DHCP 服务器地址。每块板沿用原 NVS 的 `site`、`device` 和持久化启动计数器，未配置遥测设备编号时使用板号。`FIELD_DEVICE` 输出可用于制签的板号。`IDENTITY_BLOCKED` 表示仅可发现和配对，需按既有身份分配流程修复计数器后重新启动，避免遥测标识重复。在目标板使用原 A/B 分区与保留 NVS 的升级流程。实板验收需检查热点晚启动、断线恢复、断电重连和第一条带正确设备号的云端记录。[Windows 安装及配对步骤](../../mini-pc-gateway/Windows接线与使用.txt)
+
+升级时若串口为 `OTA_BOOT ... state=PENDING_VERIFY`，本版先检查 NVS 中的设备标识和启动计数器，以及两路 IMU 和土壤采集状态，再允许启动无线网络。自启动验证开始约 45 秒内，Wi-Fi、MQTT 和至少一次本地遥测入队均须就绪；第一次输入机器码也占用这段时间。随后需连续稳定 30 秒才能转为 `VALID`。现场遇到回滚时记录 `OTA_ROLLBACK reason=...`。已处于 `VALID` 的设备可以等待操作员完成配对。
+
+## 上一实板基线（2026-12-03：`0.2.7-sandisk-1mhz-auditfix` + 256 KiB 黑匣子 + 乒乓 A/B OTA 实机闭环通过）
 
 - **当前板端运行基线（`ota_1 = VALID`）**：`build_full`（组合 `sdkconfig.defaults;config/live-mqtt-r4-fix.defaults;config/reliability-coredump.defaults;config/reliability-ota.defaults`，BIN `931,600 B`，SHA-256 `f2a3fb2ab8e9afcbcc32dbacdd91f37d05873ce425260788bdf0dbc237944eaa`，ELF SHA-256 `16a9e9f7ba9bbe95cb4581703a658b8f6793dfb6713ccc31a8b7c6633be443fb`）。完整实机哈希与阶段日志索引见 [2026-12-02-node01-reliability-atlas-e2e](../../docs/devlog/李青原/evidence/2026-12-02-node01-reliability-atlas-e2e/README.md)。
 - **在 `0.2.6` 基础上合入并完成实机验证的能力（`8c6bff0`、`af2405b`）**：

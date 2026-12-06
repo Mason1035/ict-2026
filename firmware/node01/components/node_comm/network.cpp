@@ -6,6 +6,9 @@
 #include "nvs.h"
 #include "nvs_flash.h"
 #include <cstring>
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+#include "field_credentials.generated.hpp"
+#endif
 
 namespace node::comm {
 namespace { constexpr const char* tag = "node_comm"; }
@@ -31,6 +34,11 @@ esp_err_t Network::start() {
     start_called_ = true;
     auto e = nvs_flash_init(); // Never erase NVS on initialization errors.
     if (e != ESP_OK) return e;
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    static_assert(sizeof(field_profile::ssid) <= sizeof(ssid_) && sizeof(field_profile::wifi) <= sizeof(psk_));
+    std::memcpy(ssid_, field_profile::ssid, sizeof(field_profile::ssid));
+    std::memcpy(psk_, field_profile::wifi, sizeof(field_profile::wifi));
+#else
     nvs_handle_t settings = 0;
 #ifdef CONFIG_NODE01_REAL_TEST_ONLY
     e = nvs_open("node01_realtest", NVS_READONLY, &settings);
@@ -72,6 +80,7 @@ esp_err_t Network::start() {
 #endif
     nvs_close(settings);
     if (e != ESP_OK) return e;
+#endif
     const auto ssid_length = std::strlen(ssid_), psk_length = std::strlen(psk_);
 #ifdef CONFIG_NODE01_MQTT_ONLY
     if (psk_length < 8) return ESP_ERR_INVALID_ARG;
@@ -99,6 +108,11 @@ esp_err_t Network::start() {
     if (e == ESP_OK) e = esp_event_handler_instance_register(IP_EVENT, ESP_EVENT_ANY_ID, wifi_event, this, &ip_handler_);
     if (e != ESP_OK) return fail(e);
     wifi_config_t wifi{};
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    wifi.sta.scan_method = WIFI_ALL_CHANNEL_SCAN;
+    wifi.sta.sort_method = WIFI_CONNECT_AP_BY_SIGNAL;
+    wifi.sta.failure_retry_cnt = 1;
+#endif
     wifi.sta.threshold.authmode = psk_length == 0 ? WIFI_AUTH_OPEN : WIFI_AUTH_WPA2_PSK;
     std::memcpy(wifi.sta.ssid, ssid_, ssid_length);
     std::memcpy(wifi.sta.password, psk_, psk_length);

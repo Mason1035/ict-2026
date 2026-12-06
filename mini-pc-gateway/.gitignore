@@ -6,3 +6,5 @@ hotspot/obj/
 *.sqlite3*
 *.config
 .env*
+/windows/field_credentials_generated.go
+/hotspot/FieldCredentials.g.cs

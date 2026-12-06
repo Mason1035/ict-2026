@@ -5,6 +5,7 @@ cd -- "$(dirname -- "$0")"
 base=/opt/ict-windows-edge
 site=/etc/nginx/sites-available/ict-2026-demo
 unit=ict-windows-edge.service
+package=zhishao-field-3.0-windows-x64.zip
 exec 9>/run/ict-windows-edge-install.lock
 flock -w 30 9
 platform=$(readlink -f /opt/ict-2026/current)
@@ -13,7 +14,7 @@ test -f "$platform/edge_intake/__init__.py"
 install -d -m 0755 "$base"
 backup=$(mktemp -d /var/backups/ict-edge-XXXXXXXX)
 cp -p "$site" "$backup/site"
-for name in gateway_api.py management.py field_keys.py keys.html nginx-edge.conf platform zhishao-windows-x64.zip; do
+for name in gateway_api.py management.py field_keys.py keys.html nginx-edge.conf platform "$package"; do
     if [[ -e "$base/$name" ]]; then cp -a "$base/$name" "$backup/"; fi
 done
 if [[ -f "/etc/systemd/system/$unit" ]]; then cp -p "/etc/systemd/system/$unit" "$backup/$unit"; fi
@@ -26,7 +27,7 @@ rollback() {
     cp -p "$backup/site" "$site"
     systemctl stop "$unit"
     if [[ $was_enabled == 0 ]]; then systemctl disable "$unit"; fi
-    for name in gateway_api.py management.py field_keys.py keys.html nginx-edge.conf platform zhishao-windows-x64.zip; do
+    for name in gateway_api.py management.py field_keys.py keys.html nginx-edge.conf platform "$package"; do
         if [[ -e "$backup/$name" ]]; then cp -aT --remove-destination "$backup/$name" "$base/$name"; else rm -f "$base/$name"; fi
     done
     if [[ -f "$backup/$unit" ]]; then cp -p "$backup/$unit" "/etc/systemd/system/$unit"; else rm -f "/etc/systemd/system/$unit"; fi
@@ -51,11 +52,11 @@ for path in pathlib.Path('/var/lib/ict-windows-edge').glob('*.sqlite3'):
 PY
 ln -sfnT "$platform" "$base/platform"
 install -m 0644 gateway_api.py management.py field_keys.py keys.html nginx-edge.conf "$base/"
-if [[ -f zhishao-windows-x64.zip ]]; then
-    install -m 0644 zhishao-windows-x64.zip "$base/download.tmp"
-    mv -f "$base/download.tmp" "$base/zhishao-windows-x64.zip"
+if [[ -f "$package" ]]; then
+    install -m 0644 "$package" "$base/download.tmp"
+    mv -f "$base/download.tmp" "$base/$package"
 fi
-test -s "$base/zhishao-windows-x64.zip"
+test -s "$base/$package"
 install -m 0644 "$unit" /etc/systemd/system/
 systemctl daemon-reload
 systemctl restart "$unit"
@@ -91,6 +92,8 @@ for i in $(seq 1 24); do
 done
 [[ $stream_code == 200 ]] || { echo "HTTPS streams returned $stream_code" >&2; exit 1; }
 curl "${check[@]}" --fail https://123.249.30.2/gateway-keys | cmp - keys.html
-curl "${check[@]}" --fail --head https://123.249.30.2/downloads/zhishao-windows-x64.zip >/dev/null
+[[ $(curl "${check[@]}" -o /dev/null -w '%{http_code}' https://123.249.30.2/api/v1/edge/downloads/windows-x64) == 401 ]]
+[[ $(curl "${check[@]}" -o /dev/null -w '%{http_code}' https://123.249.30.2/downloads/zhishao-windows-x64.zip) == 410 ]]
 systemctl enable "$unit"
+rm -f -- "$base/zhishao-windows-x64.zip"
 printf 'Installed %s, backup %s\n' "$unit" "$backup"

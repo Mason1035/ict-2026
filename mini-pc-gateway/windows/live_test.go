@@ -19,7 +19,7 @@ func TestEdgeHarness(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	err := start(ctx, config{User: "bench", Password: "local-only", Token: os.Getenv("ICT_TEST_KEY"), Gateway: os.Getenv("ICT_TEST_GATEWAY"), Site: os.Getenv("ICT_TEST_SITE")}, dir, os.Getenv("ICT_TEST_MQTT"), os.Getenv("ICT_TEST_URL"), &http.Client{Timeout: 2 * time.Second}, controls{os.Stdin, os.Stdout})
+	err := start(ctx, config{Token: os.Getenv("ICT_TEST_KEY"), Gateway: os.Getenv("ICT_TEST_GATEWAY"), Site: os.Getenv("ICT_TEST_SITE")}, dir, os.Getenv("ICT_TEST_MQTT"), os.Getenv("ICT_TEST_URL"), &http.Client{Timeout: 2 * time.Second}, controls{os.Stdin, os.Stdout}, testFleet)
 	if err != nil {
 		t.Fatal(err)
 	}

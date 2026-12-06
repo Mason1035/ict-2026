@@ -149,6 +149,9 @@ def test_management_permissions_and_public_projection(tmp_path):
             post("users", dict(name=role, password=password, role=role))
             h = login(role)
             post("keys", dict(gateway="g"), h, 403)
+            post("keys/missing/delete", {}, h, 403)
+            assert c.get(base + "downloads/windows-x64", headers=h).status_code == 403
+            post("pairing-code", dict(hardware="N01-02aabbcc0006"), h, 403)
             post("users", dict(name=role, role="admin"), h, 403)
             post("sites", dict(site="a", name="a", public=True), h, 403)
         member = login("member")
@@ -211,3 +214,75 @@ def test_management_permissions_and_public_projection(tmp_path):
         assert new["key"] not in json.dumps(console)
         post("logout", {})
         assert c.get(base + "console", headers=admin).status_code == 401
+
+
+def test_pairing_window_code_and_access(tmp_path, monkeypatch):
+    url = "/api/v1/edge/pairing-code"
+    monkeypatch.delenv("EDGE_FIELD_PAIRING_KEY", raising=False)
+    valid = {"hardware": "N01-02aabbcc0006"}
+    with TestClient(make_app(tmp_path / "pair.db", "dev-only" * 5, "test-admin")) as c:
+        admin = {"Authorization": "Bearer test-admin"}
+        assert c.post(url, json=valid).status_code == 401
+        assert (
+            c.post(
+                url, json=valid, headers={"Authorization": "Bearer zfg_test"}
+            ).status_code
+            == 401
+        )
+        assert c.post(url, json=valid, headers=admin).status_code == 503
+        monkeypatch.setenv("EDGE_FIELD_PAIRING_KEY", bytes(range(32)).hex())
+        for hardware in (
+            " N01-02aabbcc0006 ",
+            "02:AA:BB:CC:00:06",
+            "02-AA-BB-CC-00-06",
+            "02aabbcc0006",
+        ):
+            result = c.post(url, json={"hardware": hardware}, headers=admin)
+            assert result.status_code == 200
+            assert result.json() == {**valid, "code": "01090545"}
+            assert result.headers["cache-control"] == "no-store"
+        for hardware in ("NODE-01-REAL-TEST", "1234", "02::aabbcc0006", None):
+            assert (
+                c.post(url, json={"hardware": hardware}, headers=admin).status_code
+                == 422
+            )
+        audit = c.get("/api/v1/edge/console", headers=admin).json()["audit"]
+        assert audit[0]["target"] == valid["hardware"]
+        assert "01090545" not in json.dumps(audit)
+
+
+def test_delete_key_and_download_access(tmp_path, monkeypatch):
+    import management
+
+    archive = tmp_path / "field.zip"
+    archive.write_bytes(b"test package")
+    monkeypatch.setattr(management, "WINDOWS_PACKAGE", archive)
+    base = "/api/v1/edge/"
+    admin = {"Authorization": "Bearer test-admin"}
+    with TestClient(make_app(tmp_path / "field.db", "dev-only" * 5, "test-admin")) as c:
+        url = base + "downloads/windows-x64"
+        assert c.get(url).status_code == 401
+        assert c.get(url, headers=admin).content == archive.read_bytes()
+        for revoked in (False, True):
+            k = c.post(base + "keys", headers=admin, json={"gateway": "mini"}).json()
+            h = {"Authorization": "Bearer " + k["key"]}
+            path = base + "keys/" + k["id"]
+            assert c.get(base + "identity", headers=h).status_code == 200
+            assert c.get(url, headers=h).status_code == 401
+            if revoked:
+                assert c.post(path + "/revoke", headers=admin).status_code == 200
+            assert c.post(path + "/delete", headers=admin).status_code == 200
+            assert c.post(path + "/enable", headers=admin).status_code == 404
+            assert c.get(base + "identity", headers=h).status_code == 401
+            assert c.get(base + "status", headers=h).status_code == 401
+            assert (
+                c.post(
+                    base + "heartbeat", headers=h, json={"Gateway": "mini"}
+                ).status_code
+                == 401
+            )
+            assert c.post(base + "telemetry", headers=h, json={}).status_code == 401
+            console = c.get(base + "console", headers=admin).json()
+            assert not console["keys"]
+            assert console["audit"][0]["target"] == k["id"]
+            assert console["audit"][0]["action"] == "删除密钥"
