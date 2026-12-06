@@ -76,7 +76,7 @@ const path = computed(() => {
       <path
         :d="path"
         fill="none"
-        :stroke="alert ? '#9e6514' : '#2f7a5f'"
+        :stroke="alert ? 'var(--risk-moderate)' : 'var(--risk-low)'"
         stroke-width="1.5"
         vector-effect="non-scaling-stroke"
       />

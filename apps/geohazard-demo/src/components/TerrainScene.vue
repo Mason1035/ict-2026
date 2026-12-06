@@ -115,13 +115,13 @@ const cameraTargetHeight = props.platform ? 2 : 0.9;
 const cameraHeightOffset = cameraTargetHeight - 0.9;
 const activeNode = computed(() => nodes.find((node) => node.id === selected.value));
 const riskColor = computed(() =>
-  props.unknown ? "#929c95" : props.score < 30
-    ? "#438668"
+  props.unknown ? "#5a6d80" : props.score < 30
+    ? "#186b4f"
     : props.score < 60
-      ? "#c49b38"
+      ? "#9a6006"
       : props.score < 80
-        ? "#ce7548"
-        : "#bf4b48",
+        ? "#b84a14"
+        : "#b52630",
 );
 function formatReading(value: number | null | undefined, unit: string, decimals = 1) {
   const text = reading(value, decimals);
@@ -228,10 +228,10 @@ const crackMaterials: THREE.LineBasicMaterial[] = [];
 const rainSeeds: { x: number; z: number; offset: number; speed: number }[] = [];
 const matrix = new THREE.Object3D();
 const tempVector = new THREE.Vector3();
-const green = new THREE.Color("#81a783"),
-  yellow = new THREE.Color("#d5b55e");
-const orange = new THREE.Color("#d68b57"),
-  red = new THREE.Color("#ca6760");
+const green = new THREE.Color("#2e8a6b"),
+  yellow = new THREE.Color("#cf9a2b");
+const orange = new THREE.Color("#d46930"),
+  red = new THREE.Color("#c93e44");
 const currentRiskColor = new THREE.Color();
 
 // Deterministic fictional topography. This is a model specimen, not a geographic DEM.
@@ -266,7 +266,7 @@ function riskTint(score: number) {
     const color = getComputedStyle(surface.value).getPropertyValue(token).trim();
     if (color) return currentRiskColor.set(color);
   }
-  if (props.unknown) return currentRiskColor.set("#9baa9b");
+  if (props.unknown) return currentRiskColor.set("#8f9dab");
   if (score < 30)
     currentRiskColor.copy(green).lerp(yellow, Math.max(0, score - 18) / 40);
   else if (score < 60)
@@ -308,16 +308,16 @@ function makeSurface() {
       const mineral = Math.max(0, Math.min(1, (slope - 0.64) * 1.7));
       const mottling =
         (Math.sin(x * 4.4 + z * 5.7) * Math.sin(x * 7.6 - z * 3.3) + 1) * 0.5;
-      c.set("#9daf89")
-        .lerp(new THREE.Color("#71896b"), y / 7)
-        .lerp(new THREE.Color("#b4b4a0"), mineral * 0.7);
-      c.lerp(new THREE.Color("#c8c5b2"), mottling * 0.13);
+      c.set("#82998c")
+        .lerp(new THREE.Color("#5e7770"), y / 7)
+        .lerp(new THREE.Color("#aeb7bd"), mineral * 0.72);
+      c.lerp(new THREE.Color("#c2c9ce"), mottling * 0.14);
       // Exposed pale limestone across the upper shoulder makes the cutaway legible.
       const limestone =
         Math.max(0, Math.sin(x * 0.82 - z * 0.63 + 2.2) - 0.67) *
         2.7 *
         Math.min(1, slope);
-      c.lerp(new THREE.Color("#c6c6b4"), limestone);
+      c.lerp(new THREE.Color("#cfd5d9"), limestone);
       colors.push(c.r, c.g, c.b);
       patch.push(influence(x, z));
       if (i < nx && j < nz) {
@@ -356,7 +356,7 @@ function makeSurface() {
   for (let i = nx - 1; i >= 0; i--) perimeter.push([-6 + (i / nx) * 12, 4.5]);
   for (let i = nz - 1; i >= 0; i--) perimeter.push([-6, -4.5 + (i / nz) * 9]);
   const strata = [-1.03, -0.69, -0.3, 0.08];
-  const strataColors = ["#a7a08c", "#b6ae97", "#c0b7a1", "#ccc4ad"];
+  const strataColors = ["#8a95a2", "#9ba5b1", "#acb5c0", "#bfc6d0"];
   for (let layer = 0; layer < 4; layer++) {
     const p: number[] = [],
       idx: number[] = [];
@@ -391,8 +391,8 @@ function makeSurface() {
         new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(seamPoints),
           new THREE.LineBasicMaterial({
-            color: "#8b8675",
-            opacity: 0.35,
+            color: "#5f6e7d",
+            opacity: 0.42,
             transparent: true,
           }),
         ),
@@ -401,7 +401,7 @@ function makeSurface() {
   }
   const base = new THREE.Mesh(
     new THREE.BoxGeometry(12.18, 0.16, 9.18),
-    new THREE.MeshStandardMaterial({ color: "#c5c3b6", roughness: 0.92 }),
+    new THREE.MeshStandardMaterial({ color: "#cfd7df", roughness: 0.9, metalness: 0.05 }),
   );
   base.position.y = -1.12;
   base.receiveShadow = true;
@@ -428,9 +428,9 @@ function addFollowingLine(
 function makeContours() {
   const resolution = 0.15;
   const material = new THREE.LineBasicMaterial({
-    color: "#e0e3cd",
+    color: "#224361",
     transparent: true,
-    opacity: 0.27,
+    opacity: 0.24,
     depthWrite: false,
   });
   const points: THREE.Vector3[] = [];
@@ -507,8 +507,8 @@ function makeRoad() {
   const road = new THREE.Mesh(
     roadGeometry,
     new THREE.MeshStandardMaterial({
-      color: "#d4cebb",
-      roughness: 1,
+      color: "#c6cdd5",
+      roughness: 0.98,
       side: THREE.DoubleSide,
     }),
   );
@@ -526,8 +526,8 @@ function makeRoad() {
       (p) => new THREE.Vector3(p.x, terrainHeight(p.x, p.y) + 0.045, p.y),
     ),
     new THREE.LineBasicMaterial({
-      color: "#e8e3d4",
-      opacity: 0.75,
+      color: "#edf2f7",
+      opacity: 0.82,
       transparent: true,
     }),
   );
@@ -564,14 +564,14 @@ function makeTrees() {
   }
   treeTrunks = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.028, 0.045, 0.4, 5),
-    new THREE.MeshStandardMaterial({ color: "#807b60", roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: "#76797d", roughness: 1 }),
     trees.length,
   );
   treeCrowns = new THREE.InstancedMesh(
     new THREE.ConeGeometry(0.22, 0.57, 6),
     new THREE.MeshStandardMaterial({
-      color: "#567458",
-      roughness: 1,
+      color: "#446256",
+      roughness: 0.96,
       flatShading: true,
     }),
     trees.length,
@@ -579,8 +579,8 @@ function makeTrees() {
   treeTops = new THREE.InstancedMesh(
     new THREE.ConeGeometry(0.175, 0.47, 6),
     new THREE.MeshStandardMaterial({
-      color: "#6a8967",
-      roughness: 1,
+      color: "#577769",
+      roughness: 0.96,
       flatShading: true,
     }),
     trees.length,
@@ -616,14 +616,14 @@ function updateTrees(shift: number) {
 }
 function makeSensors() {
   const metal = new THREE.MeshStandardMaterial({
-    color: "#ecf1e8",
-    metalness: 0.2,
-    roughness: 0.58,
+    color: "#eef3f7",
+    metalness: 0.22,
+    roughness: 0.48,
   });
   const pole = new THREE.MeshStandardMaterial({
-    color: "#738477",
+    color: "#5d7185",
     metalness: 0.45,
-    roughness: 0.45,
+    roughness: 0.42,
   });
   sensorObjects = nodes.map((node) => {
     const group = new THREE.Group(),
@@ -675,9 +675,9 @@ function makeSensors() {
     const halo = new THREE.Mesh(
       new THREE.RingGeometry(0.145, 0.2, 32),
       new THREE.MeshBasicMaterial({
-        color: "#387f65",
+        color: "#186b4f",
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.82,
         side: THREE.DoubleSide,
         depthWrite: false,
       }),
@@ -697,7 +697,7 @@ function makeSensors() {
       points.push(new THREE.Vector3(x, terrainHeight(x, z) + 0.047, z));
     }
     const mat = new THREE.LineBasicMaterial({
-      color: "#685046",
+      color: "#8f381c",
       transparent: true,
       opacity: 0,
       depthWrite: false,
@@ -727,10 +727,10 @@ function makeRain() {
   rain = new THREE.Points(
     rainGeometry,
     new THREE.PointsMaterial({
-      color: "#93afb8",
+      color: "#2b6fa8",
       transparent: true,
-      opacity: 0.35,
-      size: 0.042,
+      opacity: 0.46,
+      size: 0.046,
       depthWrite: false,
     }),
   );
@@ -1006,8 +1006,8 @@ onMounted(() => {
     controls.rotateSpeed = 0.55;
     controls.zoomSpeed = 0.72;
     controls.addEventListener("change", requestRender);
-    scene.add(new THREE.HemisphereLight("#fffef3", "#b9c2ad", 2.25));
-    const sunlight = new THREE.DirectionalLight("#fff7e6", 3.0);
+    scene.add(new THREE.HemisphereLight("#f7fbff", "#a9b7c4", 2.25));
+    const sunlight = new THREE.DirectionalLight("#fffcf5", 2.95);
     sunlight.position.set(-6, 12, 8);
     sunlight.castShadow = true;
     sunlight.shadow.mapSize.set(1024, 1024);
@@ -1019,12 +1019,12 @@ onMounted(() => {
     sunlight.shadow.normalBias = 0.035;
     sunlight.shadow.radius = 4;
     scene.add(sunlight);
-    const fill = new THREE.DirectionalLight("#ecf2f7", 0.6);
+    const fill = new THREE.DirectionalLight("#dbe8f5", 0.72);
     fill.position.set(7, 6, -8);
     scene.add(fill);
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(50, 50),
-      new THREE.ShadowMaterial({ color: "#5d6d55", opacity: 0.16 }),
+      new THREE.ShadowMaterial({ color: "#2d4054", opacity: 0.17 }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -1.215;
@@ -1178,12 +1178,12 @@ onBeforeUnmount(() => {
       >
         <defs>
           <linearGradient id="land" x2=".4" y2="1">
-            <stop stop-color="#aec09b" />
-            <stop offset="1" stop-color="#7c9977" />
+            <stop stop-color="#96ad9f" />
+            <stop offset="1" stop-color="#667f78" />
           </linearGradient>
           <linearGradient id="strata" x2="0" y2="1">
-            <stop stop-color="#d4cbb5" />
-            <stop offset="1" stop-color="#aaa28e" />
+            <stop stop-color="#bcc4ce" />
+            <stop offset="1" stop-color="#8d98a6" />
           </linearGradient>
         </defs>
         <ellipse
@@ -1191,8 +1191,8 @@ onBeforeUnmount(() => {
           cy="318"
           rx="229"
           ry="35"
-          fill="#8b9785"
-          opacity=".13"
+          fill="#2d4054"
+          opacity=".14"
         />
         <path d="M112 254 349 342 604 248 366 174Z" fill="url(#strata)" />
         <path
@@ -1206,27 +1206,28 @@ onBeforeUnmount(() => {
         <path
           d="m112 238 237 88 255-94M112 246l237 88 255-94"
           fill="none"
-          stroke="#938d7b"
-          opacity=".4"
+          stroke="#657482"
+          opacity=".42"
         />
         <path
           d="m179 167 47-33 39-17 70 54 126 41M159 186l72-37 38-17 62 54 170 46M151 202l93-40 46 3 113 70 124 2"
-          stroke="#e0e4cf"
+          stroke="#264766"
           stroke-width="1"
+          opacity=".36"
           fill="none"
         />
         <path
           d="m282 216 59-31 90 20 39 43-101 37-82-24Z"
           fill="var(--terrain-risk)"
-          opacity=".65"
+          opacity=".62"
         />
         <path
           d="m165 248 62 22 41-4 45 13 78-1 97-24 62-9"
-          stroke="#e7dfca"
+          stroke="#cdd4dc"
           stroke-width="7"
           fill="none"
         />
-        <g fill="#587456">
+        <g fill="#456356">
           <path
             v-for="i in 18"
             :key="i"
@@ -1271,8 +1272,8 @@ onBeforeUnmount(() => {
     <div class="terrain-north" aria-hidden="true">
       <span>N</span
       ><svg width="30" height="35" viewBox="0 0 30 35">
-        <path d="m15 3-8 25 8-6 8 6Z" fill="#607569" />
-        <path d="m15 3 0 19 8 6Z" fill="#bdc9be" />
+        <path d="m15 3-8 25 8-6 8 6Z" fill="#184e82" />
+        <path d="m15 3 0 19 8 6Z" fill="#a8bed4" />
       </svg>
     </div>
     <div class="terrain-camera" role="group" aria-label="相机控制">
@@ -1374,24 +1375,31 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.risk-unknown .sensor-dot, .risk-unknown .detail-online, .risk-unknown .coordinate-dot { background: #a6aea8; box-shadow: none; }
+.risk-unknown .sensor-dot, .risk-unknown .detail-online, .risk-unknown .coordinate-dot { background: #6f8194; box-shadow: none; }
 .terrain-scene {
   position: relative;
   height: 100%;
   min-height: 320px;
   overflow: hidden;
   isolation: isolate;
-  background: radial-gradient(ellipse at 46% 47%, #f1f4ed 0%, #f7f9f5 70%);
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(ellipse at 48% 46%, rgba(255, 255, 255, 0.85) 0%, rgba(232, 239, 246, 0.92) 76%),
+    linear-gradient(to right, rgba(24, 78, 130, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 78, 130, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
 }
 .platform-terrain {
-  background-color: var(--surface-subtle);
-  background-image: linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
-  background-size: 26px 26px;
+  background-color: #f4f7fb;
+  background-image:
+    radial-gradient(ellipse at 48% 46%, rgba(255, 255, 255, 0.82) 0%, rgba(232, 239, 246, 0.9) 76%),
+    linear-gradient(to right, rgba(24, 78, 130, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 78, 130, 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 26px 26px, 26px 26px;
 }
 
 .platform-terrain .terrain-modes {
-  background: var(--surface-secondary);
+  background: rgba(255, 255, 255, 0.92);
   border-color: var(--border);
   border-radius: var(--radius-control);
 }
@@ -1402,9 +1410,9 @@ onBeforeUnmount(() => {
 }
 
 .platform-terrain .terrain-modes button.active {
-  background: var(--surface);
+  background: var(--accent-soft);
   color: var(--accent);
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px var(--accent-border);
 }
 
 .terrain-canvas {
@@ -1430,16 +1438,17 @@ onBeforeUnmount(() => {
   align-items: center;
   padding: 3px;
   gap: 2px;
-  border: 1px solid #dfe6dd;
-  border-radius: 9px;
-  background: #eaf0e8c2;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(15, 29, 48, 0.06);
 }
 .terrain-modes button {
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   padding: 7px 12px;
   background: transparent;
-  color: #788575;
+  color: var(--text-secondary);
   font: inherit;
   font-size: 11px;
   font-weight: 500;
@@ -1451,46 +1460,48 @@ onBeforeUnmount(() => {
     box-shadow 0.18s;
 }
 .terrain-modes button.active {
-  color: #355846;
-  background: #fff;
-  box-shadow: 0 1px 4px #3e533916;
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
 }
 .terrain-modes button:hover {
-  color: #2d5640;
+  color: var(--text-primary);
 }
 .terrain-coordinate {
   position: absolute;
   right: 23px;
-  top: 30px;
+  top: 26px;
   z-index: 2;
+  font-family: var(--font-data);
   font-size: 10px;
-  color: #627365;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 7px;
 }
 .terrain-coordinate > span:last-child {
-  font-size: 9px;
-  color: #95a291;
-  margin-left: 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-left: 6px;
 }
 .coordinate-dot {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #589370;
+  background: var(--risk-low);
 }
 .terrain-north {
   position: absolute;
   right: 28px;
-  top: 68px;
+  top: 64px;
   z-index: 2;
   display: flex;
   align-items: center;
   flex-direction: column;
   gap: 2px;
-  color: #667b6a;
-  font-size: 9px;
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+  font-size: 10px;
   font-weight: 600;
 }
 .terrain-camera {
@@ -1501,10 +1512,10 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   padding: 3px;
-  border: 1px solid #dde5db;
-  border-radius: 10px;
-  background: #fffffff0;
-  box-shadow: 0 3px 13px #54654b08;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 14px rgba(15, 29, 48, 0.08);
 }
 .terrain-camera button {
   display: grid;
@@ -1512,15 +1523,15 @@ onBeforeUnmount(() => {
   width: 31px;
   height: 30px;
   background: transparent;
-  color: #748371;
+  color: var(--text-secondary);
   border: 0;
-  border-radius: 6px;
+  border-radius: var(--radius-badge);
   cursor: pointer;
 }
 .terrain-camera button:hover,
 .terrain-camera button[aria-pressed="true"] {
-  color: #3d6d53;
-  background: #edf2e9;
+  color: var(--accent);
+  background: var(--accent-soft);
 }
 .terrain-camera button:disabled {
   opacity: 0.35;
@@ -1538,7 +1549,7 @@ onBeforeUnmount(() => {
 .terrain-camera > span {
   display: block;
   height: 1px;
-  background: #e6ebe3;
+  background: var(--border-subtle);
   margin: 3px 6px;
 }
 .sensor-labels {
@@ -1553,15 +1564,15 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 5px;
   align-items: center;
-  height: 22px;
+  height: 23px;
   padding: 3px 7px 3px 5px;
-  border: 1px solid #dce5d9;
-  border-radius: 5px;
-  color: #46604c;
-  background: #fffffff0;
-  box-shadow: 0 2px 5px #3c4e2f0e;
-  font: inherit;
-  font-size: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-badge);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 8px rgba(15, 29, 48, 0.12);
+  font-family: var(--font-data);
+  font-size: 9px;
   font-weight: 600;
   transform: translate(-50%, -100%);
   pointer-events: auto;
@@ -1569,6 +1580,7 @@ onBeforeUnmount(() => {
   white-space: nowrap;
   transition:
     background 0.2s,
+    border-color 0.2s,
     box-shadow 0.2s;
 }
 .sensor-marker::after {
@@ -1578,7 +1590,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 100%;
   left: 50%;
-  background: #859980;
+  background: var(--accent-border);
 }
 .soil-marker, .imu-marker {
   height: 24px;
@@ -1590,37 +1602,37 @@ onBeforeUnmount(() => {
   background: var(--series-1);
 }
 .sensor-marker.imu-marker .sensor-dot, .detail-online.imu-dot {
-  background: var(--series-3);
+  background: var(--series-2);
   border-radius: 1px;
   transform: rotate(45deg);
 }
 .sensor-marker:hover,
 .sensor-marker.selected {
   z-index: 4;
-  background: #fff;
-  border-color: #749379;
-  box-shadow: 0 2px 9px #3d593424;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(24, 78, 130, 0.18);
 }
 .sensor-dot {
-  height: 4px;
-  width: 4px;
+  height: 5px;
+  width: 5px;
   flex-shrink: 0;
   border-radius: 50%;
-  background: #589a77;
+  background: var(--risk-low);
 }
 .sensor-marker:not(.gateway, .soil-marker, .imu-marker) .sensor-dot {
   background: var(--terrain-risk);
 }
 .sensor-dot.gateway-offline,
 .detail-online.gateway-offline {
-  background: #bd6251;
+  background: var(--risk-critical);
 }
 .sensor-desc {
   display: none;
-  border-left: 1px solid #dfe6dc;
+  border-left: 1px solid var(--border);
   padding-left: 5px;
-  font-size: 8px;
-  color: #7b8b76;
+  font-size: 9px;
+  color: var(--text-secondary);
   font-weight: 400;
 }
 .sensor-mode .sensor-desc {
@@ -1632,14 +1644,14 @@ onBeforeUnmount(() => {
 .terrain-detail {
   position: absolute;
   z-index: 5;
-  width: 230px;
+  width: 240px;
   left: 22px;
   bottom: 62px;
   padding: 13px 14px;
-  border: 1px solid #dce5d8;
-  border-radius: 11px;
-  background: #fffffff5;
-  box-shadow: 0 8px 32px #405d3514;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 28px rgba(15, 29, 48, 0.16);
 }
 .detail-heading {
   display: flex;
@@ -1652,49 +1664,54 @@ onBeforeUnmount(() => {
   gap: 6px;
 }
 .detail-heading strong {
+  font-family: var(--font-data);
   font-size: 11px;
-  font-weight: 650;
-  color: #354f3c;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 .detail-heading > div > span:last-child {
-  color: #92a08e;
-  font-size: 9px;
+  color: var(--text-muted);
+  font-size: 10px;
   margin-left: 3px;
 }
 .detail-heading button {
   border: 0;
   background: transparent;
-  color: #82917b;
+  color: var(--text-secondary);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
   padding: 0 2px;
 }
+.detail-heading button:hover {
+  color: var(--text-primary);
+}
 .detail-online {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #489275;
+  background: var(--risk-low);
 }
 .detail-measurement {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-top: 17px;
+  margin-top: 15px;
 }
 .detail-measurement > span {
-  font-size: 10px;
-  color: #7d8a79;
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 .detail-measurement > strong {
+  font-family: var(--font-data);
   font-size: 21px;
-  font-weight: 550;
-  letter-spacing: -0.7px;
-  color: #314d39;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 .experiment-detail {
-  width: min(290px, calc(100% - 88px));
+  width: min(300px, calc(100% - 88px));
   bottom: 48px;
 }
 .experiment-detail .detail-meta {
@@ -1706,8 +1723,8 @@ onBeforeUnmount(() => {
 }
 .experiment-readings {
   display: grid;
-  gap: 4px;
-  margin: 9px 0 0;
+  gap: 5px;
+  margin: 10px 0 0;
   font-size: 11px;
 }
 .experiment-readings > div {
@@ -1719,31 +1736,34 @@ onBeforeUnmount(() => {
 .experiment-readings dt { color: var(--text-secondary); }
 .experiment-readings dd {
   margin: 0;
+  font-family: var(--font-data);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
 }
 .detail-meta {
   display: flex;
   justify-content: space-between;
-  font-size: 8px;
-  color: #96a08f;
-  padding-top: 13px;
+  font-family: var(--font-data);
+  font-size: 9px;
+  color: var(--text-muted);
+  padding-top: 11px;
   margin-top: 11px;
-  border-top: 1px solid #ebefe8;
+  border-top: 1px solid var(--border-subtle);
   gap: 10px;
 }
 .terrain-footer {
   position: absolute;
   left: 23px;
   right: 23px;
-  bottom: 21px;
+  bottom: 18px;
   z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  color: #7f8e79;
-  font-size: 9px;
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+  font-size: 10px;
 }
 .terrain-scale {
   display: flex;
@@ -1754,19 +1774,19 @@ onBeforeUnmount(() => {
   display: block;
   width: 36px;
   height: 5px;
-  border: solid #8c9a82;
+  border: solid var(--text-muted);
   border-width: 0 1px 1px;
 }
 .terrain-scale small {
-  font-size: 8px;
-  color: #a4af9e;
+  font-size: 9px;
+  color: var(--text-muted);
   margin-left: 1px;
 }
 .terrain-hints {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #95a18c;
+  color: var(--text-muted);
 }
 .terrain-hints svg {
   width: 13px;
@@ -1781,38 +1801,39 @@ onBeforeUnmount(() => {
   margin: 0 1px;
 }
 .terrain-demo {
-  font-size: 8px;
-  font-weight: 550;
+  font-size: 9px;
+  font-weight: 600;
   letter-spacing: 0.7px;
-  color: #778b75;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 .terrain-demo > span {
   font-weight: 400;
   letter-spacing: 0;
   margin-left: 5px;
-  color: #97a28f;
+  color: var(--text-muted);
 }
 .terrain-legend {
   position: absolute;
   left: 23px;
-  bottom: 51px;
+  bottom: 48px;
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #85937d;
-  font-size: 8px;
+  color: var(--text-secondary);
+  font-family: var(--font-data);
+  font-size: 9px;
 }
 .terrain-legend > i {
-  width: 77px;
+  width: 82px;
   height: 4px;
   border-radius: 2px;
   background: linear-gradient(
     90deg,
-    #81a783,
-    #d5b55e 40%,
-    #d68b57 70%,
-    #ca6760
+    #2e8a6b,
+    #cf9a2b 40%,
+    #d46930 70%,
+    #c93e44
   );
 }
 .platform-terrain .terrain-canvas {
@@ -1831,7 +1852,7 @@ onBeforeUnmount(() => {
   display: block;
 }
 button:focus-visible {
-  outline: 2px solid #5b9274;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .node-detail-enter-active,

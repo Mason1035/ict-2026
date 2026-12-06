@@ -57,9 +57,9 @@ function openRealTest() {
   gap: 8px 14px;
   min-height: 40px;
   padding: 6px 16px;
-  background: var(--source-demo-bg, #eef2f6);
-  border-bottom: 1px dashed var(--source-demo-border, #5c6a7a);
-  color: var(--source-demo-ink, #364150);
+  background: var(--source-demo-bg, #edf2f7);
+  border-bottom: 1px dashed var(--source-demo-border, #7e94ab);
+  color: var(--source-demo-ink, #33485e);
   font-size: 12px;
   font-weight: 500;
 }

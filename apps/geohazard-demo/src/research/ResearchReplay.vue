@@ -78,5 +78,38 @@ onBeforeUnmount(() => { listRequest?.abort(); detailRequest?.abort(); });
   </div>
 </template>
 <style scoped>
-.research-page { min-height: 100vh; background: #f4f7f5; color: #203e3b; padding: 30px max(20px, calc((100vw - 1480px) / 2)); font-size: 14px; line-height: 1.6; } .research-header, nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; } h1 { font-size: 30px; margin: 3px 0 18px; } h2 { font-size: 18px; margin: 0 0 10px; } p { margin: 8px 0; } .eyebrow { color: #617b75; font-size: 12px; letter-spacing: .08em; } button { cursor: pointer; border: 1px solid #c4d3ce; border-radius: 8px; background: #fff; padding: 8px 14px; text-align: left; } button:hover, button.selected { border-color: #277d76; background: #e6f2ed; } button:focus-visible, input:focus-visible { outline: 3px solid #277d76; outline-offset: 2px; } button:disabled { opacity: .5; } .research-banner { background: #fff2d7; border: 1px solid #d9b36b; border-left: 5px solid #aa7623; border-radius: 10px; padding: 18px 22px; margin-bottom: 24px; } .research-banner strong { font-size: 20px; color: #785018; } .research-banner p { color: #795f38; } .research-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); align-items: start; gap: 24px; } .research-card { background: #fff; border: 1px solid #dce6e0; border-radius: 12px; padding: 22px; margin-bottom: 20px; min-width: 0; } .session-list { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; } .session-list button { width: 100%; margin-top: 12px; padding: 14px; display: grid; gap: 5px; } .session-list span { font-size: 12px; } small, .mono { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 12px; } .quality { color: #8c6323; font-size: 12px; } .research-error { border: 1px solid #be675a; background: #fff0ed; padding: 16px; border-radius: 8px; } dl { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 10px; } dt { color: #678078; } dd { margin: 0; } details { margin-top: 12px; } summary { cursor: pointer; color: #277d76; } .legend { display: inline-block; width: 12px; height: 9px; margin-right: 4px; } .trigger-key { background: #b65348; } .candidate-key { background: #c18b24; } .period { border-top: 1px solid #e2e9e5; padding: 14px 0; } .connection { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; } label { display: grid; gap: 4px; flex: 1; } input { border: 1px solid #c4d3ce; border-radius: 6px; padding: 8px; width: 100%; } @media (max-width: 950px) { .research-layout { grid-template-columns: 1fr; } .session-list { position: static; max-height: none; } .research-header { align-items: start; flex-wrap: wrap; } nav { flex-wrap: wrap; margin-bottom: 18px; } dl { grid-template-columns: 1fr; gap: 4px; } dd { margin-bottom: 8px; } }
+.research-page { min-height: 100vh; background: transparent; color: var(--text-primary); padding: 30px max(20px, calc((100vw - 1480px) / 2)); font-size: 14px; line-height: 1.6; }
+.research-header, nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--font-display); font-size: 28px; margin: 3px 0 18px; color: var(--text-primary); }
+h2 { font-size: 17px; margin: 0 0 10px; color: var(--text-primary); }
+p { margin: 8px 0; color: var(--text-secondary); }
+.eyebrow { font-family: var(--font-data); color: var(--accent); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }
+button { cursor: pointer; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-secondary); color: var(--text-primary); padding: 8px 14px; text-align: left; }
+button:hover, button.selected { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .5; }
+.research-banner { background: var(--status-warn-bg); border: 1px solid var(--status-warn-border); border-left: 4px solid var(--risk-moderate); border-radius: var(--radius-card); padding: 16px 20px; margin-bottom: 24px; }
+.research-banner strong { font-size: 18px; color: var(--status-warn); }
+.research-banner p { color: var(--text-primary); }
+.research-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); align-items: start; gap: 24px; }
+.research-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 20px; margin-bottom: 20px; min-width: 0; }
+.session-list { position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow: auto; }
+.session-list button { width: 100%; margin-top: 12px; padding: 14px; display: grid; gap: 5px; }
+.session-list span { font-size: 12px; color: var(--text-secondary); }
+small, .mono { overflow-wrap: anywhere; font-family: var(--font-data); font-size: 12px; color: var(--text-secondary); }
+.quality { color: var(--status-warn); font-size: 12px; }
+.research-error { border: 1px solid var(--status-danger-border); background: var(--status-danger-bg); color: var(--status-danger); padding: 14px 16px; border-radius: var(--radius-control); }
+dl { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 10px; }
+dt { color: var(--text-muted); }
+dd { margin: 0; color: var(--text-primary); }
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--accent); }
+.legend { display: inline-block; width: 12px; height: 9px; margin-right: 4px; }
+.trigger-key { background: var(--risk-critical); }
+.candidate-key { background: var(--risk-moderate); }
+.period { border-top: 1px solid var(--border-subtle); padding: 14px 0; }
+.connection { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+label { display: grid; gap: 4px; flex: 1; color: var(--text-secondary); }
+input { border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--surface-subtle); color: var(--text-primary); padding: 8px; width: 100%; }
+@media (max-width: 950px) { .research-layout { grid-template-columns: 1fr; } .session-list { position: static; max-height: none; } .research-header { align-items: start; flex-wrap: wrap; } nav { flex-wrap: wrap; margin-bottom: 18px; } dl { grid-template-columns: 1fr; gap: 4px; } dd { margin-bottom: 8px; } }
 </style>

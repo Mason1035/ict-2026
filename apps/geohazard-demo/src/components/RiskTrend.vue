@@ -60,7 +60,7 @@ const stamp = (t: number) =>
       </defs>
       <path
         d="M0 6H320 M0 50H320 M0 94H320"
-        stroke="#dce1dc"
+        stroke="var(--border)"
         stroke-width="1"
         stroke-dasharray="3 4"
         fill="none"
@@ -84,7 +84,7 @@ const stamp = (t: number) =>
       <template v-if="current">
         <path
           :d="`M${current.x} 0 V100`"
-          stroke="#95a097"
+          stroke="var(--text-muted)"
           stroke-dasharray="3 3"
         />
         <circle
@@ -92,7 +92,7 @@ const stamp = (t: number) =>
           :cy="current.y"
           r="4"
           :fill="color"
-          stroke="white"
+          stroke="var(--surface)"
           stroke-width="2"
         />
       </template>

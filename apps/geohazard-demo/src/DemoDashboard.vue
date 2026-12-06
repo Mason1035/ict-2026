@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import {
-  Mountain,
   LayoutDashboard,
   Box,
   Network,
@@ -22,6 +21,7 @@ import {
 } from "lucide-vue-next";
 import { useSimulation } from "./store/useSimulation";
 import { RISK_LABELS, type SensorValues } from "./simulation";
+import BrandMark from "./components/BrandMark.vue";
 import TerrainScene from "./components/TerrainScene.vue";
 import RiskTrend from "./components/RiskTrend.vue";
 import AnimatedNumber from "./components/AnimatedNumber.vue";
@@ -37,28 +37,28 @@ const levelMeta = {
   low: {
     name: RISK_LABELS.low,
     en: "Low risk",
-    color: "#2f7a5f",
+    color: "#186b4f",
     message: "边坡状态稳定",
     description: "多模态指标处于稳定区间，持续监测中。",
   },
   moderate: {
     name: RISK_LABELS.moderate,
     en: "Moderate risk",
-    color: "#9e6514",
+    color: "#9a6006",
     message: "降雨影响持续增强",
     description: "观察相对湿润度与倾角的模拟变化。",
   },
   high: {
     name: RISK_LABELS.high,
     en: "High risk",
-    color: "#b95322",
+    color: "#b84a14",
     message: "边坡位移异常",
     description: "演示告警已触发，可查看坡面位移与裂缝的模拟变化。",
   },
   critical: {
     name: RISK_LABELS.critical,
     en: "Critical risk",
-    color: "#b53f3a",
+    color: "#b52630",
     message: "滑坡风险显著升高",
     description: "演示告警已触发，可在告警详情中查看对应读数。",
   },
@@ -169,7 +169,7 @@ function navigate(id: string) {
         href="#overview"
         aria-label="智哨防灾首页"
         @click.prevent="navigate('overview')"
-        ><Mountain :size="27" :stroke-width="1.6"
+        ><BrandMark :size="36"
       /></a>
       <div class="sidebar-rule" />
       <nav aria-label="主导航">
@@ -204,7 +204,7 @@ function navigate(id: string) {
     <div class="workspace">
       <header class="topbar">
         <div class="workspace-brand">
-          智哨防灾 <span>/</span><span class="breadcrumb">本地仿真演示</span>
+          智哨防灾 <span>/</span><span class="breadcrumb">华为 ICT 创新赛赛题一 · 本地仿真沙盘</span>
         </div>
         <div class="topbar-right">
           <span class="demo-badge">DEMO · 仅本地仿真</span
@@ -228,7 +228,7 @@ function navigate(id: string) {
             <p>浏览器端确定性模拟环境，用于验证多模态响应、阈值变化与离线补传，非真实监测结论。</p>
           </div>
           <div class="site-selector">
-            <span class="site-icon"><Mountain :size="19" /></span>
+            <span class="site-icon"><BrandMark :size="28" /></span>
             <div>
               <strong>青岚山 · 示范边坡</strong
               ><small>程序化示意地形 / NODE-01 模拟</small>
@@ -405,8 +405,18 @@ function navigate(id: string) {
         />
         <footer class="page-footer">
           <div>
-            <Mountain :size="15" /><span>智哨防灾</span
-            ><span>本地交互仿真演示</span>
+            <BrandMark :size="20" /><span>智哨防灾 · 华为 ICT 大赛创新赛赛题一</span
+            ><span aria-hidden="true">·</span
+            ><span
+              >本网页由
+              <a
+                href="https://codearts.huaweicloud.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                >华为云码道 CodeArts 代码智能体</a
+              >
+              辅助构建</span
+            >
           </div>
           <span>DEMO ONLY · 模拟地形与遥测 · 未连接真实设备或云端</span>
         </footer>
@@ -426,7 +436,7 @@ function navigate(id: string) {
         @click="guide?.close()"
       >
         <X :size="18" /></button
-      ><span class="modal-brand"><Mountain :size="25" /></span>
+      ><span class="modal-brand"><BrandMark :size="40" /></span>
       <h2>本地交互演示说明</h2>
       <p>
         这里是智哨防灾的交互演示。尝试四种灾害场景，拖动传感器参数，再切断通信，观察本地计算与恢复补传。

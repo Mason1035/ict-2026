@@ -30,8 +30,8 @@ const format = (v: number) => Number.isFinite(v) ? v.toPrecision(4) : "—";
         <rect :x="x(period.start_us)" :y="top" :width="Math.max(0, x(period.confirmed_at_us) - x(period.start_us))" :height="bottom - top" opacity=".1"><title>持续越限，尚未确认</title></rect>
         <rect :x="x(period.confirmed_at_us)" :y="top" :width="Math.max(0, x(period.end_us) - x(period.confirmed_at_us))" :height="bottom - top" opacity=".22"><title>{{ period.candidate_only ? '振动候选' : '研究触发' }} · {{ (period.confirmed_at_us / 1e6).toFixed(3) }}–{{ (period.end_us / 1e6).toFixed(3) }} s</title></rect>
       </g>
-      <path :d="`M${left},${top}V${bottom}H${right}`" fill="none" stroke="#c7d1ce" />
-      <path :d="path" fill="none" stroke="#277d76" stroke-width="1.7" vector-effect="non-scaling-stroke" />
+      <path :d="`M${left},${top}V${bottom}H${right}`" fill="none" stroke="var(--border)" />
+      <path :d="path" fill="none" stroke="var(--series-1)" stroke-width="1.7" vector-effect="non-scaling-stroke" />
       <text x="4" :y="top + 7">{{ format(bounds.max) }}</text><text x="4" :y="bottom">{{ format(bounds.min) }}</text>
       <text v-for="tick in [0, .5, 1]" :key="tick" :x="x(tick * duration * 1e6)" y="173" text-anchor="middle">{{ (tick * duration).toFixed(1) }} s</text>
     </svg>
@@ -39,5 +39,5 @@ const format = (v: number) => Number.isFinite(v) ? v.toPrecision(4) : "—";
   </figure>
 </template>
 <style scoped>
-.research-curve { margin: 16px 0 0; } figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; } figcaption span, text { color: #667b78; fill: #667b78; font-size: 11px; } svg { display: block; width: 100%; margin-top: 6px; } .trigger { fill: #b65348; } .candidate { fill: #c18b24; } p { color: #667b78; padding: 20px; }
+.research-curve { margin: 16px 0 0; } figcaption { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--text-primary); } figcaption span, text { font-family: var(--font-data); color: var(--text-muted); fill: var(--text-muted); font-size: 11px; } svg { display: block; width: 100%; margin-top: 6px; } .trigger { fill: var(--risk-critical); } .candidate { fill: var(--risk-moderate); } p { color: var(--text-muted); padding: 20px; }
 </style>
