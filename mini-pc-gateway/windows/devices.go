@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -19,7 +20,6 @@ import (
 
 var deviceBucket = []byte("field-device-approvals-v1")
 var segment = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$`)
-var diagClient = regexp.MustCompile(`^n01-(rt|md)-[0-9a-fA-F]{12}$`)
 
 type peer struct {
 	ID     string
@@ -27,12 +27,15 @@ type peer struct {
 	Remote string
 }
 type device struct {
-	Key, Client, Peer, IP, Decision, Seen string
-	Online                                bool
+	Key, Client, Peer, IP, Decision, Seen, Hardware string
+	Online                                          bool
+	Field                                           bool  `json:",omitempty"`
+	Failed                                          int   `json:",omitempty"`
+	RetryAfter                                      int64 `json:",omitempty"`
 }
 type controlCommand struct {
-	Action, Key string
-	Peers       []peer
+	Action, Key, Code string
+	Peers             []peer
 }
 type snapshot struct {
 	Devices                     []device
@@ -42,14 +45,15 @@ type snapshot struct {
 // A current hotspot association and MQTT identity jointly identify a device. The operator's
 // decision survives DHCP changes; each new socket is matched to both hotspot IP endpoints.
 type admissions struct {
-	mu       sync.RWMutex
-	peers    map[[2]string]string
-	sessions map[*mqtt.Client]device
-	db       *bolt.DB
+	credentials fieldCredentials
+	mu          sync.RWMutex
+	peers       map[[2]string]string
+	sessions    map[*mqtt.Client]device
+	db          *bolt.DB
 }
 
-func newAdmissions(db *bolt.DB) *admissions {
-	return &admissions{db: db, peers: make(map[[2]string]string), sessions: make(map[*mqtt.Client]device)}
+func newAdmissions(db *bolt.DB, credentials fieldCredentials) *admissions {
+	return &admissions{credentials: credentials, db: db, peers: make(map[[2]string]string), sessions: make(map[*mqtt.Client]device)}
 }
 func hostIP(addr string) string {
 	if h, _, err := net.SplitHostPort(addr); err == nil {
@@ -80,7 +84,11 @@ func (a *admissions) updatePeers(peers []peer) {
 	a.mu.Unlock()
 }
 func (a *admissions) connect(c *mqtt.Client) bool {
-	if c == nil || !segment.MatchString(c.ID) {
+	if c == nil {
+		return false
+	}
+	hardware, id, valid := a.credentials.deviceFromClient(c.ID)
+	if !valid {
 		return false
 	}
 	pair := pairFor(c)
@@ -90,8 +98,8 @@ func (a *admissions) connect(c *mqtt.Client) bool {
 	if who == "" {
 		return false
 	}
-	key := who + "|" + c.ID
-	d := device{Key: key, Client: c.ID, Peer: who, IP: pair[1], Decision: "pending", Seen: time.Now().UTC().Format(time.RFC3339)}
+	key := who + "|" + hardware + "|" + id
+	d := device{Key: key, Client: id, Hardware: hardware, Field: true, Peer: who, IP: pair[1], Decision: "pending", Seen: time.Now().UTC().Format(time.RFC3339)}
 	err := a.db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket(deviceBucket)
 		if old := b.Get([]byte(key)); old != nil {
@@ -99,7 +107,24 @@ func (a *admissions) connect(c *mqtt.Client) bool {
 			if err := json.Unmarshal(old, &previous); err != nil {
 				return err
 			}
-			d.Decision = previous.Decision
+			if previous.Field || previous.Decision == "blocked" {
+				d.Decision = previous.Decision
+				d.Failed, d.RetryAfter = previous.Failed, previous.RetryAfter
+			}
+		} else {
+			// An old refusal for this Windows wireless peer survives the firmware's ID change.
+			prefix := []byte(who + "|")
+			cur := b.Cursor()
+			for k, v := cur.Seek(prefix); k != nil && bytes.HasPrefix(k, prefix); k, v = cur.Next() {
+				var old device
+				if err := json.Unmarshal(v, &old); err != nil {
+					return err
+				}
+				if !old.Field && old.Peer == who && old.Decision == "blocked" {
+					d.Decision = "blocked"
+					break
+				}
+			}
 		}
 		v, err := json.Marshal(d)
 		if err != nil {
@@ -107,29 +132,69 @@ func (a *admissions) connect(c *mqtt.Client) bool {
 		}
 		return b.Put([]byte(key), v)
 	})
-	if err != nil || d.Decision == "blocked" {
+	// Persist discovery before refusing CONNECT. Pending nodes never start a telemetry session.
+	if err != nil || d.Decision != "approved" {
 		return false
 	}
 	a.sessions[c] = d
 	return true
 }
 func (a *admissions) disconnect(c *mqtt.Client) { a.mu.Lock(); delete(a.sessions, c); a.mu.Unlock() }
-func (a *admissions) decide(key, state string) error {
+func (a *admissions) decide(key, state, code string) error {
 	if state != "approved" && state != "blocked" {
 		return fmt.Errorf("无效审批")
 	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	var denial error
 	err := a.db.Update(func(tx *bolt.Tx) error {
 		b := tx.Bucket(deviceBucket)
 		var d device
 		if json.Unmarshal(b.Get([]byte(key)), &d) != nil {
 			return fmt.Errorf("找不到设备")
 		}
-		d.Decision = state
+		if state == "approved" {
+			if !d.Field {
+				return fmt.Errorf("请使用现场固件重新连接设备")
+			}
+			now := time.Now().Unix()
+			if now < d.RetryAfter {
+				return fmt.Errorf("尝试过多，请在 %d 秒后重试", d.RetryAfter-now)
+			}
+			if !a.credentials.codeMatches(d.Hardware, code) {
+				d.Failed++
+				if d.Failed >= 5 {
+					d.Failed = 0
+					d.RetryAfter = now + 60
+				}
+				denial = fmt.Errorf("机器码不匹配，请核对所选设备和八位标签")
+			} else {
+				// Cloud deduplication uses the telemetry ID. Reject two boards sharing the same alias.
+				err := b.ForEach(func(_, v []byte) error {
+					var other device
+					if err := json.Unmarshal(v, &other); err != nil {
+						return err
+					}
+					if other.Field && other.Decision == "approved" && other.Hardware != d.Hardware && other.Client == d.Client {
+						return fmt.Errorf("此遥测编号已绑定另一块板，请检查设备编号或撤销旧板授权")
+					}
+					return nil
+				})
+				if err != nil {
+					return err
+				}
+				d.Failed, d.RetryAfter = 0, 0
+			}
+		}
+		if denial == nil {
+			d.Decision = state
+		}
 		data, _ := json.Marshal(d)
 		return b.Put([]byte(key), data)
 	})
+	if denial != nil && err == nil {
+		return denial
+	}
 	if err == nil {
 		for c, d := range a.sessions {
 			if d.Key == key {
@@ -147,9 +212,6 @@ func deviceTopic(id, name string) bool {
 	p := strings.Split(name, "/")
 	if len(p) != 5 || p[0] != "zhifang" || p[1] != "v2" || !segment.MatchString(p[2]) || !segment.MatchString(p[3]) || p[4] != "telemetry" {
 		return false
-	}
-	if diagClient.MatchString(id) {
-		return name == topic
 	}
 	return id == p[3]
 }
@@ -177,6 +239,9 @@ func (a *admissions) snapshot() (snapshot, error) {
 			var d device
 			if err := json.Unmarshal(v, &d); err != nil {
 				return err
+			}
+			if !d.Field && d.Decision == "approved" {
+				d.Decision = "pending"
 			}
 			d.Online = on[d.Key]
 			s.Devices = append(s.Devices, d)
@@ -232,7 +297,7 @@ func (c controls) serve(ctx context.Context, cancel context.CancelFunc, a *admis
 			case "peers":
 				a.updatePeers(e.Peers)
 			case "approved", "blocked":
-				if err := a.decide(e.Key, e.Action); err != nil {
+				if err := a.decide(e.Key, e.Action, e.Code); err != nil {
 					fmt.Fprintln(c.output, "@error "+err.Error())
 				}
 			}

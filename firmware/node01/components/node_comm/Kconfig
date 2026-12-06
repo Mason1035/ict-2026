@@ -8,6 +8,14 @@ config NODE01_NETWORK_ENABLE
         Requires a reviewed, provisioned node01_id/last_boot u64 counter.
         Missing/corrupt state blocks publishing. No automatic NVS erase or ID seeding.
 
+config NODE01_FIELD_GATEWAY
+    bool "Connect to the fixed Windows field gateway hotspot"
+    depends on NODE01_NETWORK_ENABLE
+    default n
+    help
+        Embed the private fleet build inputs. Use the DHCP gateway as broker
+        and the ESP32 STA MAC for the pairing identity.
+
 config NODE01_WIFI_ONLY
     bool "Include a disarmed Wi-Fi-only diagnostic"
     depends on !NODE01_NETWORK_ENABLE && !NODE01_MQTT_ONLY

@@ -119,7 +119,7 @@ func (u uploader) pulse(ctx context.Context, base, gateway string, a *admissions
 			for _, d := range s.Devices {
 				devices = append(devices, map[string]any{"Client": d.Client, "Decision": d.Decision, "Online": d.Online, "Seen": d.Seen})
 			}
-			body, _ := json.Marshal(map[string]any{"Gateway": gateway, "Version": "2.0", "Devices": devices, "Pending": s.Pending, "Uploaded": s.Uploaded, "Rejected": s.Rejected, "Batch": batch, "Remaining": remaining})
+			body, _ := json.Marshal(map[string]any{"Gateway": gateway, "Version": "3.0", "Devices": devices, "Pending": s.Pending, "Uploaded": s.Uploaded, "Rejected": s.Rejected, "Batch": batch, "Remaining": remaining})
 			req, err := http.NewRequestWithContext(ctx, "POST", base+"heartbeat", bytes.NewReader(body))
 			if err != nil {
 				return

@@ -1,4 +1,5 @@
 """ICT_GATEWAY_TEST_BIN points at `go test -c` output in ../windows."""
+import hmac
 import json
 import os
 from pathlib import Path
@@ -32,7 +33,19 @@ def wait_for(f):
     raise AssertionError('timed out waiting for local service')
 
 
-def send(port_number, topic, payload, password='local-only', qos=1, client_id='NODE-01-REAL-TEST'):
+HARDWARE = 'N01-02aabbcc0006'
+TEST_ROOT = bytes(range(32))
+LABEL = f"{int.from_bytes(hmac.digest(TEST_ROOT, ('label-v1/' + HARDWARE).encode(), 'sha256')[:4], 'big') % 100_000_000:08d}"
+
+
+def wire_id(device):
+    auth_key = hmac.digest(TEST_ROOT, b'node-auth-v1', 'sha256').hex().encode()
+    tag = hmac.digest(auth_key, f'mqtt-id-v1/{HARDWARE}/{device}'.encode(), 'sha256')[:16].hex()
+    return f'{HARDWARE}.{tag}.{device}'
+
+
+def send(port_number, topic, payload, password='local-only', qos=1, client_id=None):
+    client_id = client_id or wire_id(payload['device_id'])
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id, protocol=mqtt.MQTTv311)
     client.username_pw_set('bench',password)
     ready = threading.Event(); accepted = []
@@ -55,6 +68,8 @@ def test_mqtt_offline_restart_upload(tmp_path,bound):
     mqtt_port, api_port = port(), port(); assert mqtt_port!=api_port
     base = f'http://127.0.0.1:{api_port}/api/v1/edge'
     sample = json.loads((Path(__file__).parents[1]/'windows/software-probe.json').read_text())
+    if bound: sample['device_id'] = HARDWARE
+    key_id = f"radio-A|{HARDWARE}|{sample['device_id']}"
     topic=f"zhifang/v2/{sample['site_id']}/{sample['device_id']}/telemetry"
     env={**os.environ, 'ICT_TEST_MQTT':f'127.0.0.1:{mqtt_port}', 'ICT_TEST_URL':base+'/telemetry','ICT_TEST_STORE':str(tmp_path),'EDGE_DATA_DIR':str(tmp_path),'EDGE_TOKEN':TOKEN}
     env['ICT_TEST_KEY']=TOKEN
@@ -96,11 +111,13 @@ def test_mqtt_offline_restart_upload(tmp_path,bound):
     gateway=edge(); api=None
     try:
         assert not send(mqtt_port,topic,sample,'invalid')
-        assert send(mqtt_port,topic,dict(sample,seq=10),qos=0)
+        assert not send(mqtt_port,topic,dict(sample,seq=10),qos=0)
         observe(gateway,lambda s:s['Pending']==0 and any(d['Decision']=='pending' for d in s['Devices']))
-        command(gateway,Action='approved',Key='radio-A|NODE-01-REAL-TEST')
+        command(gateway,Action='approved',Key=key_id,Code='99999999')
+        observe(gateway,lambda s:any(d.get('Failed')==1 and d['Decision']=='pending' for d in s['Devices']))
+        command(gateway,Action='approved',Key=key_id,Code=LABEL)
         observe(gateway,lambda s:any(d['Decision']=='approved' for d in s['Devices']))
-        assert send(mqtt_port,'other/topic',dict(sample,seq=9),qos=0)
+        assert send(mqtt_port,topic.replace('/'+sample['device_id']+'/', '/ANOTHER-NODE/'), dict(sample,seq=9),qos=0)
         assert send(mqtt_port,topic,sample,qos=0)  # firmware QoS
         assert send(mqtt_port,topic,dict(sample,seq=2))  # PUBACK follows durable local write
         stop(gateway); assert gateway.returncode==0
@@ -114,11 +131,14 @@ def test_mqtt_offline_restart_upload(tmp_path,bound):
                 with urlopen(Request(base+'/console',headers={'Authorization':'Bearer test-admin'}),timeout=2) as response:
                     return json.load(response)['gateways'][0]['online']
             wait_for(online)
-        command(gateway,Action='blocked',Key='radio-A|NODE-01-REAL-TEST')
+        command(gateway,Action='blocked',Key=key_id)
         observe(gateway,lambda s:any(d['Decision']=='blocked' for d in s['Devices']))
         assert not send(mqtt_port,topic,dict(sample,seq=4)); assert read()['count']==3
+        command(gateway,Action='approved',Key=key_id,Code=LABEL)
+        observe(gateway,lambda s:any(d['Decision']=='approved' for d in s['Devices']))
+        assert send(mqtt_port,topic,dict(sample,seq=5)); wait_for(lambda:read()['count']==4)
         command(gateway,Action='peers',Peers=[]);time.sleep(.15)
-        assert not send(mqtt_port,topic,sample,client_id='NODE-02')
+        assert not send(mqtt_port,topic,sample)
     finally:
         if gateway.poll() is None: stop(gateway)
         if api is not None: api.terminate();api.wait(timeout=8)

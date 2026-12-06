@@ -2,11 +2,27 @@
 
 现场使用说明见 `Windows接线与使用.txt`。Windows 10/11 x64 客户端使用 WinForms 和 WinRT WiFiDirectAdvertisementPublisher 建立自主热点，WiFiDirectConnectionListener 维护终端和 IP 对。Go broker 通过桌面程序私有的标准输入输出获取无线身份和审批，bbolt 持久化权限及断网队列。编译后 `ZhishaoField.exe` 与 `ZhishaoGateway.exe` 需在同一目录，正常入口为前者。
 
+## 现场配对版 3.0
+
+配套固件为 `0.3.0-field-pairing`。板号取 Wi-Fi STA MAC，云端遥测继续使用已配置的设备编号。Windows 授权绑定无线终端、板号和遥测编号。设备首次尝试 MQTT 登录时列为待配对。网关在协议层拒绝未配对设备的 CONNECT，输入该板的八位机器码后才允许建立会话、接收遥测。热点和 MQTT 凭据由同一份私有配置生成。安装、升级与撤销见 [现场使用说明](Windows接线与使用.txt)。
+
 ## 构建
+
+在仓库根目录用 Python 3 生成构建输入。团队现有批次应使用同一份私有 JSON。仅为全新批次生成配置时在命令末尾添加 `--create`。把配置文件保存在仓库外，通过私密渠道交给负责构建或制签的成员。
+
+```sh
+python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.private.json
+```
+
+每块板从串口 `FIELD_DEVICE hardware=N01-…` 或 USB 读取 Wi-Fi STA MAC 后，在管理员电脑生成标签。`--label` 可接受完整板号或带冒号的 MAC，输出板号和包括前导零的八位码。配对码不随 MQTT 或云端心跳发送。共用凭据会编译进交付的二进制，有权获取固件或安装包的人员可以提取内置材料。
+
+```sh
+python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.private.json --label <STA_MAC>
+```
 
 - `hotspot/` 使用 .NET 10 SDK，运行 `dotnet publish FieldGateway.csproj -c Release -r win-x64 --self-contained true`。项目已设置 Windows targeting 和单文件发布。桌面 GUI 自带运行时。
 - `windows/` 使用 `go.mod` 记录的工具链，执行 `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o ZhishaoGateway.exe .`。同目录 `go test -race ./...` 验证落盘、审批和回执。`launchers/install.ps1` 安装 GUI、接收程序、桌面快捷方式及无线防火墙规则。
-- `firmware/hotspot-dhcp.patch` 针对项目 live Wi-Fi/MQTT 路径，预设可选 DHCP 网关别名；旧版固定 URI 仍受支持。板端基线为 Mason1035/ict-2026@f23134349511cbbaf44a11b79f7980e481175185。
+- 在完整 `firmware/node01/` 工程中用 ESP-IDF 5.5.3 构建现场镜像，命令见[固件文档](../firmware/node01/README.md)。历史热点补丁面向旧 Atlas 固件，现场版已经内置 DHCP 发现。
 
 ## 云端维护
 

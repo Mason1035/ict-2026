@@ -1,5 +1,12 @@
 #include "node/network.hpp"
 #include "node/board.hpp"
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+#include "field_credentials.generated.hpp"
+#include "esp_mac.h"
+#include "esp_netif_net_stack.h"
+#include "lwip/dhcp.h"
+#include "mbedtls/md.h"
+#endif
 #ifdef CONFIG_MBEDTLS_CERTIFICATE_BUNDLE
 #include "esp_crt_bundle.h"
 #endif
@@ -31,6 +38,48 @@ private:
 esp_err_t Network::provision_mqtt() {
     nvs_handle_t settings = 0;
     auto error = nvs_open("node01_net", NVS_READONLY, &settings);
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    std::uint8_t mac[6]{};
+    const auto mac_error = esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    if (mac_error != ESP_OK) {
+        if (error == ESP_OK) nvs_close(settings);
+        return mac_error;
+    }
+    char hardware[17];
+    std::snprintf(hardware, sizeof(hardware), "N01-%02x%02x%02x%02x%02x%02x", MAC2STR(mac));
+    if (error == ESP_OK) {
+        auto optional_id = [&](const char* key, char* dest, std::size_t capacity) {
+            const auto rc = nvs_get_str(settings, key, dest, &capacity);
+            return rc == ESP_ERR_NVS_NOT_FOUND ? ESP_OK : rc;
+        };
+        error = optional_id("site", site_, sizeof(site_));
+        if (error == ESP_OK) error = optional_id("device", device_, sizeof(device_));
+        nvs_close(settings);
+        if (error != ESP_OK) return error;
+    } else if (error != ESP_ERR_NVS_NOT_FOUND) return error;
+    if (!site_[0]) std::snprintf(site_, sizeof(site_), "NODE01-STAGE23-TEST");
+    if (!device_[0]) std::snprintf(device_, sizeof(device_), "%s", hardware);
+    auto valid_id = [](const char* id) {
+        constexpr const char* alnum = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        return id[0] && std::strchr(alnum, id[0]) && std::strspn(id,
+            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_.") == std::strlen(id);
+    };
+    if (!valid_id(device_) || !valid_id(site_)) return ESP_ERR_INVALID_ARG;
+    char message[112];
+    const int n = std::snprintf(message, sizeof(message), "mqtt-id-v1/%s/%s", hardware, device_);
+    unsigned char tag_bytes[32];
+    const auto* sha = mbedtls_md_info_from_type(MBEDTLS_MD_SHA256);
+    if (!sha || mbedtls_md_hmac(sha, reinterpret_cast<const unsigned char*>(field_profile::auth_key),
+            sizeof(field_profile::auth_key) - 1, reinterpret_cast<const unsigned char*>(message), n, tag_bytes) != 0)
+        return ESP_FAIL;
+    char auth_tag[33];
+    for (unsigned i = 0; i < 16; ++i) std::snprintf(auth_tag + i * 2, 3, "%02x", tag_bytes[i]);
+    std::snprintf(field_client_id_, sizeof(field_client_id_), "%s.%s.%s", hardware, auth_tag, device_);
+    ESP_LOGI(tag, "FIELD_DEVICE hardware=%s device=%s", hardware, device_);
+    static_assert(sizeof(field_profile::user) <= sizeof(user_) && sizeof(field_profile::mqtt) <= sizeof(password_));
+    std::memcpy(user_, field_profile::user, sizeof(field_profile::user));
+    std::memcpy(password_, field_profile::mqtt, sizeof(field_profile::mqtt));
+#else
     if (error != ESP_OK) return error;
     auto get = [&](const char* key, char* out, std::size_t capacity) {
         if (error == ESP_OK) error = nvs_get_str(settings, key, out, &capacity);
@@ -56,19 +105,27 @@ esp_err_t Network::provision_mqtt() {
 #ifndef CONFIG_MBEDTLS_CERTIFICATE_BUNDLE
     if (tls_) return ESP_ERR_NOT_SUPPORTED;
 #endif
+#endif
     const auto bytes = std::snprintf(topic_, sizeof(topic_), "zhifang/v2/%s/%s/telemetry", site_, device_);
     if (bytes < 0 || static_cast<unsigned>(bytes) >= sizeof(topic_)) return ESP_ERR_INVALID_SIZE;
     nvs_handle_t id_handle = 0;
     error = nvs_open("node01_id", NVS_READWRITE, &id_handle);
-    if (error != ESP_OK) return error;
-    NvsBootCounter counter(id_handle);
-    const bool allocated = identity_.start(counter, device_);
-    nvs_close(id_handle);
+    bool allocated = false;
+    if (error == ESP_OK) {
+        NvsBootCounter counter(id_handle);
+        allocated = identity_.start(counter, device_);
+        nvs_close(id_handle);
+    }
     if (!allocated) {
         ESP_LOGE(tag, "IDENTITY_BLOCKED: existing provisioned counter and commit required");
-        return ESP_ERR_INVALID_STATE;
+#ifndef CONFIG_NODE01_FIELD_GATEWAY
+        return error == ESP_OK ? ESP_ERR_INVALID_STATE : error;
+#endif
     }
-    ESP_LOGI(tag, "MQTT_PROVISIONED uri=%s topic=%s device=%s", uri_, topic_, device_);
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    field_telemetry_ready_ = allocated; // Discovery and label pairing also work on an unprovisioned board.
+#endif
+    ESP_LOGI(tag, "MQTT_PROVISIONED topic=%s device=%s", topic_, device_);
     return ESP_OK;
 }
 
@@ -79,10 +136,33 @@ bool Network::mqtt_up() const {
 
 void Network::begin_mqtt(std::uint64_t now, std::uint32_t epoch) {
     esp_mqtt_client_config_t config{};
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    // A stand-alone Windows hotspot can supply a DHCP lease without a default route.
+    struct Endpoint { esp_netif_t* iface; esp_ip4_addr_t address; } endpoint{netif_, {}};
+    auto resolve = [](void* arg) -> esp_err_t {
+        auto& dst = *static_cast<Endpoint*>(arg);
+        auto* iface = static_cast<struct netif*>(esp_netif_get_netif_impl(dst.iface));
+        if (!iface || !netif_is_up(iface)) return ESP_ERR_INVALID_STATE;
+        dst.address.addr = ip4_addr_get_u32(netif_ip4_gw(iface));
+        if (!dst.address.addr) {
+            const auto* lease = netif_dhcp_data(iface);
+            if (lease && IP_IS_V4(&lease->server_ip_addr))
+                dst.address.addr = ip4_addr_get_u32(ip_2_ip4(&lease->server_ip_addr));
+        }
+        return dst.address.addr ? ESP_OK : ESP_ERR_NOT_FOUND;
+    };
+    if (esp_netif_tcpip_exec(resolve, &endpoint) != ESP_OK) {
+        mqtt_retry_.failed(now);
+        return;
+    }
+    std::snprintf(uri_, sizeof(uri_), "mqtt://" IPSTR ":1883", IP2STR(&endpoint.address));
+    config.credentials.client_id = field_client_id_;
+#else
+    config.credentials.client_id = device_;
+#endif
     config.broker.address.uri = uri_;
     config.credentials.username = user_;
     config.credentials.authentication.password = password_;
-    config.credentials.client_id = device_;
     config.session.protocol_ver = MQTT_PROTOCOL_V_3_1_1;
     config.network.disable_auto_reconnect = true;
     config.network.timeout_ms = 5000;
@@ -225,8 +305,11 @@ void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std
     if (!online_observed_) {
         online_observed_ = true;
         mqtt_retry_.connected();
-        ESP_LOGI(tag, "MQTT_CONNECTED; Atlas receipt unverified");
+        ESP_LOGI(tag, "MQTT_CONNECTED; broker receipt unverified");
     }
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+    if (!field_telemetry_ready_) return;
+#endif
     if (work_ != Work::Idle || now < next_publish_ || !mqtt_up()) return;
     next_publish_ = now + 1'000'000;
     auto draft = make_draft(sensors, now);
