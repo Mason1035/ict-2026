@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -369,6 +370,9 @@ func start(ctx context.Context, c config, dataDir, addr, url string, client *htt
 	}
 }
 func run() error {
+	if runtime.GOOS == "darwin" && len(os.Args) == 2 && (os.Args[1] == "mac-field" || os.Args[1] == "mac-identify") {
+		return macDesktop(os.Args[1])
+	}
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return err

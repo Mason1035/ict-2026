@@ -1,4 +1,14 @@
-# 智哨防灾 · Windows 现场网关
+# 智哨防灾 · Windows 与 macOS 现场网关
+
+Mac 客户端使用系统互联网共享、SwiftUI 和 macOS 钥匙串，与 Windows 共用 MQTT 接收器、机器码和断网队列。安装、系统热点设置和构建步骤见 [macOS 客户端手册](macos/README.md)。
+
+Windows 3.0.0 完整现场包也在 [GitHub Packages](https://github.com/users/Mason1035/packages/nuget/package/Zhishao.FieldGateway.Windows.x64)。使用有包读取权限的 GitHub 账号获取 `.nupkg`，用 7-Zip 打开，取出 `tools/windows-x64.7z`。用项目负责人单独提供的解压密码得到原始安装 ZIP。网站管理员仍可在[设备与网关管理](https://123.249.30.2/gateway-keys)直接下载安装 ZIP。
+
+有私有包读取权限的队友可在 Windows PowerShell 运行下面的命令，把 `YOUR_GITHUB_USERNAME` 换成自己的 GitHub 用户名。在密码提示中输入自己具有 `read:packages` 权限的 GitHub 经典个人访问令牌。文件会保存到当前文件夹。务必区分 GitHub 验证时使用的令牌和项目负责人单独提供的 7-Zip 解压密码。
+
+```powershell
+curl.exe --fail --location --user "YOUR_GITHUB_USERNAME" --output "Zhishao-Windows-3.0.0.nupkg" "https://nuget.pkg.github.com/Mason1035/download/zhishao.fieldgateway.windows.x64/3.0.0/zhishao.fieldgateway.windows.x64.3.0.0.nupkg"
+```
 
 现场使用说明见 `Windows接线与使用.txt`。Windows 10/11 x64 客户端使用 WinForms 和 WinRT WiFiDirectAdvertisementPublisher 建立自主热点，WiFiDirectConnectionListener 维护终端和 IP 对。Go broker 通过桌面程序私有的标准输入输出获取无线身份和审批，bbolt 持久化权限及断网队列。编译后 `ZhishaoField.exe` 与 `ZhishaoGateway.exe` 需在同一目录，正常入口为前者。
 

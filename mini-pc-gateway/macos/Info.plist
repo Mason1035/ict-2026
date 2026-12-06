@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>org.zhishao.fieldgateway</string>
+<key>CFBundleName</key><string>智哨现场网关</string>
+<key>CFBundleDisplayName</key><string>智哨现场网关</string>
+<key>CFBundleExecutable</key><string>ZhishaoField</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>3.0.0</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSLocalNetworkUsageDescription</key><string>通过本机共享热点发现已连接的 ESP32，接收已配对设备的遥测。</string>
+</dict></plist>

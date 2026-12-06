@@ -6,6 +6,8 @@
 
 **[打开在线监测平台](https://123.249.30.2/)　·　[体验三维仿真沙盘](https://123.249.30.2/?mode=local)　·　[进入设备与网关管理](https://123.249.30.2/gateway-keys)**
 
+**[下载 Windows x64 现场网关 3.0（管理员登录）](https://123.249.30.2/gateway-keys)**　登录后点右上角「下载 Windows x64 现场网关 3.0」，完整解压 ZIP，再双击 `安装现场网关.cmd`。队友也可以安装项目管理员单独发给自己的同一份 ZIP。[Mac 安装与配对说明](mini-pc-gateway/macos/README.md)
+
 ![公网监测总览，四种模拟边坡工况、顶部和坡脚的传感器布点、右侧遥测读数同屏展示](docs/readme-media/monitor-overview.png)
 
 ## 公网演示
@@ -47,6 +49,8 @@ flowchart LR
 | **视觉与模型研究** | OpenCV 基线用于对照参考帧和指定区域的变化；土壤、运动两条研究分支分别预测下一次观测变化。公开序列拟合、实验规则和昇腾部署验证各自记录，模型研究结果不作为现场报警依据。[多模态研究](ai_training/MULTIMODAL.md) · [项目验证记录](PROJECT_STATUS_AND_READINESS.md) |
 
 ## 接入一台现场网关
+
+使用 Mac mini 时，按 [macOS 现场网关手册](mini-pc-gateway/macos/README.md)配置 2.4 GHz 互联网共享、导入云端配置并配对。Windows 用户可以通过下列网页步骤安装，也可以从项目的 [GitHub Packages](https://github.com/users/Mason1035/packages/nuget/package/Zhishao.FieldGateway.Windows.x64) 获取团队分发的加密版完整安装包。
 
 1. **在网页登记站点。** 管理员进入「设备与网关管理」，登记与板端配置一致的监测站。在「API 密钥 → 新增密钥」中填写网关编号、负责人和有效期，选择上传、心跳或读取权限，保存生成的完整配置。
 2. **让小主机接通云端。** 从管理页右上角下载 Windows x64 现场网关 3.0。将 ZIP 完整解压，在支持 2.4 GHz Wi-Fi Direct 的 Windows 10（2004 或以上）或 Windows 11 小主机上运行 `安装现场网关.cmd`。导入网页生成的配置，运行客户端的云端连接测试。
