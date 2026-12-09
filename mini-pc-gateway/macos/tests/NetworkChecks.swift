@@ -19,6 +19,13 @@ import Foundation
     let text = #"{"Server":"https://example.test","Gateway":"lab-mini","Site":"node01","Token":"zfg_test"}"#
     var config = try JSONDecoder().decode(CloudConfig.self, from: Data(text.utf8))
     try config.validate()
+    let verified = try JSONDecoder().decode(VerifiedIdentity.self, from:
+      Data(#"{"gateway_id":"lab-mini","site":"node01","permissions":["upload"]}"#.utf8))
+    let candidate = CloudConfig(Token: "zfg_fixture")
+    let bound = try verified.boundConfig(candidate)
+    precondition(bound.Site == "node01" && bound.Gateway == "lab-mini" && bound.Token == candidate.Token)
+    let missingSite = VerifiedIdentity(gateway_id: "lab-mini", site: "", permissions: ["upload"])
+    precondition((try? missingSite.boundConfig(candidate)) == nil)
     for server in ["http://example.test", "https://user@example.test", "https://example.test/path"] {
       config.Server = server
       precondition((try? config.validate()) == nil)

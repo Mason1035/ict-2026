@@ -24,6 +24,7 @@ struct Snapshot: Decodable {
   @Published var running = false
   @Published var stopping = false
   @Published var testing = false
+  @Published var tokenInput = ""
   @Published var cloud = CloudConfig()
   @Published var nodes: [Node] = []
   @Published var peers: [Peer] = []
@@ -77,7 +78,7 @@ struct Snapshot: Decodable {
       bridges.first(where: { $0.name == "bridge100" }) ?? (bridges.count == 1 ? bridges.first : nil)
   }
   func start() {
-    guard !running, configLoaded, let bridge = selected, Bridge.available().contains(bridge) else {
+    guard !running, !testing, configLoaded, let bridge = selected, Bridge.available().contains(bridge) else {
       message = "请开启互联网共享并选择对应网桥。"
       return
     }
@@ -90,7 +91,7 @@ struct Snapshot: Decodable {
     task.standardOutput = output
     task.standardError = output
     do {
-      let setup = try setupData(bridge)
+      let setup = try setupData(bridge, config: cloud)
       try task.run()
       worker = task
       command = input.fileHandleForWriting
@@ -132,17 +133,32 @@ struct Snapshot: Decodable {
       tick()
     } catch { message = "启动失败：\(error.localizedDescription)" }
   }
-  private func setupData(_ bridge: Bridge?) throws -> Data {
+  private func setupData(_ bridge: Bridge?, config: CloudConfig) throws -> Data {
     struct Setup: Encodable {
       let Config: CloudConfig
       let Interface, Address: String
     }
     return try JSONEncoder().encode(
-      Setup(Config: cloud, Interface: bridge?.name ?? "", Address: bridge?.address ?? ""))
+      Setup(Config: config, Interface: bridge?.name ?? "", Address: bridge?.address ?? ""))
       + Data([10])
   }
+  func connectToken() {
+    guard !running && !testing else { return }
+    let token = tokenInput.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard token.range(of: #"^zfg_[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil,
+      token.utf8.count <= 512 else {
+      cloudFeedback = "请填写管理页签发的网关 Token（以 zfg_ 开头）。"
+      return
+    }
+    verify(CloudConfig(Token: token), save: true)
+  }
+
   func testCloud() {
     guard !testing, !cloud.Token.isEmpty else { return }
+    verify(cloud, save: false)
+  }
+
+  private func verify(_ config: CloudConfig, save: Bool) {
     testing = true
     cloudFeedback = "正在核对云端身份…"
     let task = Process()
@@ -152,24 +168,30 @@ struct Snapshot: Decodable {
     task.arguments = ["mac-identify"]
     task.standardInput = input
     task.standardOutput = output
-    task.standardError = output
-    do {
-      let data = try setupData(nil)
-      try task.run()
-      try input.fileHandleForWriting.write(contentsOf: data)
-      try input.fileHandleForWriting.close()
-      Task {
-        var lines = [String]()
-        do {
-          for try await line in output.fileHandleForReading.bytes.lines { lines.append(line) }
-        } catch { lines.append(error.localizedDescription) }
-        cloudFeedback = lines.joined(separator: "\n")
-        testing = false
-      }
-    } catch {
-      try? input.fileHandleForWriting.close()
-      cloudFeedback = error.localizedDescription
-      testing = false
+    task.standardError = FileHandle.nullDevice
+    Task {
+      defer { testing = false }
+      do {
+        let data = try setupData(nil, config: config)
+        try task.run()
+        defer { try? input.fileHandleForWriting.close() }
+        try input.fileHandleForWriting.write(contentsOf: data)
+        try input.fileHandleForWriting.close()
+        var response = Data()
+        for try await byte in output.fileHandleForReading.bytes { response.append(byte) }
+        guard let identity = try? JSONDecoder().decode(VerifiedIdentity.self, from: response) else {
+          throw GatewayError("验证失败。请检查网络，并确认 Token 有效且已绑定站点。")
+        }
+        let verified = try identity.boundConfig(config)
+        if save {
+          try Vault.save(verified)
+          cloud = verified
+          configLoaded = true
+          tokenInput = ""
+        }
+        cloudFeedback = "已验证 " + verified.Site + " / " + verified.Gateway
+          + "，权限：" + identity.permissions.joined(separator: "、")
+      } catch { cloudFeedback = error.localizedDescription }
     }
   }
   func stop() {

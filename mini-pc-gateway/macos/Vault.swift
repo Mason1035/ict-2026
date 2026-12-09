@@ -16,6 +16,18 @@ struct CloudConfig: Codable {
     }
   }
 }
+struct VerifiedIdentity: Decodable {
+  let gateway_id: String
+  let site: String
+  let permissions: [String]
+
+  func boundConfig(_ candidate: CloudConfig) throws -> CloudConfig {
+    let config = CloudConfig(Server: candidate.Server, Gateway: gateway_id, Site: site, Token: candidate.Token)
+    try config.validate()
+    return config
+  }
+}
+
 struct GatewayError: LocalizedError {
   let message: String
   init(_ text: String) { message = text }

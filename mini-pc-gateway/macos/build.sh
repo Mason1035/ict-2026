@@ -35,7 +35,7 @@ lipo -create "$work/app-arm64" "$work/app-x86_64" -output "$contents/MacOS/Zhish
 codesign -s - --force "$contents/Helpers/ZhishaoReceiver"
 codesign -s - --force "$app"
 codesign --verify --strict --deep "$app"
-ditto -c -k --keepParent --norsrc "$app" "$work/zhishao-field-3.0-macos-universal.zip"
+ditto -c -k --keepParent --norsrc "$app" "$work/zhishao-field-3.0.1-macos-universal.zip"
 # The archive is replaced only after the complete signed bundle passes verification.
-install -m 0600 "$work/zhishao-field-3.0-macos-universal.zip" "$dest/.mac-gateway-$$.zip"
-mv "$dest/.mac-gateway-$$.zip" "$dest/zhishao-field-3.0-macos-universal.zip"
+install -m 0600 "$work/zhishao-field-3.0.1-macos-universal.zip" "$dest/.mac-gateway-$$.zip"
+mv "$dest/.mac-gateway-$$.zip" "$dest/zhishao-field-3.0.1-macos-universal.zip"

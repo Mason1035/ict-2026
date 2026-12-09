@@ -5,7 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -58,22 +58,17 @@ func macDesktop(mode string) error {
 	if err != nil {
 		return err
 	}
-	if c.Token != "" && (!strings.HasPrefix(c.Token, "zfg_") || !segment.MatchString(c.Gateway) || !segment.MatchString(c.Site)) {
-		return errors.New("请从管理页导入绑定站点的网关配置")
+	if c.Token != "" && !strings.HasPrefix(c.Token, "zfg_") {
+		return errors.New("请填写以 zfg_ 开头的网关 Token")
 	}
 	client := &http.Client{Timeout: 12 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 	if mode == "mac-identify" {
-		if c.Token == "" {
-			return errors.New("请先导入网关配置")
-		}
-		id, err := identify(ctx, client, base, c)
-		if err != nil {
-			return err
-		}
-		fmt.Printf("云端已确认 %s / %s，权限：%s\n", id.Site, id.Gateway, strings.Join(id.Permissions, ", "))
-		return nil
+		return identifyDesktop(ctx, client, base, c, os.Stdout)
+	}
+	if c.Token != "" && (!segment.MatchString(c.Gateway) || !segment.MatchString(c.Site)) {
+		return errors.New("请先验证 Token 绑定的网关和站点")
 	}
 	if !sharedInterface(setup.Interface, setup.Address) {
 		return errors.New("所选共享网桥的地址已变化，请重新选择")
@@ -87,4 +82,18 @@ func macDesktop(mode string) error {
 		return err
 	}
 	return start(ctx, c, dir, net.JoinHostPort(setup.Address, "1883"), base+"telemetry", client, controls{input, os.Stdout}, fleet)
+}
+
+func identifyDesktop(ctx context.Context, client *http.Client, base string, c config, output io.Writer) error {
+	if c.Token == "" {
+		return errors.New("请先填写网关 Token")
+	}
+	id, err := identify(ctx, client, base, c)
+	if err != nil {
+		return err
+	}
+	if !segment.MatchString(id.Site) {
+		return errors.New("此 Token 未绑定有效站点，请在管理页检查网关密钥")
+	}
+	return json.NewEncoder(output).Encode(id)
 }

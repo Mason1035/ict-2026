@@ -28,9 +28,9 @@ func endpoint(server string) (string, error) {
 }
 
 type cloudIdentity struct {
-	Gateway     string `json:"gateway_id"`
-	Site        string
-	Permissions []string
+	Gateway     string   `json:"gateway_id"`
+	Site        string   `json:"site"`
+	Permissions []string `json:"permissions"`
 }
 
 func identify(ctx context.Context, client *http.Client, base string, c config) (cloudIdentity, error) {

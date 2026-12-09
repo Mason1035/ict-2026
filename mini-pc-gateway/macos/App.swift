@@ -58,7 +58,7 @@ struct ConsoleView: View {
               if gateway.running { gateway.stop() } else { gateway.start() }
             }.disabled(
               gateway.stopping
-                || (!gateway.running && (gateway.selected == nil || !gateway.configLoaded)))
+                || (!gateway.running && (gateway.selected == nil || !gateway.configLoaded || gateway.testing)))
           }
           if gateway.bridges.isEmpty { Text("尚未检测到 IPv4 共享网桥。请先在系统设置开启共享。").font(.caption) }
         }.frame(maxWidth: .infinity, alignment: .leading).padding(6)
@@ -67,9 +67,15 @@ struct ConsoleView: View {
         VStack(alignment: .leading, spacing: 7) {
           Text(
             gateway.cloud.Token.isEmpty
-              ? "离线采集 · 尚未导入云端配置"
+              ? "离线采集 · 尚未连接云端"
               : "\(gateway.cloud.Server)　\(gateway.cloud.Site) / \(gateway.cloud.Gateway)"
           ).textSelection(.enabled)
+          HStack {
+            SecureField("网关 Token（zfg_…）", text: $gateway.tokenInput)
+              .onSubmit { gateway.connectToken() }
+            Button("验证并连接") { gateway.connectToken() }
+              .disabled(gateway.tokenInput.isEmpty)
+          }.disabled(gateway.running || gateway.testing)
           HStack {
             Button("从剪贴板导入配置") { gateway.importConfig() }.disabled(
               gateway.running || gateway.testing)
