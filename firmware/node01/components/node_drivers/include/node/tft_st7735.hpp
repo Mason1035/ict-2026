@@ -19,7 +19,12 @@ struct TftDashboard {
     std::uint32_t fault_mask = 0;
     float tilt_top = 0.0f;
     float tilt_toe = 0.0f;
+    bool sandbox = false;
+    std::uint8_t sandbox_sources = 0; // bit 0 TOP, bit 1 TOE, bit 2 soil
+    std::uint8_t tilt_valid_mask = 0;  // bit 0 TOP, bit 1 TOE
     float soil_wet[3]{};
+    std::uint8_t soil_valid_mask = 0;
+    std::uint8_t soil_clipped_mask = 0;
     std::uint32_t i2c_errors = 0;
 };
 

@@ -391,7 +391,7 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
     char tmp[48]{};
 
     // Band 0 (y=0..27, h=28): Full-width alarm state banner at 2x scale
-    if (!has_cache_ || dash.alarm_state != prev_.alarm_state) {
+    if (!has_cache_ || dash.alarm_state != prev_.alarm_state || dash.sandbox != prev_.sandbox) {
         std::uint16_t bg = kColGreen;
         std::uint16_t fg = kColWhite;
         const char* label = "NORMAL";
@@ -402,6 +402,15 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
         case 4: bg = kColDarkRed; fg = kColWhite; label = "FAULT";      break;
         default: break;
         }
+        if (dash.sandbox) {
+            switch (dash.alarm_state) {
+            case 1: label = "LED"; break;
+            case 2: label = "BUZZER"; break;
+            case 3: label = "BASELINE"; break;
+            case 4: label = "DATA N/A"; break;
+            default: label = "SANDBOX"; break;
+            }
+        }
         fill_band(kWidth, 28, bg);
         const int len = static_cast<int>(std::strlen(label));
         const int x = std::max(2, (static_cast<int>(kWidth) - len * 12) / 2);
@@ -410,11 +419,16 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
     }
 
     // Band 1 (y=28..45, h=18): NODE-01 + alarm reason + divider
-    if (!has_cache_ || dash.alarm_reason != prev_.alarm_reason) {
+    if (!has_cache_ || dash.alarm_reason != prev_.alarm_reason ||
+        dash.sandbox_sources != prev_.sandbox_sources || dash.sandbox != prev_.sandbox) {
         fill_band(kWidth, 18, kColBg);
         draw_text(kWidth, 18, 4, 5, "NODE-01", kColText, 1);
-        const char* r = reason_label(dash.alarm_reason);
-        const std::uint16_t r_col = (dash.alarm_reason == 0) ? kColGreenFg : kColAmber;
+        constexpr const char* sources[] = {
+            "--", "IMU TOP", "IMU TOE", "TOP TOE", "SOIL", "TOP SOIL", "TOE SOIL", "TOP TOE SOIL"
+        };
+        const char* r = dash.sandbox ? sources[dash.sandbox_sources & 7U] : reason_label(dash.alarm_reason);
+        const bool show_reason = dash.sandbox ? dash.sandbox_sources != 0 : dash.alarm_reason != 0;
+        const std::uint16_t r_col = show_reason ? kColAmber : (dash.sandbox ? kColMuted : kColGreenFg);
         const int rx = std::max(52, static_cast<int>(kWidth) - static_cast<int>(std::strlen(r)) * 6 - 4);
         draw_text(kWidth, 18, rx, 5, r, r_col, 1);
         draw_hline(kWidth, 17, kColDivider);
@@ -446,44 +460,58 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
     }
 
     // Band 3 (y=76..113, h=38): Tilt block (2 sub-bands of 19px each)
-    if (!has_cache_ || round_tenths(dash.tilt_top) != round_tenths(prev_.tilt_top) ||
+    if (!has_cache_ || dash.tilt_valid_mask != prev_.tilt_valid_mask || dash.sandbox != prev_.sandbox ||
+        round_tenths(dash.tilt_top) != round_tenths(prev_.tilt_top) ||
         round_tenths(dash.tilt_toe) != round_tenths(prev_.tilt_toe)) {
-        const float max_tilt = std::max(dash.tilt_top, dash.tilt_toe);
+        const bool top_valid = !dash.sandbox || (dash.tilt_valid_mask & 1U);
+        const bool toe_valid = !dash.sandbox || (dash.tilt_valid_mask & 2U);
+        const float max_tilt = std::max(top_valid ? dash.tilt_top : 0.0f, toe_valid ? dash.tilt_toe : 0.0f);
 
         // Sub-band 3a (y=76..94, h=19): Header + TOP/TOE
         fill_band(kWidth, 19, kColBg);
-        draw_text(kWidth, 19, 4, 2, "TILT (DEG)", kColMuted, 1);
+        draw_text(kWidth, 19, 4, 2, dash.sandbox ? "REL TILT (DEG)" : "TILT (DEG)", kColMuted, 1);
         std::snprintf(tmp, sizeof(tmp), "TOP:%4.1f", static_cast<double>(std::clamp(dash.tilt_top, 0.0f, 99.9f)));
-        draw_text(kWidth, 19, 4, 11, tmp, tilt_color(dash.tilt_top), 1);
+        draw_text(kWidth, 19, 4, 11, top_valid ? tmp : "TOP: --",
+                  top_valid ? tilt_color(dash.tilt_top) : kColMuted, 1);
         std::snprintf(tmp, sizeof(tmp), "TOE:%4.1f", static_cast<double>(std::clamp(dash.tilt_toe, 0.0f, 99.9f)));
-        draw_text(kWidth, 19, 64, 11, tmp, tilt_color(dash.tilt_toe), 1);
+        draw_text(kWidth, 19, 64, 11, toe_valid ? tmp : "TOE: --",
+                  toe_valid ? tilt_color(dash.tilt_toe) : kColMuted, 1);
         flush_band(0, 76, kWidth, 19);
 
         // Sub-band 3b (y=95..113, h=19): MAX readout at 2x + divider
         fill_band(kWidth, 19, kColBg);
         std::snprintf(tmp, sizeof(tmp), "MAX:%4.1f", static_cast<double>(std::clamp(max_tilt, 0.0f, 99.9f)));
-        draw_text(kWidth, 19, 4, 2, tmp, tilt_color(max_tilt), 2);
+        draw_text(kWidth, 19, 4, 2, (top_valid || toe_valid) ? tmp : "MAX: --",
+                  (top_valid || toe_valid) ? tilt_color(max_tilt) : kColMuted, 2);
         draw_hline(kWidth, 18, kColDivider);
         flush_band(0, 95, kWidth, 19);
     }
 
     // Band 4 (y=114..143, h=30): Soil moisture block (2 sub-bands of 15px each)
-    if (!has_cache_ || round_units(dash.soil_wet[0]) != round_units(prev_.soil_wet[0]) ||
+    if (!has_cache_ || dash.soil_valid_mask != prev_.soil_valid_mask ||
+        dash.soil_clipped_mask != prev_.soil_clipped_mask || dash.sandbox != prev_.sandbox ||
+        round_units(dash.soil_wet[0]) != round_units(prev_.soil_wet[0]) ||
         round_units(dash.soil_wet[1]) != round_units(prev_.soil_wet[1]) ||
         round_units(dash.soil_wet[2]) != round_units(prev_.soil_wet[2])) {
         // Sub-band 4a (y=114..128, h=15): Header
         fill_band(kWidth, 15, kColBg);
-        draw_text(kWidth, 15, 4, 4, "SOIL WET (%)", kColMuted, 1);
+        draw_text(kWidth, 15, 4, 4, dash.sandbox ? "REL WET % TEST" : "REL WET %", kColMuted, 1);
         flush_band(0, 114, kWidth, 15);
 
         // Sub-band 4b (y=129..143, h=15): S1 S2 S3 + divider
         fill_band(kWidth, 15, kColBg);
-        std::snprintf(tmp, sizeof(tmp), "1:%3.0f", static_cast<double>(std::clamp(dash.soil_wet[0], 0.0f, 100.0f)));
-        draw_text(kWidth, 15, 4, 3, tmp, soil_color(dash.soil_wet[0]), 1);
-        std::snprintf(tmp, sizeof(tmp), "2:%3.0f", static_cast<double>(std::clamp(dash.soil_wet[1], 0.0f, 100.0f)));
-        draw_text(kWidth, 15, 44, 3, tmp, soil_color(dash.soil_wet[1]), 1);
-        std::snprintf(tmp, sizeof(tmp), "3:%3.0f%%", static_cast<double>(std::clamp(dash.soil_wet[2], 0.0f, 100.0f)));
-        draw_text(kWidth, 15, 84, 3, tmp, soil_color(dash.soil_wet[2]), 1);
+        for (unsigned channel = 0; channel < 3; ++channel) {
+            const auto mask = 1U << channel;
+            const bool valid = (dash.soil_valid_mask & mask) != 0;
+            const bool clipped = (dash.soil_clipped_mask & mask) != 0;
+            if (valid)
+                std::snprintf(tmp, sizeof(tmp), "%u:%3.0f%c", channel,
+                              static_cast<double>(dash.soil_wet[channel]), clipped ? '*' : ' ');
+            else
+                std::snprintf(tmp, sizeof(tmp), "%u: --", channel);
+            draw_text(kWidth, 15, 4 + static_cast<int>(channel) * 40, 3, tmp,
+                      valid && !clipped ? soil_color(dash.soil_wet[channel]) : kColMuted, 1);
+        }
         draw_hline(kWidth, 14, kColDivider);
         flush_band(0, 129, kWidth, 15);
     }

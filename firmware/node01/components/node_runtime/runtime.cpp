@@ -2,6 +2,8 @@
 #include "node/runtime.hpp"
 #include "node/runtime_config.hpp"
 #include "node/runtime_policy.hpp"
+#include "node/sandbox_wetting.hpp"
+#include "node/sandbox_tilt.hpp"
 #include "node/acquisition_policy.hpp"
 #include "node/deferred_imu_notice.hpp"
 #include "node/logic.hpp"
@@ -1013,6 +1015,8 @@ struct LocalAlarmReport {
     bool auto_enabled = true;
     std::uint32_t fault_mask = 0; // bit0=TOP, bit1=TOE, bit2..4=SOIL0..2
     float tilt_deg[2]{};
+    std::uint8_t tilt_valid_mask = 0;
+    std::uint8_t sandbox_sources = 0;
     float soil_wet[3]{};
     std::uint32_t seq = 0;
 };
@@ -1038,7 +1042,100 @@ const char* alarm_reason_name(std::uint8_t r) {
     }
 }
 
+// Read the published sweep only. TFT and sandbox outputs never initiate I2C.
+sandbox_wetting::Sweep wetting_samples(const sampling::SensorSnapshot& snap,
+                                      std::uint64_t now_us, std::uint64_t earliest_us = 0) {
+    sandbox_wetting::Sweep result{};
+    for (unsigned channel = 0; channel < result.size(); ++channel) {
+        const auto& sample = snap.soil[channel];
+        if (sample.validity == sampling::Validity::Valid && sample.raw && *sample.raw >= 5000 &&
+            sample.acquired_uptime_us && *sample.acquired_uptime_us >= earliest_us &&
+            policy::fresh(sample.acquired_uptime_us, now_us, config::soil_liveness_us)) {
+            result[channel] = sandbox_wetting::relative_index(channel, *sample.raw);
+        }
+    }
+    return result;
+}
+
+#ifdef CONFIG_NODE01_SANDBOX_WETTING_DEMO
+void sandbox_wetting_task() {
+    await_start();
+    using sandbox_wetting::State;
+    sandbox_wetting::Detector detector;
+    std::array<sandbox_tilt::Detector, 2> tilt;
+    LocalAlarmReport report{};
+    report.auto_enabled = false;
+    ESP_LOGW(tag, "SANDBOX_WETTING_DEMO TEST_ONLY led=15pp/2s buzzer=55pp/3s votes=2");
+    sandbox_tilt::Alarm previous;
+    bool led = false, buzzer = false;
+    for (;;) {
+        const auto capture = capture_observation();
+        const bool active = capture.started && !capture.stop_requested;
+        const auto snap = sensor_snapshot();
+        const auto now_us = static_cast<std::uint64_t>(esp_timer_get_time());
+        const auto now_ms = now_us / 1000U;
+        sandbox_tilt::Alarm alarm;
+        report.tilt_valid_mask = 0;
+        if (active) {
+            const auto capture_ms = (now_us - capture.started_us) / 1000U;
+            std::array<sandbox_tilt::Status, 2> tilt_status{};
+            for (unsigned site = 0; site < tilt.size(); ++site) {
+                const auto& imu = snap.imu[site];
+                if (imu.validity == sampling::Validity::Valid && imu.acquired_uptime_us &&
+                    *imu.acquired_uptime_us >= capture.started_us &&
+                    policy::fresh(imu.acquired_uptime_us, now_us, config::imu_liveness_us)) {
+                    const auto sample_ms = (*imu.acquired_uptime_us - capture.started_us) / 1000U;
+                    tilt[site].observe(sample_ms, imu.acceleration_mps2);
+                } else {
+                    tilt[site].invalidate();
+                }
+                tilt_status[site] = tilt[site].status_at(capture_ms);
+                if (tilt_status[site].angle_deg) {
+                    report.tilt_deg[site] = *tilt_status[site].angle_deg;
+                    report.tilt_valid_mask |= 1U << site;
+                }
+            }
+            const auto values = wetting_samples(snap, now_us, capture.started_us);
+            std::uint64_t sweep_us = 0;
+            for (const auto& sample : snap.soil)
+                if (sample.acquired_uptime_us)
+                    sweep_us = std::max(sweep_us, *sample.acquired_uptime_us);
+            if (sweep_us >= capture.started_us && sweep_us != 0)
+                detector.observe(sweep_us / 1000U, values);
+            alarm = sandbox_tilt::combine(tilt_status[0].state, tilt_status[1].state,
+                                          detector.state_at(now_ms));
+        }
+        const auto state = alarm.state;
+        const bool want_led = state == State::Buzzer || (state == State::Led && now_ms % 2000U < 500U);
+        const bool want_buzzer = state == State::Buzzer && now_ms % 700U < 300U;
+        if (want_led != led && board::set_siren_led_output(want_led) == ESP_OK) led = want_led;
+        if (want_buzzer != buzzer && board::set_buzzer_output(want_buzzer) == ESP_OK) buzzer = want_buzzer;
+        report.state = static_cast<std::uint8_t>(state);
+        report.sandbox_sources = alarm.sources;
+        report.led = led;
+        report.buzzer = buzzer;
+        report.fault_mask = (alarm.unavailable & 0x03U) | ((alarm.unavailable & 0x04U) ? 0x80U : 0U);
+        if (state != previous.state || alarm.sources != previous.sources ||
+            alarm.unavailable != previous.unavailable) {
+            ESP_LOGI(tag, "SANDBOX_ALARM_STATE state=%u sources=0x%x unavailable=0x%x TEST_ONLY",
+                     static_cast<unsigned>(state), static_cast<unsigned>(alarm.sources),
+                     static_cast<unsigned>(alarm.unavailable));
+            previous = alarm;
+        }
+        portENTER_CRITICAL(&snapshot_lock);
+        local_alarm_report = report;
+        portEXIT_CRITICAL(&snapshot_lock);
+        mark_progress(TaskId::Alarm);
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+}
+#endif
+
 void alarm_task(void*) {
+#ifdef CONFIG_NODE01_SANDBOX_WETTING_DEMO
+    sandbox_wetting_task();
+    return;
+#endif
     await_start();
     alarm::Controller controller;
     risk_runtime::Snapshot input;
@@ -1061,8 +1158,6 @@ void alarm_task(void*) {
     std::array<ImuBaseline, 2> baselines{};
     std::array<float, 3> soil_wet_pct{};
 
-    constexpr std::array<float, 3> raw_dry{20550.0f, 20523.0f, 20370.0f};
-    constexpr std::array<float, 3> soil_span{3980.0f, 2943.5f, 4219.0f};
     constexpr float warn_tilt_deg = 10.0f;
     constexpr float danger_tilt_deg = 20.0f;
     constexpr float clear_tilt_deg = 8.0f;
@@ -1141,7 +1236,7 @@ void alarm_task(void*) {
         for (unsigned c = 0; c < 3; ++c) {
             const auto& s = snap.soil[c];
             if (s.validity == sampling::Validity::Valid && s.raw && *s.raw >= 5000) {
-                const float pct = std::clamp((raw_dry[c] - static_cast<float>(*s.raw)) / soil_span[c] * 100.0f,
+                const float pct = std::clamp(sandbox_wetting::relative_index(c, *s.raw),
                                              0.0f, 100.0f);
                 soil_wet_pct[c] = pct;
                 max_wet = std::max(max_wet, pct);
@@ -2389,6 +2484,8 @@ void service_tft(drivers::TftSt7735& tft, bool& tft_inited, std::uint64_t& next_
     drivers::TftDashboard dash{};
     dash.alarm_state = alarm_copy.state;
     dash.alarm_reason = alarm_copy.reason;
+    dash.sandbox_sources = alarm_copy.sandbox_sources;
+    dash.tilt_valid_mask = alarm_copy.tilt_valid_mask;
     dash.wifi_up = (sys & event::WIFI_UP) != 0;
     dash.mqtt_up = (sys & event::MQTT_UP) != 0;
     dash.sd_ok = (sys & event::SD_OK) != 0;
@@ -2397,9 +2494,17 @@ void service_tft(drivers::TftSt7735& tft, bool& tft_inited, std::uint64_t& next_
     dash.fault_mask = alarm_copy.fault_mask;
     dash.tilt_top = alarm_copy.tilt_deg[0];
     dash.tilt_toe = alarm_copy.tilt_deg[1];
-    dash.soil_wet[0] = alarm_copy.soil_wet[0];
-    dash.soil_wet[1] = alarm_copy.soil_wet[1];
-    dash.soil_wet[2] = alarm_copy.soil_wet[2];
+    dash.sandbox = config::diagnostic_mode == diagnostic::Mode::SandboxExperiment;
+    const auto snap = sensor_snapshot();
+    const auto samples = wetting_samples(snap, static_cast<std::uint64_t>(esp_timer_get_time()));
+    for (unsigned channel = 0; channel < samples.size(); ++channel) {
+        if (samples[channel]) {
+            dash.soil_wet[channel] = std::clamp(*samples[channel], 0.0f, 100.0f);
+            dash.soil_valid_mask |= 1U << channel;
+            if (*samples[channel] < 0.0f || *samples[channel] > 100.0f)
+                dash.soil_clipped_mask |= 1U << channel;
+        }
+    }
     dash.i2c_errors = i2c_errors.load();
     tft.render(dash);
 }

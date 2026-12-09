@@ -28,6 +28,11 @@ inline constexpr char bench_queue_mode[] = "TOE_ADS_QUEUE_SD_BENCH_TEST_ONLY";
 inline constexpr bool storage_enabled = diagnostic::storage_enabled(diagnostic_mode);
 #endif
 inline constexpr bool isolation_mode = diagnostic::isolated(diagnostic_mode);
+#ifdef CONFIG_NODE01_SANDBOX_WETTING_DEMO
+inline constexpr bool sandbox_wetting_demo = diagnostic_mode == diagnostic::Mode::SandboxExperiment;
+#else
+inline constexpr bool sandbox_wetting_demo = false;
+#endif
 inline constexpr bool toe_bench_enabled = diagnostic_mode == diagnostic::Mode::ToeBench;
 #ifdef CONFIG_NODE01_TOE_BENCH_ADS
 inline constexpr bool toe_bench_ads_enabled = true;
@@ -75,7 +80,7 @@ struct TaskSpec {
 inline constexpr std::array<TaskSpec, static_cast<unsigned>(TaskId::Count)> tasks{{
     {sensors_enabled ? "ImuTask" : "StorageTestProducer", 1, 7, 4096, true},
     {"RiskTask",           1, 6, 4096, !isolation_mode},
-    {"AlarmTask",          1, 6, 4096, !isolation_mode},
+    {"AlarmTask",          1, 6, 4096, !isolation_mode || sandbox_wetting_demo},
     {"SlowSensorTask",     1, 5, 4096, sensors_enabled && (!toe_bench_enabled || toe_bench_ads_enabled)},
 #if (defined(CONFIG_NODE01_WIFI_ONLY) || defined(CONFIG_NODE01_MQTT_ONLY)) && defined(CONFIG_NODE01_TOE_BENCH_QUEUE_SD)
     {"CommSupervisorTask", 0, 5, 6144, true},
