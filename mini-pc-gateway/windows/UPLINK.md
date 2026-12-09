@@ -1,28 +1,14 @@
 # Windows 网关扩展接口：多上行与卫星短报文
 
-这两个 Go 包供后续现场网关开发调用。当前安装程序及云端服务仍按现有 MQTT → bbolt → HTTPS 路径运行。提交这些包不会打开无线接口或触发卫星发送。
+Windows 网关 3.1 的上传、身份核对和心跳共用上行选择器。卫星短报文仍供独立开发使用。
 
 ## 有线、Wi-Fi 和蜂窝上行
 
-`uplink.WindowsIPv4Path` 接收 Windows 网卡名和当前 ESP32 热点的接口索引。由桌面端提供实际索引。构造器排除热点本身及环回网卡。为每个候选出口分别创建一个 Path；Wi-Fi 和 USB 蜂窝均使用 Windows 暴露的普通 IPv4 网卡。每个 Path 拥有独立的 HTTP 连接池，通过 Winsock 的 IP_UNICAST_IF 绑定新 TCP 连接，使用原始 IPv4 服务器地址和系统 TLS 信任。协议当前不提供域名解析、IPv6 或代理支持。接口索引变更时应关闭旧客户端的空闲连接并重新构造 Path。[Winsock 选项说明](https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-ip-socket-options)
+对项目默认的 IPv4 HTTPS 服务器，网关使用 GetAdaptersAddresses 获取接口名称、类型、索引、度量和 IPv4 网关，按请求刷新，至少间隔 3 秒。候选需有上行网关并处于活动状态，环回和 Wi-Fi Direct 虚拟网卡被排除。默认优先级为以太网、Wi-Fi、蜂窝或已识别的 RNDIS 网络共享、其他有网关的接口。同级按接口度量与索引排序。USB 网卡类型取决于驱动上报，无法识别的 USB 以太网设备可能显示为普通以太网。
 
-以下为调用方接线片段，网卡名须来自该机器，顺序表示优先级。第一个调用者可以选择只读身份检查。接入遥测上传时须复用现有回执校验与队列事务。
+每个出口有独立连接池，通过 IP_UNICAST_IF 将新套接字绑定到指定网卡。连接失败时在本次请求内切换到下一个可用出口；失败出口冷却 30 秒，到期后随下一次请求尝试恢复。HTTP 401、403、5xx 和证书错误不会触发同一请求改走其他网卡。云端回执校验和本地队列仍由 uploader.next 处理。界面从接收程序的快照读取每类请求的出口、HTTP 状态和时间。自定义域名或 IPv6 地址沿用系统选择，界面显示“系统路由（自定义服务器）”。
 
-```go
-wired, err := uplink.WindowsIPv4Path(ethernetName, hotspotIndex)
-if err != nil { return err }
-usb, err := uplink.WindowsIPv4Path(usbName, hotspotIndex)
-if err != nil { return err }
-pool, err := uplink.NewPool(30*time.Second, wired, usb)
-if err != nil { return err }
-
-// verifyIdentity 每次用传入的 client 新建 HTTPS 请求，并检查响应。
-selected, err := pool.Do(ctx, verifyIdentity)
-```
-
-- 一次操作首先尝试最高优先级的可用路径。拨号失败或网卡消失会返回 ErrPathUnavailable，Pool 在同一次操作中继续尝试下一个出口。冷却期内跳过失败出口，到期后由下一次业务调用尝试回切。
-- HTTP 401/403、业务拒绝、TLS 证书错误和不匹配的回执直接交给调用方。每次尝试应有超时。退出与调用方取消不会触发向备用出口重放。所有路径冷却或不可用时，调用方保留队列记录并按现有退避策略重试。
-- 只对可幂等重试的请求使用 Pool。远端可能已入库而响应丢失。后续接入点为 windows/main.go 的 uploader.next 和 windows/cloud.go 的身份与心跳请求。保持相同站点、网关、设备、boot_id、seq，只有现有云端持久化回执核对成功才移动本地记录。每条路径必须使用同一云站点的配置。动态网卡发现、主动探活、运行状态界面与真机出口验证待接入。
+[Winsock 出口设置](https://learn.microsoft.com/en-us/windows/win32/winsock/ipproto-ip-socket-options) · [Windows 接口枚举](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getadaptersaddresses)
 
 ## 卫星短报文
 

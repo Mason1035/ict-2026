@@ -329,6 +329,9 @@ func start(ctx context.Context, c config, dataDir, addr, url string, client *htt
 		}
 	}
 	g := &gateway{cfg: c, db: db, wake: make(chan struct{}, 1), admissions: newAdmissions(db, credentials)}
+	if runtime.GOOS == "windows" && strings.HasPrefix(url, "https://") {
+		client = fieldHTTP(url, client, g.admissions.recordRoute)
+	}
 	caps := mqtt.NewDefaultServerCapabilities()
 	caps.MaximumPacketSize = 24 * 1024
 	caps.MaximumClients = 8

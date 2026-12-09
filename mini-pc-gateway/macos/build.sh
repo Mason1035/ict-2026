@@ -11,6 +11,7 @@ app="$work/智哨现场网关.app"
 contents="$app/Contents"
 mkdir -p "$contents"/{MacOS,Helpers,Resources} "$work/broker"
 cp "$root/windows/"*.go "$root/windows/go.mod" "$root/windows/go.sum" "$root/windows/software-probe.json" "$work/broker/"
+cp -R "$root/windows/uplink" "$work/broker/"
 # Prepare only the release inputs needed on Mac, in a private build directory.
 python3 - "$profile" "$work/broker/field_credentials_generated.go" "$contents/Resources/Hotspot.plist" <<'PY'
 import json, pathlib, plistlib, re, sys

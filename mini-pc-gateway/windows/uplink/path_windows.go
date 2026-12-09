@@ -28,6 +28,19 @@ func WindowsIPv4Path(name string, hotspotIndex int) (Path, error) {
 	if nic.Index == hotspotIndex || nic.Flags&net.FlagLoopback != 0 {
 		return Path{}, errors.New("local access interface cannot be an uplink")
 	}
+	return BoundWindowsIPv4Path(name, nic.Index)
+}
+
+// BoundWindowsIPv4Path takes the vetted index from adapter discovery. Only
+// call this with an active upstream adapter, never the private hotspot side.
+func BoundWindowsIPv4Path(name string, index int) (Path, error) {
+	nic, err := net.InterfaceByName(name)
+	if err != nil {
+		return Path{}, err
+	}
+	if nic.Index != index || nic.Flags&net.FlagLoopback != 0 {
+		return Path{}, errors.New("upstream adapter changed")
+	}
 	dialer := net.Dialer{Timeout: 4 * time.Second, Control: func(_, _ string, raw syscall.RawConn) error {
 		// IP_UNICAST_IF takes the interface index as a DWORD in network byte order.
 		var index [4]byte
@@ -54,7 +67,7 @@ func WindowsIPv4Path(name string, hotspotIndex int) (Path, error) {
 			return nil, fmt.Errorf("%w: adapter changed or down", ErrPathUnavailable)
 		}
 		conn, err := dialer.DialContext(ctx, "tcp4", address)
-		if err != nil && ctx.Err() == nil {
+		if err != nil {
 			return nil, fmt.Errorf("%w: %w", ErrPathUnavailable, err)
 		}
 		return conn, err

@@ -2,17 +2,17 @@
 
 Mac 客户端使用系统互联网共享、SwiftUI 和 macOS 钥匙串，与 Windows 共用 MQTT 接收器、机器码和断网队列。安装、系统热点设置和构建步骤见 [macOS 客户端手册](macos/README.md)。
 
-[点击下载 Windows x64 客户端 3.0](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.0.0/Zhishao-FieldGateway-3.0-Windows-x64.7z)。浏览器无需登录。用 7-Zip 打开 `.7z`，输入项目负责人单独提供的解压密码，取出原版 ZIP 并完整解压，再运行 `安装现场网关.cmd`。网站管理员也可以在[设备与网关管理](https://123.249.30.2/gateway-keys)直接下载原版 ZIP。
+[点击下载 Windows x64 客户端 3.1.0](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.1.0/Zhishao-FieldGateway-3.1.0-Windows-x64.7z)。浏览器无需登录。用 7-Zip 打开 `.7z`，输入项目负责人单独提供的解压密码，取出原版 ZIP 并完整解压，再运行 `安装现场网关.cmd`。网站管理员也可以在[设备与网关管理](https://123.249.30.2/gateway-keys)下载此前的 3.0 ZIP。
 
-[GitHub Packages](https://github.com/Mason1035/ict-2026/pkgs/nuget/Zhishao.FieldGateway.Windows.x64) 中的公开 NuGet 包也包含同一份归档。需要 `.nupkg` 时，可在 Windows PowerShell 运行下面的命令，把 `YOUR_GITHUB_USERNAME` 换成自己的 GitHub 用户名。在密码提示中输入自己具有 `read:packages` 权限的 GitHub 经典个人访问令牌。用 7-Zip 打开下载到当前文件夹的 `.nupkg`，取出 `tools/windows-x64.7z`，按上一步解压即可。
+[GitHub Packages](https://github.com/Mason1035/ict-2026/pkgs/nuget/Zhishao.FieldGateway.Windows.x64) 中的 3.0.0 NuGet 包仍可获取旧版。需要 `.nupkg` 时，可在 Windows PowerShell 运行下面的命令，把 `YOUR_GITHUB_USERNAME` 换成自己的 GitHub 用户名。在密码提示中输入自己具有 `read:packages` 权限的 GitHub 经典个人访问令牌。用 7-Zip 打开下载到当前文件夹的 `.nupkg`，取出 `tools/windows-x64.7z`，按上一步解压即可。
 
 ```powershell
 curl.exe --fail --location --user "YOUR_GITHUB_USERNAME" --output "Zhishao-Windows-3.0.0.nupkg" "https://nuget.pkg.github.com/Mason1035/download/zhishao.fieldgateway.windows.x64/3.0.0/zhishao.fieldgateway.windows.x64.3.0.0.nupkg"
 ```
 
-现场使用说明见 `Windows接线与使用.txt`。Windows 10/11 x64 客户端使用 WinForms 和 WinRT WiFiDirectAdvertisementPublisher 建立自主热点，WiFiDirectConnectionListener 维护终端和 IP 对。Go broker 通过桌面程序私有的标准输入输出获取无线身份和审批，bbolt 持久化权限及断网队列。编译后 `ZhishaoField.exe` 与 `ZhishaoGateway.exe` 需在同一目录，正常入口为前者。
+现场使用说明见 `Windows接线与使用.txt`。Windows 10/11 x64 客户端优先启动 2.4 GHz Windows 移动热点，读取系统关联终端与地址。离线 Wi-Fi Direct 的频段由驱动决定。Go broker 通过桌面程序私有的标准输入输出获取无线身份和审批，bbolt 持久化权限及断网队列。编译后 `ZhishaoField.exe` 与 `ZhishaoGateway.exe` 需在同一目录，正常入口为前者。
 
-Windows 预留了有线、Wi-Fi、蜂窝上行的优先级切换，以及独立卫星短报文的编码和终端接口。调用方式、帧格式和验证范围见[多上行与卫星开发说明](windows/UPLINK.md)。
+Windows 3.1 的身份核对、上传和心跳使用多链路切换。界面分别显示最近出口、HTTP 状态和时间。卫星通道继续预留。调用方式、帧格式和验证范围见[多上行与卫星开发说明](windows/UPLINK.md)。
 
 ## 现场配对版 3.0
 

@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/netip"
 	"regexp"
@@ -37,7 +38,13 @@ type controlCommand struct {
 	Action, Key, Code string
 	Peers             []peer
 }
+type routeStatus struct {
+	Path  string
+	State string
+	At    time.Time
+}
 type snapshot struct {
+	Routes                      map[string]routeStatus `json:",omitempty"`
 	Devices                     []device
 	Pending, Uploaded, Rejected uint64
 }
@@ -45,6 +52,7 @@ type snapshot struct {
 // A current hotspot association and MQTT identity jointly identify a device. The operator's
 // decision survives DHCP changes; each new socket is matched to both hotspot IP endpoints.
 type admissions struct {
+	routes      map[string]routeStatus
 	credentials fieldCredentials
 	mu          sync.RWMutex
 	peers       map[[2]string]string
@@ -221,10 +229,19 @@ func (a *admissions) allowed(c *mqtt.Client, name string) bool {
 	d, ok := a.sessions[c]
 	return ok && d.Decision == "approved" && a.peers[pairFor(c)] == d.Peer && deviceTopic(d.Client, name)
 }
+func (a *admissions) recordRoute(operation, path, state string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.routes == nil {
+		a.routes = make(map[string]routeStatus)
+	}
+	a.routes[operation] = routeStatus{path, state, time.Now().UTC()}
+}
+
 func (a *admissions) snapshot() (snapshot, error) {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
-	s := snapshot{Devices: []device{}}
+	s := snapshot{Devices: []device{}, Routes: maps.Clone(a.routes)}
 	on := map[string]bool{}
 	for c, d := range a.sessions {
 		if !c.Closed() && a.peers[pairFor(c)] == d.Peer {
