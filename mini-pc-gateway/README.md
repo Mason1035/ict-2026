@@ -12,6 +12,8 @@ curl.exe --fail --location --user "YOUR_GITHUB_USERNAME" --output "Zhishao-Windo
 
 现场使用说明见 `Windows接线与使用.txt`。Windows 10/11 x64 客户端使用 WinForms 和 WinRT WiFiDirectAdvertisementPublisher 建立自主热点，WiFiDirectConnectionListener 维护终端和 IP 对。Go broker 通过桌面程序私有的标准输入输出获取无线身份和审批，bbolt 持久化权限及断网队列。编译后 `ZhishaoField.exe` 与 `ZhishaoGateway.exe` 需在同一目录，正常入口为前者。
 
+Windows 预留了有线、Wi-Fi、蜂窝上行的优先级切换，以及独立卫星短报文的编码和终端接口。调用方式、帧格式和验证范围见[多上行与卫星开发说明](windows/UPLINK.md)。
+
 ## 现场配对版 3.0
 
 配套固件为 `0.3.0-field-pairing`。板号取 Wi-Fi STA MAC，云端遥测继续使用已配置的设备编号。Windows 授权绑定无线终端、板号和遥测编号。设备首次尝试 MQTT 登录时列为待配对。网关在协议层拒绝未配对设备的 CONNECT，输入该板的八位机器码后才允许建立会话、接收遥测。热点和 MQTT 凭据由同一份私有配置生成。安装、升级与撤销见 [现场使用说明](Windows接线与使用.txt)。
