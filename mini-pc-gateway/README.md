@@ -14,6 +14,8 @@ curl.exe --fail --location --user "YOUR_GITHUB_USERNAME" --output "Zhishao-Windo
 
 Windows 3.1 的身份核对、上传和心跳使用多链路切换。界面分别显示最近出口、HTTP 状态和时间。卫星通道继续预留。调用方式、帧格式和验证范围见[多上行与卫星开发说明](windows/UPLINK.md)。
 
+支持该驱动选项的机器可在已安装的网关目录，以管理员身份运行 `allow-lan.ps1 -Prefer24GHzForWiFiDirect`，为 Wi-Fi Direct 备用热点设置 2.4 GHz 偏好。实际频段由网卡和驱动决定。
+
 ## 现场配对版 3.0
 
 配套固件为 `0.3.0-field-pairing`。板号取 Wi-Fi STA MAC，云端遥测继续使用已配置的设备编号。Windows 授权绑定无线终端、板号和遥测编号。设备首次尝试 MQTT 登录时列为待配对。网关在协议层拒绝未配对设备的 CONNECT，输入该板的八位机器码后才允许建立会话、接收遥测。热点和 MQTT 凭据由同一份私有配置生成。安装、升级与撤销见 [现场使用说明](Windows接线与使用.txt)。
@@ -71,5 +73,9 @@ python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.priva
 服务 `ict-windows-edge` 只在回环 18083 监听，外部走现有 HTTPS 443。新密钥与独立实测样本保存在 `/var/lib/ict-windows-edge/field_gateways.sqlite3`；旧令牌和原有两份遥测库继续按旧契约工作。数据均为 TEST_ONLY，不触发正式报警。网站导航源文件在桌面网站副本的 `apps/geohazard-demo/src/PlatformDashboard.vue`。
 
 ## 软件测试
+
+现场告警候选页面位于「设备与网关管理 → 主板蜂鸣器告警」。管理员和现场运维可查看触发记录并对正在发生的告警消音。现场网关的站点绑定密钥须勾选「蜂鸣器告警与消音」。网页每两秒查询，支持在浏览器允许时弹出提醒，页面需保持打开。
+
+主板首次实际打开蜂鸣器输出时产生本次告警编号。网关仅接受已配对在线主板在本机专用 MQTT 主题上的状态，云端消音请求八秒到期。主板核对告警编号，关闭蜂鸣器输出并回报同一编号后，网页才显示「主板已消音」。告警判定继续运行，下一次独立触发生成新的编号。现场网关的告警状态与命令走独立主题，正式 Telemetry v2 仍走原主题与原入库接口。
 
 在 `windows` 编译 `go test -c -o /tmp/ict-gateway.test .`，在配有 ICT 平台测试依赖的 Python 环境，把本包的 `cloud`、ICT 仓库根、`platform_backend/src` 加入 `PYTHONPATH`。运行 `ICT_GATEWAY_TEST_BIN=/tmp/ict-gateway.test python -m pytest cloud`。该测试使用实际 MQTT、HTTP 和临时磁盘库，注入模拟的热点 IP 对，验证审批和断线补传。Wi-Fi 射频、Windows 驱动、安装器 UAC 和实板接入必须在小主机现场联调。

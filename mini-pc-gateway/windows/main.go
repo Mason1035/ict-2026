@@ -87,10 +87,13 @@ func configure(path string) error {
 
 type gateway struct {
 	mqtt.HookBase
-	cfg        config
-	db         *bolt.DB
-	wake       chan struct{}
-	admissions *admissions
+	cfg         config
+	db          *bolt.DB
+	wake        chan struct{}
+	admissions  *admissions
+	broker      *mqtt.Server
+	alarms      map[*mqtt.Client]fieldAlarm
+	alarmEvents map[string]fieldAlarm
 }
 
 func (g *gateway) ID() string { return "node01-intake" }
@@ -102,13 +105,29 @@ func (g *gateway) OnConnectAuthenticate(c *mqtt.Client, p packets.Packet) bool {
 	s := subtle.ConstantTimeCompare(p.Connect.Password, []byte(g.admissions.credentials.password))
 	return u&s == 1 && !p.Connect.WillFlag && g.admissions.connect(c)
 }
-func (g *gateway) OnDisconnect(c *mqtt.Client, _ error, _ bool) { g.admissions.disconnect(c) }
+func (g *gateway) OnDisconnect(c *mqtt.Client, _ error, _ bool) {
+	g.admissions.disconnect(c)
+	g.admissions.mu.Lock()
+	delete(g.alarms, c)
+	g.admissions.mu.Unlock()
+}
 func (g *gateway) OnACLCheck(c *mqtt.Client, name string, write bool) bool {
 	g.admissions.mu.RLock()
 	defer g.admissions.mu.RUnlock()
+	if strings.HasPrefix(name, fieldAlarmPrefix) {
+		d, live := g.fieldAlarmPeer(c)
+		return live && ((write && name == fieldAlarmTopic(d.Client, "state")) ||
+			(!write && name == fieldAlarmTopic(d.Client, "mute")))
+	}
 	return write && g.admissions.allowed(c, name)
 }
 func (g *gateway) OnPublish(c *mqtt.Client, p packets.Packet) (packets.Packet, error) {
+	if strings.HasPrefix(p.TopicName, fieldAlarmPrefix) {
+		if c.Net.Inline && !p.FixedHeader.Retain {
+			return p, nil
+		}
+		return g.receiveAlarm(c, p)
+	}
 	g.admissions.mu.RLock()
 	defer g.admissions.mu.RUnlock()
 	if !g.admissions.allowed(c, p.TopicName) || p.FixedHeader.Retain {
@@ -337,7 +356,10 @@ func start(ctx context.Context, c config, dataDir, addr, url string, client *htt
 	caps.MaximumClients = 8
 	caps.RetainAvailable = 0
 	caps.MaximumQos = 1
-	srv := mqtt.New(&mqtt.Options{Capabilities: caps})
+	srv := mqtt.New(&mqtt.Options{Capabilities: caps, InlineClient: true})
+	g.broker = srv
+	g.alarms = make(map[*mqtt.Client]fieldAlarm)
+	g.alarmEvents = make(map[string]fieldAlarm)
 	if err = srv.AddHook(g, nil); err != nil {
 		return err
 	}

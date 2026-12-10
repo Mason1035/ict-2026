@@ -23,11 +23,25 @@ CREATE TABLE IF NOT EXISTS gateways(gateway TEXT PRIMARY KEY,site TEXT,beat TEXT
 CREATE TABLE IF NOT EXISTS users(name TEXT PRIMARY KEY,role TEXT,salt BLOB,password BLOB,enabled INTEGER);
 CREATE TABLE IF NOT EXISTS sessions(digest BLOB PRIMARY KEY,name TEXT,expires TEXT);
 CREATE TABLE IF NOT EXISTS audit(at TEXT,actor TEXT,action TEXT,target TEXT);
+CREATE TABLE IF NOT EXISTS field_alarms(
+    gateway TEXT NOT NULL, device TEXT NOT NULL, site TEXT NOT NULL,
+    episode TEXT NOT NULL, state TEXT NOT NULL, seen REAL NOT NULL,
+    present INTEGER NOT NULL, mute_until REAL,
+    PRIMARY KEY(gateway, device)
+);
+CREATE TABLE IF NOT EXISTS field_alarm_events(
+    id INTEGER PRIMARY KEY, gateway TEXT NOT NULL, device TEXT NOT NULL, site TEXT NOT NULL,
+    episode TEXT NOT NULL, received TEXT NOT NULL, UNIQUE(gateway,device,episode)
+);
 CREATE INDEX IF NOT EXISTS stream ON samples(site,gateway,device,probe,id);
 CREATE INDEX IF NOT EXISTS recent ON samples(gateway,probe,cloud_at);
 INSERT OR IGNORE INTO gateways(gateway) SELECT DISTINCT gateway FROM keys;
 """
 PERMS = ["upload", "heartbeat", "read"]
+ALARM_PERMISSION = "alarm"
+ALARM_FRESH_SECONDS = 6
+MUTE_WINDOW_SECONDS = 8
+EPISODE = re.compile(r"[0-9a-f]{32}\Z")
 ROLES = ["admin", "member", "ops", "guest"]
 WINDOWS_PACKAGE = Path(__file__).with_name("zhishao-field-3.0-windows-x64.zip")
 
@@ -76,6 +90,12 @@ def audit(db, actor, action, target):
 def rows(db, sql, args=()):
     return [dict(r) for r in db.execute(sql, args)]
 
+def record_buzzer_event(db, gateway, site, device, episode):
+    inserted = db.execute("INSERT OR IGNORE INTO field_alarm_events(gateway,device,site,episode,received)"
+                          " VALUES(?,?,?,?,?)", (gateway, device, site, episode, now())).rowcount
+    if inserted:
+        audit(db, gateway, "field_buzzer_triggered", f"{gateway}/{device}/{episode}")
+
 
 def authorize(db, secret, permission=None, site=None, expected=None):
     row = db.execute(
@@ -114,8 +134,9 @@ def issue(db, b, actor):
     check(
         isinstance(permissions, list)
         and permissions
-        and all(p in PERMS for p in permissions)
+        and all(p in (*PERMS, ALARM_PERMISSION) for p in permissions)
     )
+    check(ALARM_PERMISSION not in permissions or site, "告警控制密钥必须绑定站点")
     expires = expiry(b.get("expires"))
     kid = secrets.token_hex(8)
     key = "zfg_" + secrets.token_urlsafe(32)
@@ -159,6 +180,101 @@ def register(app, field, admin, prefix):
         check(row, "请重新登录", 401)
         check(row[1] in roles, "当前账号权限不足", 403)
         return tuple(row)
+
+    @app.get(prefix + "/field-alarms")
+    def field_alarms(request: Request):
+        with field.connection() as db:
+            identity(db, request, ("admin", "ops"))
+            entries = rows(db, """SELECT a.* FROM field_alarms a JOIN gateways g USING(gateway)
+                WHERE a.state IN ('A','M') AND a.site=g.site ORDER BY a.seen DESC LIMIT 100""")
+            events = rows(db, """SELECT e.* FROM field_alarm_events e JOIN gateways g USING(gateway)
+                WHERE e.site=g.site ORDER BY e.id DESC LIMIT 20""")
+        clock = time.time()
+        for entry in entries:
+            seen = entry.pop("seen")
+            entry["online"] = bool(entry.pop("present") and clock - seen < ALARM_FRESH_SECONDS)
+            mute_until = entry.pop("mute_until")
+            entry["status"] = (
+                "offline" if not entry["online"] else
+                "muted" if entry["state"] == "M" else
+                "pending" if mute_until and mute_until > clock else
+                "timeout" if mute_until else "sounding"
+            )
+        return {"items": entries, "events": events}
+
+    @app.post(prefix + "/field-alarms/{gateway}/{device}/mute", status_code=202)
+    def request_mute(gateway: str, device: str, request: Request, body: dict):
+        episode = body.get("episode")
+        check(isinstance(episode, str) and EPISODE.fullmatch(episode))
+        with field.connection() as db:
+            actor, _ = identity(db, request, ("admin", "ops"))
+            db.execute("BEGIN IMMEDIATE")
+            alarm = db.execute("""SELECT a.* FROM field_alarms a JOIN gateways g USING(gateway)
+                WHERE gateway=? AND device=? AND a.site=g.site""", (label(gateway), label(device))).fetchone()
+            clock = time.time()
+            check(alarm and alarm["episode"] == episode and alarm["state"] == "A"
+                  and alarm["present"] and clock - alarm["seen"] < ALARM_FRESH_SECONDS,
+                  "当前告警已变化或设备离线，请刷新", 409)
+            if not alarm["mute_until"] or alarm["mute_until"] <= clock:
+                db.execute("UPDATE field_alarms SET mute_until=? WHERE gateway=? AND device=?",
+                           (clock + MUTE_WINDOW_SECONDS, gateway, device))
+                audit(db, actor, "field_mute_requested", f"{gateway}/{device}/{episode}")
+        return {"status": "pending"}
+
+    @app.post(prefix + "/field-alarms/sync")
+    def sync_field_alarms(request: Request, body: dict):
+        observations = body.get("alarms")
+        events = body.get("events", [])
+        check(isinstance(observations, list) and len(observations) <= 8)
+        check(isinstance(events, list) and len(events) <= 64)
+        for event in events:
+            check(isinstance(event, dict))
+            label(event.get("device"))
+            episode = event.get("episode")
+            check(isinstance(episode, str) and EPISODE.fullmatch(episode))
+        devices = {}
+        for item in observations:
+            check(isinstance(item, dict))
+            device = label(item.get("device"))
+            state, episode = item.get("state"), item.get("episode")
+            check(device not in devices and
+                  ((state == "I" and episode == "") or
+                   (state in ("A", "M") and isinstance(episode, str) and EPISODE.fullmatch(episode))))
+            devices[device] = (state, episode)
+        commands = []
+        with field.connection() as db:
+            db.execute("BEGIN IMMEDIATE")
+            key = authorize(db, bearer(request), ALARM_PERMISSION, expected=label(body.get("gateway")))
+            gateway, site = key["gateway"], key["site"]
+            check(site and ALARM_PERMISSION in (key["permissions"] or "").split(","), "缺少现场告警权限", 403)
+            clock = time.time()
+            for event in events:
+                record_buzzer_event(db, gateway, site, event["device"], event["episode"])
+            db.execute("UPDATE field_alarms SET present=0 WHERE gateway=? AND present=1", (gateway,))
+            for device, (state, episode) in devices.items():
+                previous = db.execute("SELECT * FROM field_alarms WHERE gateway=? AND device=?",
+                                      (gateway, device)).fetchone()
+                if state == "I":
+                    if previous and previous["state"] != "I":
+                        db.execute("""UPDATE field_alarms SET state='I',mute_until=NULL,seen=?
+                            WHERE gateway=? AND device=?""", (clock, gateway, device))
+                    continue
+                same = previous and previous["episode"] == episode and previous["site"] == site
+                # A delayed active observation cannot undo a device-confirmed mute.
+                if same and previous["state"] == "M":
+                    state = "M"
+                if not same:
+                    record_buzzer_event(db, gateway, site, device, episode)
+                if state == "M" and (not same or previous["state"] != "M"):
+                    audit(db, gateway, "field_buzzer_muted", f"{gateway}/{device}/{episode}")
+                deadline = previous["mute_until"] if same and state == "A" else None
+                db.execute("""INSERT INTO field_alarms VALUES(?,?,?,?,?,?,1,?)
+                    ON CONFLICT(gateway,device) DO UPDATE SET site=excluded.site,episode=excluded.episode,
+                    state=excluded.state,seen=excluded.seen,present=1,mute_until=excluded.mute_until""",
+                           (gateway, device, site, episode, state, clock, deadline))
+                if deadline and deadline > clock:
+                    commands.append(dict(device=device, episode=episode, ttl_ms=int((deadline - clock) * 1000)))
+        return {"commands": commands}
 
     attempts = {}
     lock = threading.Lock()

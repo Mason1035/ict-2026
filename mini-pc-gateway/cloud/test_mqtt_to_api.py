@@ -62,6 +62,53 @@ def send(port_number, topic, payload, password='local-only', qos=1, client_id=No
         client.disconnect(); client.loop_stop()
 
 
+def verify_buzzer_roundtrip(port_number, base, device):
+    prefix = "zhifang/field-alarm/"
+    state_topic = prefix + device + "/state"
+    mute_topic = prefix + device + "/mute"
+    episode = "4" * 32
+    received = queue.Queue()
+    subscriptions = queue.Queue()
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=wire_id(device), protocol=mqtt.MQTTv311)
+    client.username_pw_set("bench", "local-only")
+    client.on_connect = lambda c, *_: c.subscribe([(mute_topic, 0), (prefix + "+/mute", 0)])
+    client.on_subscribe = lambda c, u, mid, reasons, props: subscriptions.put([r.value for r in reasons])
+    client.on_message = lambda c, u, msg: received.put((msg.topic, msg.payload, msg.retain))
+    admin = {"Authorization": "Bearer test-admin", "Content-Type": "application/json"}
+
+    def fetch(path, body=None):
+        request = Request(base + "/field-alarms" + path, headers=admin,
+                          data=json.dumps(body).encode() if body is not None else None)
+        with urlopen(request, timeout=2) as response:
+            return json.load(response)
+
+    def state_is(status):
+        items = fetch("")["items"]
+        return len(items) == 1 and items[0]["status"] == status
+
+    client.connect("127.0.0.1", port_number)
+    client.loop_start()
+    try:
+        assert subscriptions.get(timeout=3) == [0, 128]
+        client.publish(mute_topic, "MUTE " + episode, qos=0).wait_for_publish(2)
+        with pytest.raises(queue.Empty):
+            received.get(timeout=0.25)
+        client.publish(state_topic, "A " + episode, qos=0).wait_for_publish(2)
+        wait_for(lambda: state_is("sounding"))
+        assert fetch("")["events"][0]["episode"] == episode
+        assert fetch(f"/mini/{device}/mute", {"episode": episode})["status"] == "pending"
+        assert received.get(timeout=4) == (mute_topic, ("MUTE " + episode).encode(), False)
+        assert state_is("pending")
+        client.publish(state_topic, "M " + episode, qos=0).wait_for_publish(2)
+        wait_for(lambda: state_is("muted"))
+        client.publish(state_topic, "I", qos=0).wait_for_publish(2)
+        wait_for(lambda: fetch("")["items"] == [])
+        assert len(fetch("")["events"]) == 1
+    finally:
+        client.disconnect()
+        client.loop_stop()
+
+
 @pytest.mark.skipif(not os.environ.get('ICT_GATEWAY_TEST_BIN'), reason='compile the Go test harness first')
 @pytest.mark.parametrize('bound',[False,True])
 def test_mqtt_offline_restart_upload(tmp_path,bound):
@@ -80,7 +127,7 @@ def test_mqtt_offline_restart_upload(tmp_path,bound):
         store.initialize()
         with store.connection() as db:
             db.execute('INSERT INTO sites(site,name) VALUES(?,?)',(sample['site_id'],'test'))
-            key=issue(db,dict(gateway='mini',site=sample['site_id']),'test')
+            key=issue(db,dict(gateway='mini',site=sample['site_id'],permissions=['upload','heartbeat','read','alarm']),'test')
         env.update(ICT_TEST_KEY=key['key'],ICT_TEST_GATEWAY='mini',ICT_TEST_SITE=sample['site_id'],EDGE_ADMIN='test-admin')
     def command(proc, **data):
         proc.stdin.write(json.dumps(data)+'\n');proc.stdin.flush()
@@ -131,6 +178,7 @@ def test_mqtt_offline_restart_upload(tmp_path,bound):
                 with urlopen(Request(base+'/console',headers={'Authorization':'Bearer test-admin'}),timeout=2) as response:
                     return json.load(response)['gateways'][0]['online']
             wait_for(online)
+            verify_buzzer_roundtrip(mqtt_port, base, sample['device_id'])
         command(gateway,Action='blocked',Key=key_id)
         observe(gateway,lambda s:any(d['Decision']=='blocked' for d in s['Devices']))
         assert not send(mqtt_port,topic,dict(sample,seq=4)); assert read()['count']==3

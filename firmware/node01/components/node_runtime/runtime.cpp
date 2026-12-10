@@ -64,6 +64,9 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_system.h"
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+#include "esp_random.h"
+#endif
 #include "freertos/queue.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -1021,8 +1024,20 @@ struct LocalAlarmReport {
     bool alarm_collecting_baseline = false;
     float soil_wet[3]{};
     std::uint32_t seq = 0;
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    comm::field_alarm::Token buzzer_episode{};
+#endif
 };
 LocalAlarmReport local_alarm_report{}; // protected by snapshot_lock
+
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+comm::field_alarm::Token pending_field_mute{}; // protected by snapshot_lock
+void receive_field_mute(const comm::field_alarm::Token& token) {
+    portENTER_CRITICAL(&snapshot_lock);
+    if (token == local_alarm_report.buzzer_episode) pending_field_mute = token;
+    portEXIT_CRITICAL(&snapshot_lock);
+}
+#endif
 
 const char* alarm_state_name(std::uint8_t s) {
     switch (s) {
@@ -1153,10 +1168,29 @@ void shared_alarm_task() {
         if (output != previous_output) acked = false;
         const bool warning = output == State::Led || output == State::Buzzer;
         if (cmd == LocalAlarmCmd::Ack && warning) acked = true;
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+        comm::field_alarm::Token request{};
+        portENTER_CRITICAL(&snapshot_lock);
+        request = pending_field_mute;
+        pending_field_mute = {};
+        portEXIT_CRITICAL(&snapshot_lock);
+        if (output != State::Buzzer || output != previous_output || cmd == LocalAlarmCmd::Clear ||
+            cmd == LocalAlarmCmd::Rezero || cmd == LocalAlarmCmd::AutoOn || cmd == LocalAlarmCmd::TestOn)
+            report.buzzer_episode = {};
+        if (comm::field_alarm::can_mute(report.buzzer_episode, request, output == State::Buzzer)) acked = true;
+#endif
         const auto pins = sandbox_alarm_output::for_state(output, now_ms, acked,
                                                           manual == State::Unavailable);
         if (pins.led != report.led && board::set_siren_led_output(pins.led) == ESP_OK) report.led = pins.led;
         if (pins.buzzer != report.buzzer && board::set_buzzer_output(pins.buzzer) == ESP_OK) report.buzzer = pins.buzzer;
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+        if (output == State::Buzzer && pins.buzzer && report.buzzer && !report.buzzer_episode[0]) {
+            std::uint8_t bytes[16]{};
+            esp_fill_random(bytes, sizeof(bytes));
+            for (unsigned i = 0; i < sizeof(bytes); ++i)
+                std::snprintf(report.buzzer_episode.data() + i * 2, 3, "%02x", static_cast<unsigned>(bytes[i]));
+        }
+#endif
         const auto state = static_cast<std::uint8_t>(acked && warning ? 3 :
                             (output == State::Collecting ? 0 : static_cast<int>(output)));
         const std::uint8_t sources = manual_active ? 0 : automatic.sources;
@@ -1500,12 +1534,17 @@ void comm_task(void*) {
     static comm::Network network;
 #ifdef CONFIG_NODE01_NETWORK_ENABLE
     network.set_command_handler(handle_alarm_command);
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    network.set_field_mute_handler(receive_field_mute);
+#endif
 #endif
     const auto init = network.start();
     if (init != ESP_OK) ESP_LOGE(tag, "COMM_BLOCKED %s; network remains disabled; sampling continues", esp_err_to_name(init));
     unsigned cycles = 0;
 #ifdef CONFIG_NODE01_NETWORK_ENABLE
+#if !defined(CONFIG_NODE01_FIELD_GATEWAY) || !defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
     std::uint32_t last_alarm_seq = 0xFFFFFFFFU;
+#endif
 #endif
     for (;;) {
 #if defined(CONFIG_NODE01_REAL_TEST_ONLY)
@@ -1527,6 +1566,13 @@ void comm_task(void*) {
         network.poll({}, false);
 #else
 #ifdef CONFIG_NODE01_NETWORK_ENABLE
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+        LocalAlarmReport alarm_copy{};
+        portENTER_CRITICAL(&snapshot_lock);
+        alarm_copy = local_alarm_report;
+        portEXIT_CRITICAL(&snapshot_lock);
+        network.queue_field_alarm(alarm_copy.buzzer_episode, alarm_copy.acked && !alarm_copy.buzzer);
+#else
         {
             LocalAlarmReport alarm_copy{};
             std::uint64_t sd_errs = 0;
@@ -1563,6 +1609,7 @@ void comm_task(void*) {
                 network.queue_status_json(status_json, changed);
             }
         }
+#endif
 #endif
         network.poll(sensor_snapshot(), (system_events() & event::SD_OK) != 0);
 #endif

@@ -108,9 +108,14 @@ esp_err_t Network::provision_mqtt() {
 #endif
     const auto bytes = std::snprintf(topic_, sizeof(topic_), "zhifang/v2/%s/%s/telemetry", site_, device_);
     if (bytes < 0 || static_cast<unsigned>(bytes) >= sizeof(topic_)) return ESP_ERR_INVALID_SIZE;
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    const auto st_bytes = std::snprintf(status_topic_, sizeof(status_topic_), "zhifang/field-alarm/%s/state", device_);
+    const auto cmd_bytes = std::snprintf(cmd_topic_, sizeof(cmd_topic_), "zhifang/field-alarm/%s/mute", device_);
+#else
     const auto st_bytes = std::snprintf(status_topic_, sizeof(status_topic_), "zhifang/v2/%s/%s/status", site_, device_);
-    if (st_bytes < 0 || static_cast<unsigned>(st_bytes) >= sizeof(status_topic_)) return ESP_ERR_INVALID_SIZE;
     const auto cmd_bytes = std::snprintf(cmd_topic_, sizeof(cmd_topic_), "zhifang/v2/%s/%s/cmd", site_, device_);
+#endif
+    if (st_bytes < 0 || static_cast<unsigned>(st_bytes) >= sizeof(status_topic_)) return ESP_ERR_INVALID_SIZE;
     if (cmd_bytes < 0 || static_cast<unsigned>(cmd_bytes) >= sizeof(cmd_topic_)) return ESP_ERR_INVALID_SIZE;
     nvs_handle_t id_handle = 0;
     error = nvs_open("node01_id", NVS_READWRITE, &id_handle);
@@ -206,6 +211,13 @@ void Network::mqtt_event(void* arg, esp_event_base_t, std::int32_t id, void* dat
     const auto* event = static_cast<esp_mqtt_event_t*>(data);
     if (!event || !event->client || event->client != self.callback_client_.load()) return;
 
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    if (id == MQTT_EVENT_SUBSCRIBED) {
+        if (self.mqtt_up() && event->data && event->data_len == 1 && event->data[0] == 0)
+            self.field_suback_ = event->msg_id;
+        return;
+    }
+#endif
     // On ESP-IDF 5.5.3 these events dispatch from the client task after run
     // is set. A returned start() alone does not prove the task has entered.
     if (id != MQTT_EVENT_BEFORE_CONNECT && id != MQTT_EVENT_CONNECTED &&
@@ -221,6 +233,13 @@ void Network::mqtt_event(void* arg, esp_event_base_t, std::int32_t id, void* dat
         const std::size_t cmd_len = std::strlen(self.cmd_topic_);
         if (static_cast<std::size_t>(event->topic_len) != cmd_len ||
             std::memcmp(event->topic, self.cmd_topic_, cmd_len) != 0) return;
+#ifdef CONFIG_NODE01_FIELD_GATEWAY
+#ifdef CONFIG_NODE01_FIELD_SANDBOX_ALARM
+        if (!self.mqtt_up() || event->retain || event->data_len != event->total_data_len) return;
+        const auto token = field_alarm::parse_mute({event->data, static_cast<std::size_t>(event->data_len)});
+        if (auto* handler = self.field_mute_handler_.load(); handler && token[0]) handler(token);
+#endif
+#else
         auto* handler = self.cmd_handler_.load(std::memory_order_acquire);
         if (!handler) return;
         const char* src = event->data;
@@ -261,6 +280,7 @@ void Network::mqtt_event(void* arg, esp_event_base_t, std::int32_t id, void* dat
             ESP_LOGI(tag, "MQTT_CMD_RX cmd=%s", cmd);
             handler(cmd);
         }
+#endif
     } else if (id == MQTT_EVENT_ERROR || id == MQTT_EVENT_DISCONNECTED) {
         auto previous = self.signal_.load();
         while ((previous == Signal::Connecting || previous == Signal::Online) &&
@@ -310,6 +330,12 @@ void Network::retire_mqtt(std::uint64_t now, const char* reason) {
     retire_deadline_ = now + retire_budget_us;
     online_observed_ = false;
     subscribed_ = false;
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    field_subscription_id_ = 0;
+    field_suback_ = 0;
+    next_field_subscription_ = 0;
+    next_status_publish_ = 0;
+#endif
     mqtt_retry_.failed(now);
     ESP_LOGW(tag, "MQTT_RETIRE reason=%s", reason);
 }
@@ -346,6 +372,15 @@ void Network::queue_status_json(const char* json, bool urgent) {
     if (urgent) status_urgent_ = true;
 }
 
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+void Network::queue_field_alarm(const field_alarm::Token& token, bool muted) {
+    char payload[35] = "I";
+    if (token[0]) std::snprintf(payload, sizeof(payload), "%c %s", muted ? 'M' : 'A', token.data());
+    if (work_.load() != Work::EnqueueStatus && std::strcmp(payload, status_payload_) != 0)
+        queue_status_json(payload, true);
+}
+#endif
+
 void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std::uint64_t now) {
     const auto finished = work_.load();
     if (finished == Work::EnqueueDone || finished == Work::EnqueueStatusDone) {
@@ -357,12 +392,16 @@ void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std
         }
         work_ = Work::Idle;
     } else if (finished == Work::SubscribeDone) {
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+        field_subscription_id_ = enqueue_result_;
+#else
         if (enqueue_result_ >= 0) {
             subscribed_ = true;
             ESP_LOGI(tag, "MQTT_SUBSCRIBED topic=%s", cmd_topic_);
         } else {
             ESP_LOGW(tag, "MQTT_SUBSCRIBE rejected=%d", enqueue_result_);
         }
+#endif
         work_ = Work::Idle;
     }
     if (retiring_) {
@@ -393,6 +432,26 @@ void Network::poll_mqtt(const sampling::SensorSnapshot& sensors, bool sd_ok, std
         ESP_LOGI(tag, "MQTT_CONNECTED; broker receipt unverified");
     }
 #ifdef CONFIG_NODE01_FIELD_GATEWAY
+#ifdef CONFIG_NODE01_FIELD_SANDBOX_ALARM
+    if (work_ != Work::Idle || !mqtt_up()) return;
+    if (!subscribed_ && field_subscription_id_ > 0 && field_suback_.load() == field_subscription_id_) {
+        subscribed_ = true;
+        ESP_LOGI(tag, "FIELD_ALARM_SUBACK accepted");
+    }
+    if (!subscribed_ && now >= next_field_subscription_) {
+        next_field_subscription_ = now + 5'000'000;
+        enqueue_deadline_ = now + enqueue_budget_us;
+        post_work(Work::Subscribe);
+        return;
+    }
+    if (subscribed_ && status_has_data_ && (status_urgent_ || now >= next_status_publish_)) {
+        status_urgent_ = false;
+        next_status_publish_ = now + 1'000'000;
+        enqueue_deadline_ = now + enqueue_budget_us;
+        post_work(Work::EnqueueStatus);
+        return;
+    }
+#endif
     if (!field_telemetry_ready_) return;
 #endif
     if (work_ != Work::Idle || !mqtt_up()) return;

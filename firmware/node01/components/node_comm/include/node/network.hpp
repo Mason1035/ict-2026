@@ -1,6 +1,7 @@
 #pragma once
 #include "sdkconfig.h"
 #include "node/network_policy.hpp"
+#include "node/field_alarm.hpp"
 #include "node/telemetry.hpp"
 #include "esp_err.h"
 #include "esp_event.h"
@@ -38,6 +39,10 @@ public:
     std::uint32_t rejected() const { return rejected_; }
     void set_command_handler(void (*handler)(const char*)) { cmd_handler_.store(handler, std::memory_order_release); }
     void queue_status_json(const char* json, bool urgent);
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    void set_field_mute_handler(void (*handler)(const field_alarm::Token&)) { field_mute_handler_ = handler; }
+    void queue_field_alarm(const field_alarm::Token&, bool muted);
+#endif
 #else
 #ifdef CONFIG_NODE01_MQTT_ONLY
     bool mqtt_up() const { return mqtt_only_.up(); }
@@ -113,6 +118,12 @@ private:
 #ifdef CONFIG_NODE01_FIELD_GATEWAY
     bool field_telemetry_ready_ = false;
     char field_client_id_[115]{}; // hardware, authentication tag and telemetry ID
+#ifdef CONFIG_NODE01_FIELD_SANDBOX_ALARM
+    std::atomic<void (*)(const field_alarm::Token&)> field_mute_handler_{nullptr};
+    std::atomic<int> field_suback_{0};
+    int field_subscription_id_ = 0;
+    std::uint64_t next_field_subscription_ = 0;
+#endif
 #endif
     char uri_[192]{}, user_[65]{}, password_[129]{}, site_[65]{}, device_[65]{};
     char topic_[160]{}, status_topic_[160]{}, cmd_topic_[160]{};
