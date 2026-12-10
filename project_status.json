@@ -37,7 +37,7 @@
   "hardware": {
     "owner": "A",
     "status": "PARTIAL",
-    "evidence": "docs/04_硬件资产采购与兼容性管理.xlsx",
+    "evidence": "docs/reference/04_实验室硬件BOM与实付成本清单.md",
     "experimental_topology": {
       "imu": 2,
       "soil": 3
