@@ -4,6 +4,7 @@
 #include "node/runtime_policy.hpp"
 #include "node/sandbox_wetting.hpp"
 #include "node/sandbox_tilt.hpp"
+#include "node/sandbox_alarm_output.hpp"
 #include "node/acquisition_policy.hpp"
 #include "node/deferred_imu_notice.hpp"
 #include "node/logic.hpp"
@@ -1017,6 +1018,7 @@ struct LocalAlarmReport {
     float tilt_deg[2]{};
     std::uint8_t tilt_valid_mask = 0;
     std::uint8_t sandbox_sources = 0;
+    bool alarm_collecting_baseline = false;
     float soil_wet[3]{};
     std::uint32_t seq = 0;
 };
@@ -1057,85 +1059,154 @@ sandbox_wetting::Sweep wetting_samples(const sampling::SensorSnapshot& snap,
     return result;
 }
 
-#ifdef CONFIG_NODE01_SANDBOX_WETTING_DEMO
-void sandbox_wetting_task() {
+#if defined(CONFIG_NODE01_SANDBOX_WETTING_DEMO) || defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+class SandboxAlarmMonitor {
+public:
+    sandbox_tilt::Alarm update(const sampling::SensorSnapshot& snap, std::uint64_t started_us,
+                               std::uint64_t now_us, LocalAlarmReport& report) {
+        report.tilt_valid_mask = 0;
+        std::array<sandbox_tilt::Status, 2> tilt_status{};
+        for (unsigned site = 0; site < tilt_.size(); ++site) {
+            const auto& imu = snap.imu[site];
+            if (imu.validity == sampling::Validity::Valid && imu.acquired_uptime_us &&
+                *imu.acquired_uptime_us >= started_us &&
+                policy::fresh(imu.acquired_uptime_us, now_us, config::imu_liveness_us)) {
+                tilt_[site].observe((*imu.acquired_uptime_us - started_us) / 1000U,
+                                    imu.acceleration_mps2);
+            } else {
+                tilt_[site].invalidate();
+            }
+            tilt_status[site] = tilt_[site].status_at((now_us - started_us) / 1000U);
+            if (tilt_status[site].angle_deg) {
+                report.tilt_deg[site] = *tilt_status[site].angle_deg;
+                report.tilt_valid_mask |= 1U << site;
+            }
+        }
+        std::uint64_t sweep_us = 0;
+        for (const auto& sample : snap.soil)
+            if (sample.acquired_uptime_us) sweep_us = std::max(sweep_us, *sample.acquired_uptime_us);
+        if (sweep_us >= started_us && sweep_us != 0)
+            soil_.observe(sweep_us / 1000U, wetting_samples(snap, now_us, started_us));
+        return sandbox_tilt::combine(tilt_status[0].state, tilt_status[1].state, soil_.state_at(now_us / 1000U));
+    }
+
+private:
+    sandbox_wetting::Detector soil_;
+    std::array<sandbox_tilt::Detector, 2> tilt_;
+};
+#endif
+
+#if defined(CONFIG_NODE01_SANDBOX_WETTING_DEMO) || defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+void shared_alarm_task() {
     await_start();
-    using sandbox_wetting::State;
-    sandbox_wetting::Detector detector;
-    std::array<sandbox_tilt::Detector, 2> tilt;
+    using sandbox_tilt::State;
+    SandboxAlarmMonitor monitor;
+    alarm::Controller risk_controller;
+    risk_runtime::Snapshot risk_input;
     LocalAlarmReport report{};
-    report.auto_enabled = false;
-    ESP_LOGW(tag, "SANDBOX_WETTING_DEMO TEST_ONLY led=15pp/2s buzzer=55pp/3s votes=2");
-    sandbox_tilt::Alarm previous;
-    bool led = false, buzzer = false;
+    std::uint64_t baseline_start_us = 0;
+    State manual = State::Normal;
+    State previous_output = State::Normal;
+    bool acked = false;
+    auto wake = xTaskGetTickCount();
+    ESP_LOGI(tag, "LOCAL_ALARM_PROFILE name=SHARED_RELATIVE_WETTING_TILT scope=TEST_ONLY auto=1");
+
     for (;;) {
+        // During continuous capture RiskTask may emit twice per alarm tick.
+        for (unsigned i = 0; alarm_queue && i < config::alarm_queue_length; ++i) {
+            if (xQueueReceive(alarm_queue, &risk_input, 0) != pdTRUE) break;
+            risk_controller.consume(risk_input);
+        }
+
         const auto capture = capture_observation();
         const bool active = capture.started && !capture.stop_requested;
         const auto snap = sensor_snapshot();
         const auto now_us = static_cast<std::uint64_t>(esp_timer_get_time());
         const auto now_ms = now_us / 1000U;
-        sandbox_tilt::Alarm alarm;
+        if (active && !baseline_start_us) baseline_start_us = capture.started_us;
+
+        const auto cmd = static_cast<LocalAlarmCmd>(
+            pending_alarm_cmd.exchange(static_cast<std::uint8_t>(LocalAlarmCmd::None), std::memory_order_acq_rel));
+        switch (cmd) {
+        case LocalAlarmCmd::TestOn: manual = State::Buzzer; acked = false; break;
+        case LocalAlarmCmd::TestWarn: manual = State::Led; acked = false; break;
+        case LocalAlarmCmd::TestFault: manual = State::Unavailable; acked = false; break;
+        case LocalAlarmCmd::AutoOff: report.auto_enabled = false; break;
+        case LocalAlarmCmd::AutoOn:
+        case LocalAlarmCmd::Clear:
+        case LocalAlarmCmd::Rezero:
+            if (cmd == LocalAlarmCmd::AutoOn) report.auto_enabled = true;
+            if (cmd == LocalAlarmCmd::Clear) manual = State::Normal;
+            baseline_start_us = active ? now_us : 0;
+            monitor = {};
+            acked = false;
+            break;
+        default: break;
+        }
+
+        sandbox_tilt::Alarm measured{};
         report.tilt_valid_mask = 0;
-        if (active) {
-            const auto capture_ms = (now_us - capture.started_us) / 1000U;
-            std::array<sandbox_tilt::Status, 2> tilt_status{};
-            for (unsigned site = 0; site < tilt.size(); ++site) {
-                const auto& imu = snap.imu[site];
-                if (imu.validity == sampling::Validity::Valid && imu.acquired_uptime_us &&
-                    *imu.acquired_uptime_us >= capture.started_us &&
-                    policy::fresh(imu.acquired_uptime_us, now_us, config::imu_liveness_us)) {
-                    const auto sample_ms = (*imu.acquired_uptime_us - capture.started_us) / 1000U;
-                    tilt[site].observe(sample_ms, imu.acceleration_mps2);
-                } else {
-                    tilt[site].invalidate();
-                }
-                tilt_status[site] = tilt[site].status_at(capture_ms);
-                if (tilt_status[site].angle_deg) {
-                    report.tilt_deg[site] = *tilt_status[site].angle_deg;
-                    report.tilt_valid_mask |= 1U << site;
-                }
-            }
-            const auto values = wetting_samples(snap, now_us, capture.started_us);
-            std::uint64_t sweep_us = 0;
-            for (const auto& sample : snap.soil)
-                if (sample.acquired_uptime_us)
-                    sweep_us = std::max(sweep_us, *sample.acquired_uptime_us);
-            if (sweep_us >= capture.started_us && sweep_us != 0)
-                detector.observe(sweep_us / 1000U, values);
-            alarm = sandbox_tilt::combine(tilt_status[0].state, tilt_status[1].state,
-                                          detector.state_at(now_ms));
+        if (active) measured = monitor.update(snap, baseline_start_us, now_us, report);
+        const auto automatic = report.auto_enabled ? measured : sandbox_tilt::Alarm{};
+        const bool manual_active = manual != State::Normal;
+        const auto output = manual_active ? manual : automatic.state;
+        if (output != previous_output) acked = false;
+        const bool warning = output == State::Led || output == State::Buzzer;
+        if (cmd == LocalAlarmCmd::Ack && warning) acked = true;
+        const auto pins = sandbox_alarm_output::for_state(output, now_ms, acked,
+                                                          manual == State::Unavailable);
+        if (pins.led != report.led && board::set_siren_led_output(pins.led) == ESP_OK) report.led = pins.led;
+        if (pins.buzzer != report.buzzer && board::set_buzzer_output(pins.buzzer) == ESP_OK) report.buzzer = pins.buzzer;
+        const auto state = static_cast<std::uint8_t>(acked && warning ? 3 :
+                            (output == State::Collecting ? 0 : static_cast<int>(output)));
+        const std::uint8_t sources = manual_active ? 0 : automatic.sources;
+        const std::uint8_t reason = warning ? (manual_active ? 3 : ((sources & 0x03U) ? 1 : 2)) :
+                                     (output == State::Unavailable ? 4 : 0);
+        const auto fault = (measured.unavailable & 0x03U) |
+                           (((measured.unavailable & 0x04U) || manual == State::Unavailable) ? 0x80U : 0U);
+        report.alarm_collecting_baseline = output == State::Collecting;
+        report.acked = acked && warning;
+
+        if (state != report.state || sources != report.sandbox_sources || reason != report.reason ||
+            fault != report.fault_mask || output != previous_output) {
+            ++report.seq;
+            ESP_LOGI(tag, "LOCAL_ALARM_SHARED state=%s sources=0x%x unavailable=0x%x baseline=%d",
+                     alarm_state_name(state), static_cast<unsigned>(sources),
+                     static_cast<unsigned>(measured.unavailable), report.alarm_collecting_baseline);
         }
-        const auto state = alarm.state;
-        const bool want_led = state == State::Buzzer || (state == State::Led && now_ms % 2000U < 500U);
-        const bool want_buzzer = state == State::Buzzer && now_ms % 700U < 300U;
-        if (want_led != led && board::set_siren_led_output(want_led) == ESP_OK) led = want_led;
-        if (want_buzzer != buzzer && board::set_buzzer_output(want_buzzer) == ESP_OK) buzzer = want_buzzer;
-        report.state = static_cast<std::uint8_t>(state);
-        report.sandbox_sources = alarm.sources;
-        report.led = led;
-        report.buzzer = buzzer;
-        report.fault_mask = (alarm.unavailable & 0x03U) | ((alarm.unavailable & 0x04U) ? 0x80U : 0U);
-        if (state != previous.state || alarm.sources != previous.sources ||
-            alarm.unavailable != previous.unavailable) {
-            ESP_LOGI(tag, "SANDBOX_ALARM_STATE state=%u sources=0x%x unavailable=0x%x TEST_ONLY",
-                     static_cast<unsigned>(state), static_cast<unsigned>(alarm.sources),
-                     static_cast<unsigned>(alarm.unavailable));
-            previous = alarm;
-        }
+        report.state = state;
+        report.reason = reason;
+        report.sandbox_sources = sources;
+        report.fault_mask = fault;
+        previous_output = output;
+        const auto wetting = wetting_samples(snap, now_us);
+        for (unsigned c = 0; c < wetting.size(); ++c)
+            report.soil_wet[c] = std::clamp(wetting[c].value_or(0.0f), 0.0f, 100.0f);
         portENTER_CRITICAL(&snapshot_lock);
         local_alarm_report = report;
         portEXIT_CRITICAL(&snapshot_lock);
+
+        if (cmd == LocalAlarmCmd::Status) {
+            ESP_LOGI(tag, "ALARM_STATUS profile=SHARED_RELATIVE_WETTING_TILT state=%s reason=%s auto=%d manual=%d acked=%d led=%d buzzer=%d sources=0x%x baseline=%d tilt_valid=0x%x",
+                     alarm_state_name(report.state), alarm_reason_name(report.reason), report.auto_enabled,
+                     manual_active, report.acked, report.led, report.buzzer,
+                     static_cast<unsigned>(report.sandbox_sources), report.alarm_collecting_baseline,
+                     static_cast<unsigned>(report.tilt_valid_mask));
+        }
         mark_progress(TaskId::Alarm);
-        vTaskDelay(pdMS_TO_TICKS(100));
+        const auto delayed = xTaskDelayUntil(&wake, pdMS_TO_TICKS(100));
+        if (delayed != pdTRUE) {
+            vTaskDelay(1);
+            wake = xTaskGetTickCount();
+        }
     }
 }
 #endif
 
 void alarm_task(void*) {
-#ifdef CONFIG_NODE01_SANDBOX_WETTING_DEMO
-    sandbox_wetting_task();
-    return;
-#endif
+#if defined(CONFIG_NODE01_SANDBOX_WETTING_DEMO) || defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+    shared_alarm_task();
+#else
     await_start();
     alarm::Controller controller;
     risk_runtime::Snapshot input;
@@ -1410,6 +1481,7 @@ void alarm_task(void*) {
                      soil_wet_pct[0], soil_wet_pct[1], soil_wet_pct[2]);
         }
     }
+#endif
 }
 #if defined(CONFIG_NODE01_NETWORK_ENABLE) || defined(CONFIG_NODE01_WIFI_ONLY) || defined(CONFIG_NODE01_MQTT_ONLY)
 void comm_task(void*) {
@@ -2494,7 +2566,8 @@ void service_tft(drivers::TftSt7735& tft, bool& tft_inited, std::uint64_t& next_
     dash.fault_mask = alarm_copy.fault_mask;
     dash.tilt_top = alarm_copy.tilt_deg[0];
     dash.tilt_toe = alarm_copy.tilt_deg[1];
-    dash.sandbox = config::diagnostic_mode == diagnostic::Mode::SandboxExperiment;
+    dash.sandbox = config::shared_alarm_rules || config::diagnostic_mode == diagnostic::Mode::SandboxExperiment;
+    dash.alarm_collecting_baseline = alarm_copy.alarm_collecting_baseline;
     const auto snap = sensor_snapshot();
     const auto samples = wetting_samples(snap, static_cast<std::uint64_t>(esp_timer_get_time()));
     for (unsigned channel = 0; channel < samples.size(); ++channel) {

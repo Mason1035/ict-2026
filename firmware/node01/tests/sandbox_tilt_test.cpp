@@ -1,4 +1,5 @@
 #include "node/sandbox_tilt.hpp"
+#include "node/sandbox_alarm_output.hpp"
 
 #include <cassert>
 #include <iomanip>
@@ -49,6 +50,17 @@ int replay() {
 
 int main(int argc, char**) {
     if (argc > 1) return replay();
+
+    using node::runtime::sandbox_alarm_output::for_state;
+    static_assert(!for_state(State::Collecting, 0).led && !for_state(State::Collecting, 0).buzzer);
+    static_assert(for_state(State::Led, 499).led && !for_state(State::Led, 500).led);
+    static_assert(!for_state(State::Led, 0).buzzer);
+    static_assert(for_state(State::Buzzer, 299).led && for_state(State::Buzzer, 299).buzzer);
+    static_assert(for_state(State::Buzzer, 300).led && !for_state(State::Buzzer, 300).buzzer);
+    static_assert(for_state(State::Buzzer, 0, true).led && !for_state(State::Buzzer, 0, true).buzzer);
+    static_assert(!for_state(State::Unavailable, 10).led && !for_state(State::Unavailable, 10).buzzer);
+    static_assert(for_state(State::Unavailable, 220, false, true).led);
+    static_assert(!for_state(State::Unavailable, 120, false, true).led);
 
     Detector top;
     Detector toe;

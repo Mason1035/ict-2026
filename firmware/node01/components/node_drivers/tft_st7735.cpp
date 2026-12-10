@@ -391,7 +391,8 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
     char tmp[48]{};
 
     // Band 0 (y=0..27, h=28): Full-width alarm state banner at 2x scale
-    if (!has_cache_ || dash.alarm_state != prev_.alarm_state || dash.sandbox != prev_.sandbox) {
+    if (!has_cache_ || dash.alarm_state != prev_.alarm_state || dash.sandbox != prev_.sandbox ||
+        dash.alarm_collecting_baseline != prev_.alarm_collecting_baseline) {
         std::uint16_t bg = kColGreen;
         std::uint16_t fg = kColWhite;
         const char* label = "NORMAL";
@@ -406,9 +407,9 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
             switch (dash.alarm_state) {
             case 1: label = "LED"; break;
             case 2: label = "BUZZER"; break;
-            case 3: label = "BASELINE"; break;
+            case 3: label = "ACKED"; break;
             case 4: label = "DATA N/A"; break;
-            default: label = "SANDBOX"; break;
+            default: label = dash.alarm_collecting_baseline ? "BASELINE" : "NORMAL"; break;
             }
         }
         fill_band(kWidth, 28, bg);
@@ -426,8 +427,9 @@ void TftSt7735::render(const TftDashboard& dash) noexcept {
         constexpr const char* sources[] = {
             "--", "IMU TOP", "IMU TOE", "TOP TOE", "SOIL", "TOP SOIL", "TOE SOIL", "TOP TOE SOIL"
         };
-        const char* r = dash.sandbox ? sources[dash.sandbox_sources & 7U] : reason_label(dash.alarm_reason);
-        const bool show_reason = dash.sandbox ? dash.sandbox_sources != 0 : dash.alarm_reason != 0;
+        const char* r = dash.sandbox && dash.sandbox_sources
+                            ? sources[dash.sandbox_sources & 7U] : reason_label(dash.alarm_reason);
+        const bool show_reason = dash.sandbox_sources != 0 || dash.alarm_reason != 0;
         const std::uint16_t r_col = show_reason ? kColAmber : (dash.sandbox ? kColMuted : kColGreenFg);
         const int rx = std::max(52, static_cast<int>(kWidth) - static_cast<int>(std::strlen(r)) * 6 - 4);
         draw_text(kWidth, 18, rx, 5, r, r_col, 1);

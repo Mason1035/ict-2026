@@ -33,6 +33,11 @@ inline constexpr bool sandbox_wetting_demo = diagnostic_mode == diagnostic::Mode
 #else
 inline constexpr bool sandbox_wetting_demo = false;
 #endif
+#ifdef CONFIG_NODE01_FIELD_SANDBOX_ALARM
+inline constexpr bool shared_alarm_rules = true;
+#else
+inline constexpr bool shared_alarm_rules = sandbox_wetting_demo;
+#endif
 inline constexpr bool toe_bench_enabled = diagnostic_mode == diagnostic::Mode::ToeBench;
 #ifdef CONFIG_NODE01_TOE_BENCH_ADS
 inline constexpr bool toe_bench_ads_enabled = true;
