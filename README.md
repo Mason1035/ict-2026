@@ -19,7 +19,7 @@
 | [监测总览](https://123.249.30.2/) | 多站工况、地形、遥测时间轴、事件和历史记录 | 公网演示站提供 `MOCK / TEST_ONLY` 样本 |
 | [三维仿真沙盘](https://123.249.30.2/?mode=local) | 切换场景、调整参数和倍速，模拟断网、缓存与恢复补传 | `DEMO`，模拟状态保存在当前浏览器内存 |
 | [现场监测](https://123.249.30.2/?mode=field) | 按站点、网关、节点查看最近上传的实验记录 | `REAL / TEST_ONLY`。访客只看公开站点；没有可见样本时显示空状态 |
-| [设备与网关管理](https://123.249.30.2/gateway-keys) | 登记站点、查看网关心跳、签发或删除 API 密钥、下载 Windows x64 网关 3.0 | 登录后按角色授权，密钥管理和安装包下载需要管理员权限 |
+| [设备与网关管理](https://123.249.30.2/gateway-keys) | 登记站点、查看网关心跳和主板蜂鸣器告警、管理 API 密钥、下载 Windows x64 网关 3.0 | 管理员和现场运维可查看告警并请求消音。密钥管理和安装包下载需要管理员权限 |
 | [研究回放](https://123.249.30.2/?mode=research) | 按已登记的 SD 采集会话复核历史样本与研究规则输出 | 需部署研究接口并提供会话。2026-12-06 核对时，公网回放页可打开，数据请求返回 404。[回放格式与工具](docs/protocols/sd_replay_analysis.md) |
 
 ![独立三维沙盘中的持续暴雨场景，热力图与模拟湿润度、地表倾斜、振动及演示评分同步变化](docs/readme-media/rain-simulation.png)
@@ -61,6 +61,16 @@ flowchart LR
 
 **两种凭据解决不同的问题。** 八位机器码用于批准一块板接入小主机；网关 API 密钥决定这台小主机能向哪个云端站点发送或读取数据。管理员删除某把 API 密钥后，使用它的后续请求会被拒绝，既有监测记录与审计日志可继续核查。上图使用与主分支一致的管理页，在本地临时数据库中创建了两个演示网关。
 
+## 现场蜂鸣器告警
+
+主板触发蜂鸣器后，支持告警联动的现场网关会把告警编号和状态同步到云端。管理员或现场运维登录后，在「主板蜂鸣器告警」查看当前状态和最近触发记录，并可以对在线设备的本次告警请求消音。消音请求在 8 秒后过期，管理页收到主板确认后才显示「主板已消音」。下一次告警会生成新的编号。网关需使用绑定站点且包含「蜂鸣器告警与消音」权限的 API 密钥。[打开告警管理页](https://123.249.30.2/gateway-keys#buzzerAlerts) · [联动与配套版本说明](mini-pc-gateway/README.md#主板蜂鸣器告警与云端消音)
+
+| 方法和路径 | 用途 |
+| --- | --- |
+| `GET /api/v1/edge/field-alarms` | 管理员或现场运维查询告警状态和触发记录。未登录返回 `401` |
+| `POST /api/v1/edge/field-alarms/{gateway}/{device}/mute` | 管理员或现场运维提交当前告警的 `episode`。返回 `202` 表示请求已受理 |
+| `POST /api/v1/edge/field-alarms/sync` | 现场网关使用具备 `alarm` 权限的密钥上报状态并领取待执行的消音命令 |
+
 ## 当前验证进度
 
 | 环节 | 已有依据 | 仍需现场验证 |
@@ -83,6 +93,45 @@ cd ict-2026
 ```
 
 打开 <http://127.0.0.1:8000> 查看平台，打开 <http://127.0.0.1:8000/docs> 浏览 API。脚本会创建 Python 虚拟环境并构建前端，`Ctrl+C` 可停止服务。设备管理页 `/gateway-keys` 由单独的网关服务提供，部署说明见[网关云端维护](mini-pc-gateway/README.md#云端维护)。
+
+## 部署到华为云
+
+已有 `zhishao-fangzai` SSH 配置的项目管理员，可从仓库根目录检查候选版并发布网站。
+
+```bash
+./deploy-web.command --check
+./deploy-web.command
+```
+
+已有项目部署授权的开发者，在本地从仓库根目录构建前端并打包。平台包沿用服务器现有的 Python 依赖，依赖发生变化时需要管理员准备新环境。
+
+```bash
+(
+  cd apps/geohazard-demo
+  npm ci
+  npm run build
+)
+export COPYFILE_DISABLE=1
+tar --exclude=__pycache__ --exclude='*.pyc' -czf web.tar.gz \
+  apps/geohazard-demo/dist apps/geohazard-demo/public \
+  algorithm/B_revised edge_intake platform_backend/config \
+  platform_backend/pyproject.toml platform_backend/src
+
+tar -cf buzzer-cloud.tar mini-pc-gateway/cloud/{field_keys.py,gateway_api.py,keys.html,management.py}
+```
+
+把需要发布的归档通过 SCP 上传到已授权开发者的服务器家目录，SSH 登录后按需执行。管理页与告警 API 一起发布时使用 `edge` 命令。SSH 私钥、口令和服务器环境配置由项目负责人单独管理。
+
+```bash
+sudo -n /usr/local/sbin/ict-project-deploy web < ~/web.tar.gz
+sudo -n /usr/local/sbin/ict-project-deploy edge < ~/buzzer-cloud.tar
+
+# 只重启服务时，执行对应的一条
+sudo -n /usr/bin/systemctl restart ict-2026-demo.service
+sudo -n /usr/bin/systemctl restart ict-windows-edge.service
+```
+
+发布后检查网站健康接口和管理页，并用未登录请求确认告警查询返回 `401`。[网站健康检查](https://123.249.30.2/api/v1/health) · [设备与网关管理](https://123.249.30.2/gateway-keys)
 
 ## 验证
 
