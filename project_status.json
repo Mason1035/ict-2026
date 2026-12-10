@@ -427,7 +427,7 @@
     "atlas_acl": "CONNECTED_VERIFIED_2026_12_03",
     "atlas_role": "legacy_optional_compute",
     "multi_device_gateway": {
-      "windows_x64": "3.1.0_active_field_gateway",
+      "windows_x64": "3.1.1_active_field_gateway",
       "macos_universal": "3.0.1_active_field_gateway",
       "linux_edge_boards": "framework_ready_TODO_HARDWARE_TEST",
       "framework_path": "mini-pc-gateway/multi-platform/"

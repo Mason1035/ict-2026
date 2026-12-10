@@ -10,7 +10,7 @@
 - **当前初赛系统链路（已装盒实拍 + 公网部署）**：
   - **端侧采集（NODE-01）**：ESP32-S3-DevKitC-1 v1.1（N8R8）+ 双 `ICM-42688-P`（`0x68`/`0x69`）+ `ADS1115`（`0x48`）接 3 支 `SEN0193` 土壤探针 + `MicroSD` 离线留存 + `1.8"` ST7735S 彩屏 + `10 mm` 警示红灯 + `MH-FMG` 有源蜂鸣器，装入 v2.2 银白红字 3D 打印外壳（[实物实拍](../../hardware_images/README.md) · [模块接线与电气边界](../wiring/NODE-01/README.md) · [v2.2 外壳](../../hardware/node01_enclosure/README.md)）。
   - **可控降雨实验台（SANDBOX-01）**：独立 ESP32-WROOM-32E PWM 控制 12V 水泵（无/小/中/大雨 4 档与 120s 标准时序；`N0001560` 中雨 70% PWM 实测流量 `1.392 L/min`）。
-  - **多设备现场网关（`mini-pc-gateway/`）**：采用 [ADR-0001](../decisions/ADR-0001-multi-device-gateway-architecture.md)「共享核心 + 可插拔宿主适配层」架构，当前主用 Windows x64 3.1（自建 2.4 GHz 热点 + 8 位机器码审批 + bbolt 持久化队列 + 多网卡切换 + 云端蜂鸣器消音源码），同步支持 macOS 3.0.1，并提供国产 Linux 边缘板（RK3568/RK3588、RDK X5、LoongArch/RISC-V）适配框架。
+  - **多设备现场网关（`mini-pc-gateway/`）**：采用 [ADR-0001](../decisions/ADR-0001-multi-device-gateway-architecture.md)「共享核心 + 可插拔宿主适配层」架构，当前主用 Windows x64 `3.1.1`（`windows-gateway-v3.1.1`，自建 2.4 GHz 热点 + 8 位机器码审批 + bbolt 持久化队列 + 多网卡切换 + 蜂鸣器告警云端按次消音），同步支持 macOS 3.0.1，并提供国产 Linux 边缘板（RK3568/RK3588、RDK X5、LoongArch/RISC-V）适配框架。
   - **华为云监测平台**：已部署公网 HTTPS（<https://123.249.30.2/>），提供多站 `MOCK / TEST_ONLY` 工况总览、Three.js 三维仿真沙盘、现场实测流视图、`gateway-keys` 分级密钥与在线机器码计算器。
 - **核心工程指标摘要（均有仓库日志/测试支撑）**：
   - 存储与可靠性：SanDisk `SK64G` 30 分钟写入 `53.97 MB`、`96` 个 CSV 零错，双 IMU `100.00 / 99.44 Hz`、`WDT=0`；256 KiB Flash Core Dump 黑匣子与 A/B 乒乓 OTA 升级/坏包自动回滚均通过真机闭环；

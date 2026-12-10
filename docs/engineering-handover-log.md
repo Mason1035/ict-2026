@@ -294,7 +294,7 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 
 ## 2026-12-10 — 实验室初赛阶段归档与多设备网关框架整理
 
-- **软件合流（PR #39 / #40 / #41）**：归档 `firmware/SANDBOX01_Rain_Controller/` 独立水路工程与开机菜单；整合 NODE-01 现场配对、5 态告警、ST7735S TFT、双 IMU 倾角（`3° / 6°`）及土壤每路独立保持门槛（PR #41 调整为 `20 / 50` 个百分点）；在 Windows 3.1 网关加入主板蜂鸣器上报与云端按次消音闭环；保留深色演示候选 `apps/geohazard-demo-dark/`。
+- **软件合流与网关 3.1.1 发布（PR #39 / #40 / #41 + `6c0d376`）**：归档 `firmware/SANDBOX01_Rain_Controller/` 独立水路工程与开机菜单；整合 NODE-01 现场配对、5 态告警、ST7735S TFT、双 IMU 倾角（`3° / 6°`）及土壤每路独立保持门槛（PR #41 调整为 `20 / 50` 个百分点）；在 Windows 3.1 网关加入主板蜂鸣器上报与云端按次消音闭环并发布蜂鸣器告警网关 `3.1.1`（`windows-gateway-v3.1.1`）；保留深色演示候选 `apps/geohazard-demo-dark/`。
 - **硬件实物、接线与外壳归档**：在 `hardware/node01_enclosure/` 归档 v2.2 银白红字外壳参数化脚本、渲染图与 `.stl/.3mf`（排除大体积 `.step/.zip`）；在 `docs/wiring/NODE-01/` 更新高清模块级连接框图与 Mermaid 图（3.3V 供双 IMU/ADS1115/TFT，5V 仅供 SD/红灯/蜂鸣器，已取消物理按键 `GPIO21`，明确实验室无外置电容/二极管/保险丝边界）；在 `hardware_images/` 归档 3 张去 EXIF 装壳通电与沙盘实拍照片。
 - **多设备网关与初赛规范整理**：新增 `ADR-0001`（解耦 Atlas 默认网关绑定，在 `mini-pc-gateway/multi-platform/` 建立支持 Windows、macOS、国产 Linux 边缘板的多设备宿主框架，保留 Atlas 为可选昇腾算力节点）与 `ADR-0002`（登记初赛实验室阶段相对基线 1.0 的 4 项工程偏离与 TBD 边界），并同步更新项目状态与初赛资料索引。
 - **未闭环说明**：本轮未在公网与实板部署重跑 PR #39–#41 联合固件与云端蜂鸣器消音三方实测；国产 Linux 边缘板适配处于软件框架与单测通过阶段（`TODO_HARDWARE_TEST`）。
