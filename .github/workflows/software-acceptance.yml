@@ -29,6 +29,12 @@ jobs:
         if: always()
         working-directory: algorithm/B_revised
         run: python -B -m unittest discover -s data_intake -t . -p 'test_*.py'
+      - name: Multi-device gateway framework tests
+        if: always()
+        run: python -B -m unittest discover -s mini-pc-gateway/multi-platform/tests -v
+      - name: Cloud gateway API tests
+        if: always()
+        run: python -B -c "import sys, pytest; sys.path[:0]=['mini-pc-gateway/cloud','platform_backend/src','.']; raise SystemExit(pytest.main(['mini-pc-gateway/cloud/test_gateway_api.py','-v']))"
       - name: Publish failure details for review
         if: always()
         run: python -B scripts/report_junit_ci.py work/ci/backend.xml
