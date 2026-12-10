@@ -8,7 +8,7 @@
 - 如需修改 FROZEN 内容，应先团队评审并更新 `00_TEAM_SHARED_CONTRACT`，再同步修改代码、协议、接线和测试记录。
 
 ## 目录
-- `decisions/`：重要工程决策（ADR）。
+- `decisions/`：重要工程决策（ADR），含 [ADR-0001 多设备现场网关架构](./decisions/ADR-0001-multi-device-gateway-architecture.md)。
 - `devlog/`：A/B/C 三名成员的开发日志。
 - `experiments/`：实验方案、run 计划、元数据与结果索引。
 - `protocols/`：正式接口、消息、协议与 Schema。
