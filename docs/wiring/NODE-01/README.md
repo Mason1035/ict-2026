@@ -113,3 +113,15 @@ flowchart LR
 ![NODE-01 v2.2 2D 尺寸核对与热床摆放图](../../../hardware/node01_enclosure/renders/node01_blueprint_2d.png)
 
 > 注：本目录 `./figures/` 下保留的 `node01_3d_topdown_layout_design.jpg` 与 `node01_3d_four_walls_cutout_blueprint.jpg` 为早期 `175 × 130 × 56 mm` 初版蓝图历史记录，当前装盒与打印以 `hardware/node01_enclosure/`（v2.2）为准。
+
+---
+
+## 五、实验室实物实拍（2026-12-10，区别于上方设计与渲染图）
+
+![NODE-01 v2.2 银白红字外壳通电实拍](../../../hardware_images/node01_enclosure_powered_front.jpg)
+
+![NODE-01 开盖内部走线实拍](../../../hardware_images/node01_internal_wiring_open_box.jpg)
+
+![SANDBOX-01 边坡降雨沙盘实验台全景实拍](../../../hardware_images/sandbox01_full_test_rig.jpg)
+
+完整实物照片说明见 [hardware_images/README.md](../../../hardware_images/README.md)。

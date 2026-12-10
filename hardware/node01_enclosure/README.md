@@ -41,6 +41,15 @@
 > python render_singlecolor.py
 > ```
 
-## 4. 关联文档
+## 4. 实物装壳实拍（2026-12-10）
+
+![NODE-01 v2.2 银白红字外壳通电实拍](../../hardware_images/node01_enclosure_powered_front.jpg)
+
+![NODE-01 开盖内部走线实拍](../../hardware_images/node01_internal_wiring_open_box.jpg)
+
+更多实物实拍（含 SANDBOX-01 沙盘实验台全景）见 [hardware_images/README.md](../../hardware_images/README.md)。
+
+## 5. 关联文档
 
 - [NODE-01 主板模块级连接框图、GPIO 映射与实验室电气边界](../../docs/wiring/NODE-01/README.md)
+- [实验室硬件实物照片集](../../hardware_images/README.md)
