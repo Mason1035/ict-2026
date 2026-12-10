@@ -6,7 +6,7 @@
 
 **[打开在线监测平台](https://123.249.30.2/)　·　[体验三维仿真沙盘](https://123.249.30.2/?mode=local)　·　[进入设备与网关管理](https://123.249.30.2/gateway-keys)**
 
-**[直接下载 Windows x64 现场网关 3.1.0](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.1.0/Zhishao-FieldGateway-3.1.0-Windows-x64.7z)**　所有人均可下载。用 7-Zip 打开 `.7z`，输入项目负责人单独提供的解压密码。完整解压里面的 ZIP，再双击 `安装现场网关.cmd`。网站管理员也可以[登录下载此前的 3.0 ZIP](https://123.249.30.2/gateway-keys)。[下载 macOS 3.0.1](https://github.com/Mason1035/ict-2026/releases/download/macos-gateway-v3.0.1/Zhishao-FieldGateway-3.0.1-macOS-Universal.7z) · [Mac 安装与配对说明](mini-pc-gateway/macos/README.md)
+**[直接下载 Windows x64 现场网关 3.1.1](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.1.1/Zhishao-FieldGateway-3.1.1-Windows-x64.7z)**　新版支持蜂鸣器告警和云端消音。用 7-Zip 打开加密包，输入项目负责人单独提供的解压密码，完整解压里面的 ZIP，再双击 `安装现场网关.cmd`。[下载 macOS 3.0.1](https://github.com/Mason1035/ict-2026/releases/download/macos-gateway-v3.0.1/Zhishao-FieldGateway-3.0.1-macOS-Universal.7z) · [Mac 安装与配对说明](mini-pc-gateway/macos/README.md)
 
 ![公网监测总览，四种模拟边坡工况、顶部和坡脚的传感器布点、右侧遥测读数同屏展示](docs/readme-media/monitor-overview.png)
 
@@ -53,7 +53,7 @@ flowchart LR
 使用 Mac mini 时，按 [macOS 现场网关手册](mini-pc-gateway/macos/README.md)配置 2.4 GHz 互联网共享、填写网关 Token 并配对。Windows 用户可以通过下列网页步骤安装，也可以从项目的 [GitHub Packages](https://github.com/users/Mason1035/packages/nuget/package/Zhishao.FieldGateway.Windows.x64) 获取团队分发的加密版完整安装包。
 
 1. **在网页登记站点。** 管理员进入「设备与网关管理」，登记与板端配置一致的监测站。在「API 密钥 → 新增密钥」中填写网关编号、负责人和有效期，选择上传、心跳或读取权限，保存生成的完整配置。
-2. **让小主机接通云端。** 从项目页顶部下载 Windows x64 现场网关 3.1.0。将 ZIP 完整解压，在支持 2.4 GHz Wi-Fi Direct 的 Windows 10（2004 或以上）或 Windows 11 小主机上运行 `安装现场网关.cmd`。导入网页生成的配置，运行客户端的云端连接测试。
+2. **让小主机接通云端。** 从项目页顶部下载 Windows x64 现场网关 3.1.1。将 ZIP 完整解压，在支持 2.4 GHz Wi-Fi Direct 的 Windows 10（2004 或以上）或 Windows 11 小主机上运行 `安装现场网关.cmd`。导入网页生成的配置，运行客户端的云端连接测试。
 3. **把实板与小主机配对。** 配套的 ESP32-S3 固件 `0.3.0-field-pairing` 会搜索热点。板子出现在客户端的「待配对」列表后，用板号或 Wi-Fi STA MAC 在管理员页面计算八位机器码，再到 Windows 客户端输入。网关保存配对，板子重连后可继续发送遥测。[计算机器码](https://123.249.30.2/gateway-keys#pairing) · [现场安装与配对手册](mini-pc-gateway/Windows接线与使用.txt)
 4. **核对第一条样本。** 先在管理页看网关心跳，再到现场监测页选择对应站点、网关和节点，核对设备编号、`boot_id` 和 `seq`。心跳可验证小主机在线；收到对应设备的首条样本，才能确认采集链路已走通。
 
