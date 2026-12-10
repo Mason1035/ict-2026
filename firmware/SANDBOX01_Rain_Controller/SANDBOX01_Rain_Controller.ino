@@ -124,6 +124,21 @@ static uint32_t currentPhaseDurationMs() {
   }
 }
 
+static void printStartupMenu() {
+  Serial.println();
+  Serial.println(F("========== SANDBOX-01 降雨主控 (30s+30s+60s=120s) =========="));
+  Serial.println(F("硬件: ESP32-WROOM-32E | GPIO25 | PWM 1000Hz 8-bit | 无流量计/无硬件急停"));
+  Serial.println(F("命令列表 (不区分大小写):"));
+  Serial.println(F("  0 : 选择 [NONE]   不降雨 (0%,   duty=0)"));
+  Serial.println(F("  1 : 选择 [LIGHT]  小雨   (50%,  duty=128)"));
+  Serial.println(F("  2 : 选择 [MEDIUM] 中雨   (70%,  duty=179, 称重约 1.392 L/min)"));
+  Serial.println(F("  3 : 选择 [HEAVY]  大雨   (100%, duty=255)"));
+  Serial.println(F("  S : 启动 120s 实验 (30s雨前静止 -> 30s降雨 -> 60s雨后静止)"));
+  Serial.println(F("  X : 立即软件停泵并中止实验 (注意: 非独立硬件急停)"));
+  Serial.println(F("  P : 查看当前状态与选定档位"));
+  Serial.println(F("============================================================"));
+}
+
 static void printStatus() {
   const RainProfile& prof = kProfiles[gSelectedProfileIdx];
   const uint32_t nowMs = millis();
@@ -362,6 +377,7 @@ void setup() {
 
   Serial.println();
   Serial.println(F("[BOOT] SANDBOX-01 Rainfall Controller Ready (120s mode, Pump SAFE OFF, duty=0)"));
+  printStartupMenu();
   printStatus();
 }
 
