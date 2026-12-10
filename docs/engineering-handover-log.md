@@ -291,3 +291,10 @@ freeze CLI 在写配置前要求零事件和零振动候选；最终 run CLI 另
 2. 使用 2.4 GHz 热点。正式联网固件从 `node01_net` 读取 `ssid`、`psk`，上电后主动连接并在断线后重试。两端使用一致的热点名称和密码；`user`、`pass` 单独对应 MQTT 发布账号和密码。若板上仍保存旧 Atlas 地址，把 `uri` 指向 `mqtt://<小主机热点适配器的实际 IPv4>:1883`。[Wi-Fi 连接逻辑](../firmware/node01/components/node_comm/network.cpp) · [MQTT 参数](../firmware/node01/components/node_comm/network_mqtt.cpp)
 3. 客户端显示「MQTT 已连接」后，选中目标节点并点「允许交换数据」。核对云端首包的站点、设备、`boot_id` 和 `seq`，在现场监测页查看对应的 `REAL / TEST_ONLY` 记录。
 4. 固定地址链路跑通后，再验证热点 IP 变化的场景。仓库已有[DHCP 网关寻址补丁](../mini-pc-gateway/firmware/hotspot-dhcp.patch)，约定 `uri` 为 `mqtt://dhcp-gateway:1883`。当日仅完成补丁适配检查，尚待合入固件、编译、刷板及变更热点 IP 后的重连实测。
+
+## 2026-12-10 — 实验室初赛阶段归档与多设备网关框架整理
+
+- **软件合流（PR #39 / #40 / #41）**：归档 `firmware/SANDBOX01_Rain_Controller/` 独立水路工程与开机菜单；整合 NODE-01 现场配对、5 态告警、ST7735S TFT、双 IMU 倾角（`3° / 6°`）及土壤每路独立保持门槛（PR #41 调整为 `20 / 50` 个百分点）；在 Windows 3.1 网关加入主板蜂鸣器上报与云端按次消音闭环；保留深色演示候选 `apps/geohazard-demo-dark/`。
+- **硬件实物、接线与外壳归档**：在 `hardware/node01_enclosure/` 归档 v2.2 银白红字外壳参数化脚本、渲染图与 `.stl/.3mf`（排除大体积 `.step/.zip`）；在 `docs/wiring/NODE-01/` 更新高清模块级连接框图与 Mermaid 图（3.3V 供双 IMU/ADS1115/TFT，5V 仅供 SD/红灯/蜂鸣器，已取消物理按键 `GPIO21`，明确实验室无外置电容/二极管/保险丝边界）；在 `hardware_images/` 归档 3 张去 EXIF 装壳通电与沙盘实拍照片。
+- **多设备网关与初赛规范整理**：新增 `ADR-0001`（解耦 Atlas 默认网关绑定，在 `mini-pc-gateway/multi-platform/` 建立支持 Windows、macOS、国产 Linux 边缘板的多设备宿主框架，保留 Atlas 为可选昇腾算力节点）与 `ADR-0002`（登记初赛实验室阶段相对基线 1.0 的 4 项工程偏离与 TBD 边界），并同步更新项目状态与初赛资料索引。
+- **未闭环说明**：本轮未在公网与实板部署重跑 PR #39–#41 联合固件与云端蜂鸣器消音三方实测；国产 Linux 边缘板适配处于软件框架与单测通过阶段（`TODO_HARDWARE_TEST`）。

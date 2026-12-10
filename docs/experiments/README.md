@@ -22,4 +22,5 @@
 
 B 负责实验设计、run_id 和标签规则；A 负责真实执行与采集。
 首轮实验交接方案见 [`../../algorithm/B_revised/docs/B_EXPERIMENT_PLAN.md`](../../algorithm/B_revised/docs/B_EXPERIMENT_PLAN.md)；方案不是已执行的实验记录。
+截至 2026-12-10 已执行的实验室沙盘采集、称重流量与回放汇总见 [`./LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md`](./LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md)。
 失败 run 不删除；沙盘实验不得描述为真实山区验证。

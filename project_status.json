@@ -1,10 +1,10 @@
 {
   "status_schema_version": "zhifang.repository-status.v1",
-  "as_of": "2026-10-20",
-  "scope": "Local platform historical scope retained; added independent public-data soil/motion research training and rule evidence fusion; added isolated pretrained TinyQuake evaluation and ESP32 reference/platform integration",
-  "ssot": "docs/00_TEAM_SHARED_CONTRACT.pdf",
+  "as_of": "2026-12-10",
+  "scope": "Lab preliminary prototype archived (v2.2 enclosure, real bench/sandbox photos, module interconnect, SANDBOX01 rain controller, Windows 3.1/macOS/multi-device gateway framework, Huawei Cloud HTTPS demo); Atlas retained as optional Ascend compute node; historical sections below preserve dated snapshots",
+  "ssot": "00_TEAM_SHARED_CONTRACT.pdf",
   "report": "PROJECT_STATUS_AND_READINESS.md",
-  "project_status": "BLOCKED",
+  "project_status": "LAB_PROTOTYPE_ACTIVE",
   "formal_training_ready": false,
   "real_world_validated": false,
   "source_code_revision": "019a03a53336790a1439485754afdaaf3c34c9c1",
@@ -417,5 +417,47 @@
     "risk_eligible": false,
     "production_firmware_modified": false,
     "documentation": "docs/team_handoffs/TINYQUAKE_PROGRESS_2026-10-20.md"
+  },
+  "lab_preliminary_2026_12_10": {
+    "as_of": "2026-12-10",
+    "stage": "ICT_2026_PRELIMINARY_LAB_PROTOTYPE",
+    "deviation_adr": "docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md",
+    "gateway_adr": "docs/decisions/ADR-0001-multi-device-gateway-architecture.md",
+    "public_cloud_https": "https://123.249.30.2/",
+    "atlas_acl": "CONNECTED_VERIFIED_2026_12_03",
+    "atlas_role": "legacy_optional_compute",
+    "multi_device_gateway": {
+      "windows_x64": "3.1.0_active_field_gateway",
+      "macos_universal": "3.0.1_active_field_gateway",
+      "linux_edge_boards": "framework_ready_TODO_HARDWARE_TEST",
+      "framework_path": "mini-pc-gateway/multi-platform/"
+    },
+    "node01_hardware": {
+      "enclosure_version": "v2.2_silver_white_red",
+      "enclosure_path": "hardware/node01_enclosure/",
+      "real_photos": "hardware_images/",
+      "wiring_spec": "docs/wiring/NODE-01/README.md",
+      "power_rails": {
+        "3v3": ["imu_top_0x68", "imu_toe_0x69", "ads1115_3x_sen0193", "tft_st7735s_with_blk"],
+        "5v_only": ["microsd_ldo_module", "siren_red_led_10mm_npn", "mh_fmg_buzzer_npn"]
+      },
+      "physical_button_gpio21": "REMOVED_CLOUD_CONFIRMED_MUTE_ONLY",
+      "external_protection_parts": "NONE_LAB_CONTROLLED_USB_5V_ONLY"
+    },
+    "sandbox_rain_controller": {
+      "path": "firmware/SANDBOX01_Rain_Controller/",
+      "n0001560_medium_pwm_70pct_flow_lpm": 1.392
+    },
+    "soil_alarm_thresholds_pr41": {
+      "led_delta_pct_points": 20,
+      "buzzer_delta_pct_points": 50,
+      "per_probe_dwell": true
+    },
+    "honest_boundaries": {
+      "model_version": null,
+      "formal_dataset_version": null,
+      "calibration_version": null,
+      "pr39_pr41_live_deploy_and_flash_pending": true
+    }
   }
 }
