@@ -61,7 +61,7 @@ internal sealed class FieldWindow : Form {
     readonly System.Windows.Forms.Timer timer=new(){Interval=3000};
     readonly HttpClient http=new(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(10)};
     public FieldWindow(){
-        Text="智哨防灾 · 现场网关 3.1 · 多链路"; MinimumSize=new Size(660,650);Size=new Size(900,790);StartPosition=FormStartPosition.CenterScreen;Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(243,247,245);
+        Text="智哨防灾 · 现场网关 3.1.1"; MinimumSize=new Size(660,650);Size=new Size(900,790);StartPosition=FormStartPosition.CenterScreen;Font=new Font("Microsoft YaHei UI",10);BackColor=Color.FromArgb(243,247,245);
         var layout=new TableLayoutPanel{Dock=DockStyle.Fill,Padding=new Padding(20),ColumnCount=1,RowCount=7};Controls.Add(layout);
         for(int i=0;i<7;i++)layout.RowStyles.Add(i==4?new RowStyle(SizeType.Percent,100):new RowStyle(SizeType.AutoSize));
         layout.Controls.Add(new Label{Text="现场设备网关",Font=new Font(Font.FontFamily,21,FontStyle.Bold),AutoSize=true},0,0);

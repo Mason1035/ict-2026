@@ -125,7 +125,7 @@ func (u uploader) pulse(ctx context.Context, base, gateway string, a *admissions
 			}
 			version := "3.0"
 			if runtime.GOOS == "windows" {
-				version = "3.1.0"
+				version = "3.1.1"
 			}
 			body, _ := json.Marshal(map[string]any{"Gateway": gateway, "Version": version, "Devices": devices, "Pending": s.Pending, "Uploaded": s.Uploaded, "Rejected": s.Rejected, "Batch": batch, "Remaining": remaining})
 			req, err := http.NewRequestWithContext(ctx, "POST", base+"heartbeat", bytes.NewReader(body))
