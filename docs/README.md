@@ -14,7 +14,8 @@
 - `protocols/`：正式接口、消息、协议与 Schema。
 - `reference/`：负责人开发文档、采购表、基线 PDF 和参考资料。
 - `test_records/`：硬件、固件、算法、链路与系统联调测试记录。
-- `wiring/`：GPIO、总线、电气连接与接线图。
+- `wiring/`：GPIO、总线、电气连接与模块级接线框图（详见 `wiring/NODE-01/README.md`）。
+- 3D 封装外壳与打印文件：`../hardware/node01_enclosure/README.md`（实验室验证版 v2.2 银白红字外壳）。
 
 ## 基本规则
 1. 开发日志不是正式协议。

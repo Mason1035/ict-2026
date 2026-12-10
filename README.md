@@ -65,8 +65,9 @@ flowchart LR
 
 | 环节 | 已有依据 | 仍需现场验证 |
 | --- | --- | --- |
-| Windows 小主机 ↔ 华为云 | 实验室已确认客户端的云端密钥测试通过；网关 3.0 的 HTTPS 安装包已发布 | 用现场网关的心跳与实板样本核对连续上传 |
-| ESP32-S3 ↔ Windows 小主机 | 2026-12-06 实板串口确认运行 `0.3.0-field-pairing`，网关界面已发现节点并显示「待配对」 | 首次配对成功、重连后自动授权、实板首包入云与断网补传 |
+| Windows 小主机 ↔ 华为云 | 实验室已确认客户端的云端密钥测试通过；网关 3.0 / 3.1 的 HTTPS 安装包已发布 | 用现场网关的心跳与实板样本核对连续上传，及云端蜂鸣器按次消音闭环 |
+| ESP32-S3 ↔ Windows 小主机 | 2026-12-06 实板串口确认运行 `0.3.0-field-pairing`，网关界面已发现节点并显示「待配对」；PR #39–#41 已合入沙盘水路、TFT 联动与网关消音源码 | 烧录最新联合固件，完成首次配对、重连自动授权、实板首包入云与断网补传 |
+| NODE-01 实验室原型硬件与封装 | 已归档实验室直连模块框图（3.3V TFT / 5V 仅 SD、红灯、蜂鸣器 / 无物理按键、无外置保护器件）与 v2.2 银白红字 3D 外壳 | 装盒总装实物验收、TFT/声光实板联动与后续定制 PCB/户外防水迭代 |
 | 算法与边缘推理 | 已有土壤与运动预测基线、研究规则和独立 TinyQuake 实验入口 | 本地实验标定、独立真实测试集上的预警性能，以及 Atlas 硬件上的端到端验收 |
 
 公开现场页在 2026-12-06 截图核对时显示「暂无可见现场数据」。这反映的是访客可查看的样本范围；实验室的接入进度以设备日志、云端回执和实验记录为准。[工程交接日志](docs/engineering-handover-log.md) · [TinyQuake 实验记录](docs/team_handoffs/TINYQUAKE_PROGRESS_2026-10-20.md)
@@ -101,6 +102,7 @@ npm run build
 | 想做什么 | 从这里开始 |
 | --- | --- |
 | 修改采集、Wi-Fi 或 MQTT 固件 | [固件工程](firmware/node01/README.md) · [网络通信组件](firmware/node01/components/node_comm/) |
+| 查阅主板接线图与 3D 封装外壳 | [NODE-01 模块接线与电气边界](docs/wiring/NODE-01/README.md) · [NODE-01 v2.2 3D 外壳模型与打印说明](hardware/node01_enclosure/README.md) |
 | 操作沙盘水路或复核降雨档位 | [SANDBOX-01 水路控制器](firmware/SANDBOX01_Rain_Controller/README.md) |
 | 开发 Windows 客户端、配对或云端鉴权 | [现场网关](mini-pc-gateway/README.md) · [网关服务](mini-pc-gateway/cloud/) |
 | 修改监测页面、沙盘或平台 API | [前端](apps/geohazard-demo/README.md) · [独立演示候选](apps/geohazard-demo-dark/README.md) · [后端](platform_backend/README.md) |
