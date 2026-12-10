@@ -1,0 +1,486 @@
+/* 智哨防灾 · 深色数字孪生指挥台专有视觉与交互布局（Route A + Codex P0/P1） */
+
+/* 全局深色微调：暗底高对比按钮、表格悬停、表单与弹窗 */
+.primary-button {
+  background: var(--accent);
+  color: #04121d;
+  font-weight: 700;
+  border-color: var(--accent);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: var(--surface-secondary);
+  border-color: var(--accent-border);
+}
+
+.platform-table tbody tr:hover {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(16, 26, 40, 0.94) 0%, rgba(12, 20, 32, 0.94) 100%);
+  border: 1px solid var(--border);
+  box-shadow: 0 10px 28px rgba(2, 6, 12, 0.42), inset 0 1px 0 rgba(125, 211, 252, 0.07);
+}
+
+dialog.modal,
+.platform-modal {
+  background: #0d1624;
+  color: var(--text-primary);
+  border: 1px solid var(--accent-border);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+dialog.modal::backdrop {
+  background: rgba(3, 7, 14, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.platform-shell select option,
+.platform-shell select optgroup {
+  background: #0e1726;
+  color: var(--text-primary);
+}
+
+.local-demo-return {
+  background: rgba(14, 24, 38, 0.96) !important;
+  border-bottom-color: var(--accent-border) !important;
+  color: var(--text-primary) !important;
+}
+
+/* DemoDashboard 深色兼容（?mode=local 快速无鉴权预览也能保持指挥台统一质感） */
+.app-shell:not(.platform-shell) .panel,
+.app-shell:not(.platform-shell) .card,
+.app-shell:not(.platform-shell) .topbar,
+.app-shell:not(.platform-shell) .sidebar {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.app-shell:not(.platform-shell) .sensor-tile,
+.app-shell:not(.platform-shell) .metric-card,
+.app-shell:not(.platform-shell) .alert-card,
+.app-shell:not(.platform-shell) .event-row {
+  background: var(--surface-subtle);
+  border-color: var(--border-subtle);
+}
+
+/* 顶部导航：更紧凑的指挥台头部 */
+.platform-masthead {
+  min-height: 56px;
+  padding: 8px clamp(14px, 3vw, 40px);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+}
+
+.platform-brand-mark {
+  background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.25), rgba(14, 23, 38, 0.9));
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.platform-navigation {
+  padding-inline: clamp(12px, 3vw, 40px);
+  background: rgba(11, 18, 30, 0.9);
+  border-bottom: 1px solid var(--border);
+}
+
+.platform-navigation button {
+  min-height: 40px;
+}
+
+.platform-shell .platform-workspace main {
+  padding: 14px clamp(12px, 3vw, 40px) 40px;
+}
+
+/* P0.1: 紧凑设备摘要条，取代原有占高的超大标题区 */
+.command-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: linear-gradient(90deg, rgba(16, 28, 44, 0.96) 0%, rgba(12, 21, 34, 0.92) 100%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.command-summary-primary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.command-summary-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.command-summary-row h1 {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+}
+
+.command-summary-sub {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.command-summary-sub time,
+.command-summary-sub code {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+}
+
+.command-summary-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.command-clock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 13, 21, 0.65);
+  font: 500 12px var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+/* P0.1: 顶部 4 联高反差发光 KPI 仪表面板 */
+.command-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.kpi-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, rgba(16, 26, 42, 0.94) 0%, rgba(11, 18, 30, 0.96) 100%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 2px;
+  background: var(--kpi-accent, var(--accent));
+  opacity: 0.78;
+}
+
+.kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+}
+
+.kpi-main {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.kpi-value {
+  font: 700 24px/1.15 var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.kpi-value small {
+  margin-left: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.kpi-foot {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-soil-bars {
+  display: grid;
+  gap: 5px;
+}
+
+.kpi-soil-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+
+.kpi-soil-row span {
+  color: var(--text-secondary);
+}
+
+.kpi-soil-row strong {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.kpi-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  overflow: hidden;
+}
+
+.kpi-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+  transition: width 0.25s ease;
+}
+
+/* 3D 沙盘容器压实纵深，首屏完整呈现山体与探针 */
+.console-terrain .terrain-viewport {
+  height: clamp(336px, 37vw, 468px);
+}
+
+/* P1.1: 沙盘探针联动聚焦条 */
+.probe-focus-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 8px 12px 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--accent-border);
+  background: rgba(56, 189, 248, 0.09);
+}
+
+.probe-focus-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.probe-focus-meta strong {
+  font-size: 13px;
+  color: var(--accent-hover);
+}
+
+.probe-focus-values {
+  font: 600 12px var(--font-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+/* P0.2: 统一无读数说明与实板演示通道折叠 */
+.telemetry-unified-empty {
+  margin: 12px;
+  padding: 14px;
+  border-radius: var(--radius-control);
+  border: 1px dashed rgba(148, 163, 184, 0.3);
+  background: rgba(9, 15, 24, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.telemetry-unified-empty strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.telemetry-unified-empty p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.demo-channels-disclosure {
+  border-top: 1px solid var(--border-subtle);
+  padding: 8px 12px;
+  background: rgba(10, 17, 28, 0.65);
+}
+
+.demo-channels-disclosure summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.demo-channels-disclosure .console-readings {
+  padding-inline: 0;
+  margin-top: 6px;
+}
+
+.demo-channels-disclosure .console-readings > div {
+  min-height: 40px;
+}
+
+/* P1.2: RealTestView 深色现场示波器风格 */
+.real-test-view .panel,
+.real-test-view .rt-status-bar {
+  background: linear-gradient(180deg, rgba(16, 26, 40, 0.94) 0%, rgba(12, 20, 32, 0.95) 100%);
+  border-color: var(--border);
+}
+
+.rt-live-soil-trends {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0 16px 14px;
+}
+
+.rt-soil-trend-item {
+  padding: 8px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 14, 22, 0.7);
+}
+
+.rt-soil-trend-item strong {
+  display: block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.rt-soil-trend-item .platform-chart {
+  height: 90px;
+  min-height: 90px;
+  padding-left: 34px;
+}
+
+.rt-soil-trend-item .platform-chart > svg {
+  height: 68px;
+}
+
+.rt-details-drawer {
+  padding: 0;
+}
+
+.rt-details-drawer > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.rt-details-drawer > summary span {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.rt-details-drawer[open] > summary {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 1180px) {
+  .command-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 手机端优先序：设备摘要 → 关键 KPI → 传感器遥测与趋势 → 3D 沙盘 → 独立工作区 */
+@media (max-width: 760px) {
+  .command-kpi-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .rt-live-soil-trends {
+    grid-template-columns: 1fr;
+  }
+  .platform-body {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .platform-workarea {
+    order: 1;
+    width: 100%;
+  }
+  .platform-rail {
+    order: 2;
+    width: 100%;
+  }
+  .platform-overview-grid {
+    display: flex !important;
+    flex-direction: column;
+  }
+  .platform-observation-column {
+    order: 1;
+    width: 100%;
+  }
+  .platform-scene-column {
+    order: 2;
+    width: 100%;
+    display: flex !important;
+    flex-direction: column;
+  }
+  .console-plot {
+    order: 1;
+  }
+  .console-terrain {
+    order: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .command-kpi-strip {
+    grid-template-columns: 1fr;
+  }
+}

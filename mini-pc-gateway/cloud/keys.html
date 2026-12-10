@@ -142,6 +142,19 @@
       ><button id="openPairing" hidden>计算机器码</button><button id="logout">退出登录</button>
     </div>
     <nav aria-label="管理功能"></nav>
+    <section id="buzzerAlerts" aria-labelledby="buzzerTitle" hidden>
+      <div class="section-head">
+        <h2 id="buzzerTitle">主板蜂鸣器告警</h2>
+        <button id="enableBuzzerNotifications" type="button" hidden>开启浏览器提醒</button>
+      </div>
+      <p id="buzzerStatus" role="status" aria-live="polite"></p>
+      <p id="lastBuzzerEvent" aria-live="polite"></p>
+      <div id="buzzerActive"></div>
+      <details>
+        <summary>最近触发记录</summary>
+        <div id="buzzerHistory"></div>
+      </details>
+    </section>
     <div id="fleet"></div>
     <section id="sites">
       <h2>监测站</h2>
@@ -210,6 +223,7 @@
               checked
             />读取状态</label
           >
+          <label><input type="checkbox" name="permissions" value="alarm" />蜂鸣器告警与消音</label>
         </fieldset>
         <p class="form-error" id="issueError" role="alert"></p>
         <div class="dialog-actions"><button type="button" id="cancelIssue">取消</button>
@@ -327,6 +341,13 @@
       $("nav").dataset.role = "";
       $("main").hidden = true;
       $("#login").hidden = false;
+      $("#buzzerAlerts").hidden = true;
+      $("#buzzerActive").replaceChildren();
+      delete $("#buzzerActive").dataset.signature;
+      $("#buzzerHistory").replaceChildren();
+      $("#buzzerStatus").textContent = "";
+      $("#lastBuzzerEvent").textContent = "";
+      buzzerEventId = null;
       $("#keyWindow").close();
       $("#issueWindow").close();
       $("#deleteWindow").close();
@@ -528,7 +549,7 @@
       list.replaceChildren();
       $("#keyCount").textContent = `${keys.length} 把`;
       if (!keys.length) list.append(el("p", "暂无密钥，点击「新增密钥」签发第一把。"));
-      const permissions = {upload: "上传", heartbeat: "心跳", read: "读取状态"};
+      const permissions = {upload: "上传", heartbeat: "心跳", read: "读取状态", alarm: "蜂鸣器告警与消音"};
       for (const k of keys) {
         const row = el("div"), name = el("div"), owner = el("div"), access = el("div"), status = el("div"), actions = el("div");
         row.className = "key-row";
@@ -556,6 +577,69 @@
         actions.append(remove);
         row.append(name, owner, access, status, actions);
         list.append(row);
+      }
+    }
+    let buzzerEventId = null;
+    let buzzerPollRunning = false;
+    const buzzerNotifications = $("#enableBuzzerNotifications");
+    buzzerNotifications.onclick = () => run(async () => {
+      const permission = await Notification.requestPermission();
+      buzzerNotifications.hidden = permission !== "default";
+      msg(permission === "granted" ? "浏览器蜂鸣器告警提醒已开启" : "继续在网页显示蜂鸣器告警");
+    }, buzzerNotifications);
+
+    async function refreshBuzzerAlerts() {
+      const saved = session;
+      if (!saved || $("#buzzerAlerts").hidden || buzzerPollRunning) return;
+      buzzerPollRunning = true;
+      try {
+        const data = await api("field-alarms");
+        if (saved !== session || $("#buzzerAlerts").hidden) return;
+        const active = data.items.filter(a => a.state === "A");
+        const message = active.length ? `${active.length} 台设备有待处理的蜂鸣器告警` : "当前没有待处理的蜂鸣器告警";
+        if ($("#buzzerStatus").textContent !== message) $("#buzzerStatus").textContent = message;
+        const titles = {
+          sounding: "蜂鸣器已触发", pending: "等待主板确认",
+          muted: "主板已消音，告警仍有效", timeout: "消音未确认，可重试",
+          offline: "设备离线，蜂鸣器状态待确认",
+        };
+        const signature = JSON.stringify(data.items);
+        if ($("#buzzerActive").dataset.signature !== signature) {
+          $("#buzzerActive").dataset.signature = signature;
+          table($("#buzzerActive"), ["站点 / 网关", "设备", "主板状态", "操作"], data.items.map(a => [
+            `${a.site} / ${a.gateway}`, a.device, titles[a.status] || "状态未知",
+            ["sounding", "timeout"].includes(a.status) ? button("消音", async () => {
+              await api(`field-alarms/${encodeURIComponent(a.gateway)}/${encodeURIComponent(a.device)}/mute`, { episode: a.episode });
+              await refreshBuzzerAlerts();
+            }) : "",
+          ]));
+        }
+        const newest = data.events[0]?.id ?? 0;
+        if (buzzerEventId !== newest) {
+          const last = data.events[0];
+          $("#lastBuzzerEvent").textContent = last
+            ? `最近触发 · ${last.site} / ${last.device} · ${date(last.received)}` : "";
+          table($("#buzzerHistory"), ["云端接收时间", "站点 / 网关", "设备", "事件"],
+            data.events.map(e => [date(e.received), `${e.site} / ${e.gateway}`, e.device, "蜂鸣器触发"]));
+          if (buzzerEventId !== null && "Notification" in window && Notification.permission === "granted") {
+            for (const e of data.events.filter(e => e.id > buzzerEventId).reverse()) {
+              try {
+                new Notification(`${e.device} 蜂鸣器触发`, {
+                  body: `${e.site} / ${e.gateway} · ${date(e.received)}`, tag: `field-buzzer-${e.id}`,
+                });
+              } catch { /* Keep the live alert in the page when browser notifications are unavailable. */ }
+            }
+          }
+          buzzerEventId = newest;
+        }
+      } catch (error) {
+        if (saved === session) {
+          $("#buzzerStatus").textContent = `告警状态暂时不可用 · ${error.message}`;
+          $("#buzzerActive").replaceChildren();
+          delete $("#buzzerActive").dataset.signature;
+        }
+      } finally {
+        buzzerPollRunning = false;
       }
     }
     function fleet(list) {
@@ -628,6 +712,9 @@
           : d.role === "guest"
             ? []
             : ["fleet", "sites"];
+      $("#buzzerAlerts").hidden = !admin && d.role !== "ops";
+      buzzerNotifications.hidden = !("Notification" in window) || Notification.permission !== "default";
+      void refreshBuzzerAlerts();
       $("#openPairing").hidden = !admin;
       $("#download").hidden = !admin;
       if (!admin && $("#pairingWindow").open) $("#pairingWindow").close();
@@ -746,5 +833,6 @@
     setInterval(() => {
       if (session) refresh().catch((e) => msg(e.message));
     }, 15000);
+    setInterval(refreshBuzzerAlerts, 2000);
   </script>
 </html>

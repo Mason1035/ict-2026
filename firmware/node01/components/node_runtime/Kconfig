@@ -78,6 +78,21 @@ config NODE01_SANDBOX_EXPERIMENT
         Separate candidate mode. Initializes real sensors and SD, waits for
         EXP START seconds on UART0 or USB Serial/JTAG secondary, accepts STOP.
         No automatic experiment, calibration or risk. Hardware input not verified.
+config NODE01_SANDBOX_WETTING_DEMO
+    bool "TEST_ONLY: sandbox wetting LED and buzzer"
+    depends on NODE01_SANDBOX_EXPERIMENT
+    default n
+    help
+        Uses three real soil channels and a baseline from this capture.
+        Allow at least 20 s of stable conditions before applying water.
+        Outputs are local sandbox indicators, never a field risk score.
+config NODE01_FIELD_SANDBOX_ALARM
+    bool "Use the shared relative tilt and wetting alarm in field firmware"
+    depends on NODE01_FIELD_GATEWAY && NODE01_RELIABILITY_OTA && NODE01_DIAG_ACQUISITION
+    default n
+    help
+        Starts the same relative tilt and wetting alarm as the sandbox profile
+        when continuous acquisition starts.
 config NODE01_I2C_LOCK_DIAG_TRACE
     bool "TEST_ONLY: finite RAM I2C mutex lifecycle trace (post-capture output)"
     depends on NODE01_SANDBOX_EXPERIMENT

@@ -12,6 +12,7 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	bolt "go.etcd.io/bbolt"
@@ -93,17 +94,19 @@ func (u uploader) connect(ctx context.Context, c config, g *gateway) {
 		case <-time.After(15 * time.Second):
 		}
 	}
-	var done chan struct{}
+	var workers sync.WaitGroup
 	if slices.Contains(id.Permissions, "heartbeat") {
-		done = make(chan struct{})
-		go func() { defer close(done); u.pulse(ctx, base, id.Gateway, g.admissions) }()
+		workers.Add(1)
+		go func() { defer workers.Done(); u.pulse(ctx, base, id.Gateway, g.admissions) }()
+	}
+	if id.Site != "" && slices.Contains(id.Permissions, "alarm") {
+		workers.Add(1)
+		go func() { defer workers.Done(); u.pollAlarms(ctx, base, id.Gateway, g) }()
 	}
 	if slices.Contains(id.Permissions, "upload") {
 		u.run(ctx, g.wake)
 	}
-	if done != nil {
-		<-done
-	}
+	workers.Wait()
 }
 func (u uploader) pulse(ctx context.Context, base, gateway string, a *admissions) {
 	var batch, end uint64

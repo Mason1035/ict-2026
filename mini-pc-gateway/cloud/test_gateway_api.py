@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 from gateway_api import make_app, real_test
+from field_keys import FieldStore
 
 
 def test_intake(tmp_path):
@@ -58,6 +59,85 @@ def test_intake(tmp_path):
     with TestClient(make_app(db, token)) as c:
         s = c.get(status, headers=auth).json()
         assert s["count"] == 1 and s["last_uploaded"]["payload"] == payload
+
+
+def test_field_buzzer_mute_lifecycle(tmp_path):
+    admin_password = "local-buzzer-admin"
+    admin = {"Authorization": "Bearer " + admin_password}
+    base = "/api/v1/edge/"
+    path = "field-alarms"
+    gateway = "field-gw"
+    device = "NODE-01"
+    episode = "1" * 32
+    second = "2" * 32
+    mute = f"{path}/{gateway}/{device}/mute"
+    store = FieldStore(tmp_path / "field_gateways.sqlite3")
+
+    def alarm(state, token=episode):
+        return {"device": device, "state": state, "episode": token}
+
+    with TestClient(make_app(tmp_path / "data.db", "legacy-" * 8, admin_password)) as c:
+        def post(route, body, auth=admin, status=200):
+            res = c.post(base + route, json=body, headers=auth)
+            assert res.status_code == status, res.text
+            return res.json()
+
+        def list_alerts(auth=admin):
+            return c.get(base + path, headers=auth).json()
+
+        def issue(name, permissions):
+            token = post("keys", dict(gateway=name, site="FIELD-A", permissions=permissions))["key"]
+            return {"Authorization": "Bearer " + token}
+
+        def sync(alarms, auth=None, name=gateway, status=200, events=()):
+            return post(path + "/sync", dict(gateway=name, alarms=alarms, events=list(events)), auth or key, status)
+
+        post("sites", dict(site="FIELD-A", name="现场"))
+        key = issue(gateway, ["alarm"])
+        old = issue(gateway, ["upload", "heartbeat", "read"])
+        other = issue("other-gateway", ["alarm"])
+        users = {}
+        for role in ("ops", "guest", "member"):
+            post("users", dict(name=role, password=admin_password, role=role))
+            token = post("login", dict(name=role, password=admin_password), {})["token"]
+            users[role] = {"Authorization": "Bearer " + token}
+        assert c.get(base + path).status_code == 401
+        for role in ("guest", "member"):
+            assert c.get(base + path, headers=users[role]).status_code == 403
+            post(mute, {"episode": episode}, users[role], 403)
+        sync([alarm("A")], old, status=403)
+        sync([alarm("A")], other, status=403)
+        sync([alarm("A", "bad")], status=422)
+        assert sync([alarm("A")], events=[alarm("A")]) == {"commands": []}
+        assert list_alerts(users["ops"])["items"][0]["status"] == "sounding"
+        assert len(list_alerts()["events"]) == 1
+        assert post(mute, {"episode": episode}, users["ops"], 202)["status"] == "pending"
+        post(mute, {"episode": episode}, admin, 202)
+        assert list_alerts()["items"][0]["status"] == "pending"
+        assert sync([], other, "other-gateway") == {"commands": []}
+        (command,) = sync([alarm("A")])["commands"]
+        assert command["episode"] == episode and 0 < command["ttl_ms"] <= 8000
+
+        with store.connection() as db:
+            db.execute("UPDATE field_alarms SET mute_until=1")
+        assert list_alerts()["items"][0]["status"] == "timeout"
+        assert sync([alarm("A")]) == {"commands": []}
+        assert sync([alarm("M")]) == {"commands": []}
+        sync([alarm("A")])
+        assert list_alerts()["items"][0]["status"] == "muted"
+        assert len(list_alerts()["events"]) == 1
+
+        assert sync([alarm("A", second)]) == {"commands": []}
+        post(mute, {"episode": episode}, admin, 409)
+        sync([])
+        assert list_alerts()["items"][0]["status"] == "offline"
+        post(mute, {"episode": second}, admin, 409)
+        sync([alarm("I", "")], events=[alarm("A", "3" * 32)])
+        assert list_alerts()["items"] == []
+        assert len(list_alerts()["events"]) == 3
+        audit = c.get(base + "console", headers=admin).json()["audit"]
+        assert sum(e["action"] == "field_mute_requested" for e in audit) == 1
+        assert sum(e["action"] == "field_buzzer_muted" for e in audit) == 1
 
 
 def test_issued_keys_rotation_isolation_multiple_boards(tmp_path):

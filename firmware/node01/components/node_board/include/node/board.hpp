@@ -54,7 +54,39 @@ inline constexpr unsigned lora_uart = 1, lora_baud = 9600;
 inline constexpr unsigned lora_data_bits = 8, lora_stop_bits = 1;
 inline constexpr bool lora_parity_enabled = false;
 } // namespace bus
-// High impedance/no pulls: no assertion about external load OFF or E220 mode.
-// TBD_HARDWARE_TEST: external bias, power-up transient and output polarity.
+namespace tft {
+inline constexpr int sclk = 1;
+inline constexpr int mosi = 2;
+inline constexpr int rst  = 42;
+inline constexpr int dc   = 41;
+inline constexpr int cs   = 40;
+inline constexpr int blk  = -1;
+inline constexpr std::uint32_t spi_hz = 10000000;
+inline constexpr std::uint16_t width = 128, height = 160;
+constexpr bool tft_pins_valid() {
+    constexpr std::array<int, 5> pins{sclk, mosi, rst, dc, cs};
+    for (unsigned i = 0; i < pins.size(); ++i) {
+        for (unsigned j = i + 1; j < pins.size(); ++j)
+            if (pins[i] == pins[j]) return false;
+        for (int p : pin::assigned) if (pins[i] == p) return false;
+        for (int p : pin::psram_internal) if (pins[i] == p) return false;
+        for (int p : pin::strapping) if (pins[i] == p) return false;
+        for (int p : pin::uart0) if (pins[i] == p) return false;
+        for (int p : pin::usb) if (pins[i] == p) return false;
+    }
+    return true;
+}
+static_assert(tft_pins_valid(), "Invalid or conflicting TFT SPI3 GPIO");
+} // namespace tft
+// High impedance/no pulls: no assertion about E220 mode.
+// GPIO6 (buzzer) and GPIO14 (10mm red LED) verified Active-HIGH (5V NPN) on 2026-12-06.
 esp_err_t prepare_unverified_outputs();
+
+enum class AlarmPinMode : std::uint8_t { HighZ = 0, DriveLow = 1, DriveHigh = 2 };
+inline constexpr bool buzzer_active_high = true;     // MH-FMG NPN, 5V VCC, bench-verified 2026-12-06
+inline constexpr bool siren_led_active_high = true;  // 10mm red LED (J3/S8050 NPN), 5V VCC, bench-verified 2026-12-06
+esp_err_t set_alarm_pin_mode(int gpio, AlarmPinMode mode);
+int read_alarm_pin_level(int gpio);
+esp_err_t set_buzzer_output(bool on);
+esp_err_t set_siren_led_output(bool on);
 } // namespace node::board
