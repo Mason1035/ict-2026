@@ -104,10 +104,10 @@ npm run build
 | 修改采集、Wi-Fi 或 MQTT 固件 | [固件工程](firmware/node01/README.md) · [网络通信组件](firmware/node01/components/node_comm/) |
 | 查阅主板接线图、3D 外壳与实物照 | [NODE-01 模块接线与电气边界](docs/wiring/NODE-01/README.md) · [NODE-01 v2.2 3D 外壳模型](hardware/node01_enclosure/README.md) · [实验室实物照片](hardware_images/README.md) |
 | 操作沙盘水路或复核降雨档位 | [SANDBOX-01 水路控制器](firmware/SANDBOX01_Rain_Controller/README.md) |
-| 开发 Windows 客户端、配对或云端鉴权 | [现场网关](mini-pc-gateway/README.md) · [网关服务](mini-pc-gateway/cloud/) |
+| 开发 Windows / macOS / 多设备现场网关 | [现场网关](mini-pc-gateway/README.md) · [多设备网关框架（含国产边缘板）](mini-pc-gateway/multi-platform/README.md) · [网关服务](mini-pc-gateway/cloud/) |
 | 修改监测页面、沙盘或平台 API | [前端](apps/geohazard-demo/README.md) · [独立演示候选](apps/geohazard-demo-dark/README.md) · [后端](platform_backend/README.md) |
 | 核对遥测身份、数据协议与接收边界 | [遥测 v2 说明](docs/protocols/telemetry_v2_edge_intake.md) · [边缘接入](edge_intake/README.md) |
 | 研究特征、模拟数据或训练模型 | [算法参考实现](algorithm/B_revised/README.md) · [物理模拟](physics_sim/README.md) · [训练框架](ai_training/README.md) |
-| 查阅约定、项目分工或实验依据 | [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
+| 查阅约定、决策、项目分工或实验依据 | [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [多设备网关 ADR](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
 
 硬件、固件、网关、前端与模型分别管理版本。跨模块接口和职责以团队共享契约为准，具体实验结论以对应日期的测试记录为准。

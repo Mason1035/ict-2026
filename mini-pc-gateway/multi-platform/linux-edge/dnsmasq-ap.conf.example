@@ -1,0 +1,11 @@
+# Example DHCP/DNS config for the 2.4 GHz AP interface on Linux edge boards.
+# Assigning 192.168.137.1 as default gateway lets ESP32-S3 (0.3.0-field-pairing)
+# reach mqtt://dhcp-gateway:1883 automatically without hardcoding board IPs.
+
+interface=wlan0
+bind-interfaces
+listen-address=192.168.137.1
+dhcp-range=192.168.137.50,192.168.137.150,255.255.255.0,12h
+dhcp-option=option:router,192.168.137.1
+dhcp-option=option:dns-server,192.168.137.1
+port=0

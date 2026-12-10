@@ -1,0 +1,18 @@
+[Unit]
+Description=Zhishao Field Gateway (Linux Edge Host Adapter + Core Bridge)
+After=network-online.target hostapd.service dnsmasq.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/zhishao-gateway
+# Keep /etc/zhishao-gateway/gateway.json at mode 0600 (never commit secrets).
+ExecStart=/usr/bin/python3 -m gateway_framework.cli detect
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,6 @@
-# 智哨防灾 · Windows 与 macOS 现场网关
+# 智哨防灾 · 多设备现场网关（Windows / macOS / 国产边缘板框架）
+
+> **多设备支持与 Atlas 定位更新（2026-12-10）**：项目不再以 Atlas 200I DK A2 作为默认现场网关，现已建立统一宿主适配框架 [multi-platform/](multi-platform/README.md)（详见 [ADR-0001](../docs/decisions/ADR-0001-multi-device-gateway-architecture.md)），支持 **Windows x64 小主机**、**macOS 主机**，以及**国产 Linux 边缘板**（RK3568/RK3588、RDK X5、龙芯 LoongArch / RISC-V 等框架就绪）；存量 Atlas 代码保留为可选算力参考节点。
 
 Mac 客户端使用系统互联网共享、SwiftUI 和 macOS 钥匙串，与 Windows 共用 MQTT 接收器、机器码和断网队列。安装、系统热点设置和构建步骤见 [macOS 客户端手册](macos/README.md)。
 

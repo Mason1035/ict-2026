@@ -1,0 +1,16 @@
+# Example 2.4 GHz AP configuration for domestic Linux edge boards (RK3568/RK3588, RDK X5, etc.)
+# Replace ssid and wpa_passphrase from your private field-profile.private.json before deployment.
+
+interface=wlan0
+driver=nl80211
+ssid=ZHISHAO-FIELD-AP-CHANGE-ME
+hw_mode=g
+channel=6
+country_code=CN
+ieee80211n=1
+wmm_enabled=1
+auth_algs=1
+wpa=2
+wpa_passphrase=CHANGE_ME_FROM_FIELD_PROFILE
+wpa_key_mgmt=WPA-PSK
+rsn_pairwise=CCMP
