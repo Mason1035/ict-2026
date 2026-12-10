@@ -26,8 +26,8 @@ int main(int argc, char**) {
 
     constexpr Sweep baseline{20.0f, 20.0f, 20.0f};
     constexpr Sweep one_wet{100.0f, 20.0f, 20.0f};
-    constexpr Sweep two_wet{std::nullopt, 35.0f, 35.0f};
-    constexpr Sweep two_very_wet{std::nullopt, 75.0f, 75.0f};
+    constexpr Sweep two_wet{std::nullopt, 40.0f, 40.0f};
+    constexpr Sweep two_very_wet{std::nullopt, 70.0f, 70.0f};
     assert(relative_index(0, 20550) == 0.0f);
     assert(relative_index(1, 17579.5f) == 100.0f);
 
@@ -56,5 +56,21 @@ int main(int argc, char**) {
     for (unsigned t = 0; t < 20000; t += 500)
         assert(unavailable.observe(t, {std::nullopt, std::nullopt, 40.0f}) == State::Collecting);
     assert(unavailable.observe(20000, baseline) == State::Unavailable);
+
+    Detector rotating;
+    for (unsigned t = 0; t <= 20000; t += 500) rotating.observe(t, baseline);
+    for (unsigned t = 20500; t < 25000; t += 500) {
+        Sweep votes{70.0f, 70.0f, 70.0f};
+        votes[(t / 500) % votes.size()] = 20.0f;
+        assert(rotating.observe(t, votes) == State::Normal);
+    }
+    for (unsigned t = 25000; t < 27000; t += 500)
+        assert(rotating.observe(t, {39.9f, 39.9f, 20.0f}) == State::Normal);
+    for (unsigned t = 27000; t < 31000; t += 500)
+        rotating.observe(t, {69.9f, 69.9f, 20.0f});
+    assert(rotating.state_at(30500) == State::Led);
+    for (unsigned t = 31000; t < 34000; t += 500)
+        assert(rotating.observe(t, two_very_wet) == State::Led);
+    assert(rotating.observe(34000, two_very_wet) == State::Buzzer);
     std::cout << "SANDBOX_WETTING_HOST_PASS\n";
 }
