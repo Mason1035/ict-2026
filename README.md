@@ -71,6 +71,13 @@ flowchart LR
 | `POST /api/v1/edge/field-alarms/{gateway}/{device}/mute` | 管理员或现场运维提交当前告警的 `episode`。返回 `202` 表示请求已受理 |
 | `POST /api/v1/edge/field-alarms/sync` | 现场网关使用具备 `alarm` 权限的密钥上报状态并领取待执行的消音命令 |
 
+## 华为技术栈与多设备演进
+
+- **华为云**：公网演示平台（<https://123.249.30.2/>）运行于华为云主机，配置 HTTPS、Nginx、FastAPI 与分级网关 API（`/api/v1/edge/*`）。
+- **昇腾 Ascend / CANN（保留边缘算力节点）**：在 Atlas 200I DK A2（Ascend 310B4 / CANN 7.0.RC1）已完成土壤与运动预测研究模型的 `ONNX → ATC → OM → pyACL` 实机推理与误差对齐验证，现按 [ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) 保留为可选边缘算力参考节点，不再作为默认现场网关。
+- **华为云码道 CodeArts**：结合仓内 CI 验收工作流与代码智能体辅助构建前端监测与大赛工程页面。
+- **多设备现场网关**：当前主用 Windows x64 3.1.1（含蜂鸣器告警联动与多上行），支持 macOS 3.0.1，并在 [multi-platform](mini-pc-gateway/multi-platform/README.md) 建有国产 Linux 边缘板（RK3568/RK3588、RDK X5、LoongArch/RISC-V）适配框架（初赛阶段标为 `TODO_HARDWARE_TEST`）。
+
 ## 当前验证进度
 
 | 环节 | 已有依据 | 仍需现场验证 |
@@ -157,6 +164,6 @@ npm run build
 | 修改监测页面、沙盘或平台 API | [前端](apps/geohazard-demo/README.md) · [独立演示候选](apps/geohazard-demo-dark/README.md) · [后端](platform_backend/README.md) |
 | 核对遥测身份、数据协议与接收边界 | [遥测 v2 说明](docs/protocols/telemetry_v2_edge_intake.md) · [边缘接入](edge_intake/README.md) |
 | 研究特征、模拟数据或训练模型 | [算法参考实现](algorithm/B_revised/README.md) · [物理模拟](physics_sim/README.md) · [训练框架](ai_training/README.md) |
-| 查阅约定、决策、项目分工或实验依据 | [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [多设备网关 ADR](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
+| 查阅约定、决策、初赛资料或实验依据 | [华为 ICT 初赛资料索引](docs/ict-2026-preliminary/README.md) · [沙盘实验总索引](docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md) · [初赛偏离说明 ADR-0002](docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md) · [多设备网关 ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [实验室 BOM 补充](docs/reference/04_硬件资产与实验室BOM补充_2026-12-10.md) · [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
 
 硬件、固件、网关、前端与模型分别管理版本。跨模块接口和职责以团队共享契约为准，具体实验结论以对应日期的测试记录为准。
