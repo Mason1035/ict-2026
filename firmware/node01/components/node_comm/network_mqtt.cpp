@@ -309,9 +309,17 @@ void Network::mqtt_worker(void* arg) {
                 : -1;
             self.work_ = Work::SubscribeDone;
         } else if (job == Work::EnqueueStatus) {
+#if defined(CONFIG_NODE01_FIELD_GATEWAY) && defined(CONFIG_NODE01_FIELD_SANDBOX_ALARM)
+            // Send the current buzzer state from the MQTT worker. With QoS 0
+            // this bypasses queued telemetry and avoids sending stale alarm states.
+            self.enqueue_result_ = self.mqtt_up()
+                ? esp_mqtt_client_publish(self.mqtt_, self.status_topic_, self.status_payload_, self.status_payload_bytes_, 0, 0)
+                : -1;
+#else
             self.enqueue_result_ = self.mqtt_up()
                 ? esp_mqtt_client_enqueue(self.mqtt_, self.status_topic_, self.status_payload_, self.status_payload_bytes_, 0, 0, true)
                 : -1;
+#endif
             self.work_ = Work::EnqueueStatusDone;
         } else if (job == Work::Retire) {
             // For a successful start we only get here after observing task
