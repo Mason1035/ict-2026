@@ -225,23 +225,22 @@
     "path": "apps/geohazard-demo",
     "version": "1.2.0",
     "standalone_simulator": "EXPLICIT_LOCAL_MODE",
-    "real_device_end_to_end": "ATLAS_LIVE_VERIFIED_2026_12_03_WINDOWS_3_1_1_CLOUD_MUTE_PENDING_LIVE_DEPLOY"
+    "real_device_end_to_end": "ATLAS_LIVE_VERIFIED_2026_12_03_WINDOWS_3_1_1_CLOUD_MUTE_LIVE_VERIFIED_2026_12_11",
+    "real_device_end_to_end_evidence": "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md"
   },
   "end_to_end": {
     "owner": "A/B/C",
     "status": "LAB_PROTOTYPE_PARTIAL_VERIFIED",
-    "real_hil": "ATLAS_18567_ROWS_AND_DEC_5_RAINFALL_RUNS_COMPLETED_WINDOWS_3_1_1_LIVE_E2E_PENDING"
+    "real_hil": "ATLAS_18567_ROWS_AND_DEC_5_RAINFALL_RUNS_COMPLETED_WINDOWS_3_1_1_CLOUD_MUTE_LIVE_VERIFIED_2026_12_11",
+    "real_hil_evidence": "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md"
   },
   "blockers": [
     {
       "owner": "A/C",
-      "status": "LAB_PRELIMINARY_LIVE_VERIFY_PENDING",
-      "missing": [
-        "PR #39-#41 integrated firmware flash + Windows 3.1.1 gateway + Huawei Cloud buzzer-mute live run"
-      ],
-      "blocks": [
-        "live preliminary demo recording"
-      ]
+      "status": "LAB_PRELIMINARY_LIVE_VERIFY_PASSED_2026_12_11",
+      "missing": [],
+      "blocks": [],
+      "evidence": "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md"
     },
     {
       "owner": "A/B/C",
@@ -303,7 +302,8 @@
   },
   "next_recommended_step": {
     "owner": "A/B/C",
-    "task": "Flash integrated NODE-01 firmware (PR #39-#41) and run a synchronized lab demo across NODE-01 -> Windows 3.1.1 gateway -> Huawei Cloud HTTPS (including cloud buzzer mute confirmation), then record preliminary submission materials",
+    "task": "Record preliminary submission materials using the NODE-01, Windows 3.1.1 gateway, and Huawei Cloud buzzer-mute workflow verified on 2026-12-11",
+    "evidence": "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md",
     "automatically_started": false
   },
   "local_platform": {
