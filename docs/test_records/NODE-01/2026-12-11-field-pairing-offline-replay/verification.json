@@ -1,0 +1,234 @@
+{
+  "date": "2026-12-11",
+  "timezone": "Asia/Shanghai",
+  "scope": "laboratory hardware validation",
+  "site_id": "NODE01-STAGE23-TEST",
+  "gateway_id": "LAB-MINI-01",
+  "device_id": "NODE-01-REAL-TEST",
+  "gateway_version": "3.1.1",
+  "first_pairing": {
+    "isolated_empty_database": true,
+    "before_approval": {
+      "At": "2026-12-11T16:02:09.0803762+08:00",
+      "Pending": 0,
+      "Confirmed": 0,
+      "Rejected": 0,
+      "UploadOk": false,
+      "Devices": [
+        {
+          "Client": "NODE-01-REAL-TEST",
+          "Connection": "Wi-Fi 已关联",
+          "Decision": "待配对"
+        }
+      ]
+    },
+    "after_approval": {
+      "At": "2026-12-11T16:02:20.0547310+08:00",
+      "Pending": 0,
+      "Confirmed": 1,
+      "Rejected": 0,
+      "UploadOk": true,
+      "Devices": [
+        {
+          "Client": "NODE-01-REAL-TEST",
+          "Connection": "MQTT 已连接",
+          "Decision": "已批准"
+        }
+      ]
+    },
+    "first_cloud_confirmed_sample": {
+      "ordinal": 1,
+      "edge_received_at": "2026-12-11T08:02:19.433133Z",
+      "payload": {
+        "site_id": "NODE01-STAGE23-TEST",
+        "device_id": "NODE-01-REAL-TEST",
+        "boot_id": 114,
+        "seq": 360
+      }
+    },
+    "original_database_sha256_verified_after_restore": true,
+    "original_configuration_contents_verified": true,
+    "original_pairing_online": {
+      "At": "2026-12-11T16:02:26.8243431+08:00",
+      "Pending": 0,
+      "Confirmed": 9788,
+      "Rejected": 0,
+      "UploadOk": true,
+      "Devices": [
+        {
+          "Client": "NODE-01-REAL-TEST",
+          "Connection": "离线",
+          "Decision": "已批准"
+        },
+        {
+          "Client": "NODE-01-REAL-TEST",
+          "Connection": "MQTT 已连接",
+          "Decision": "已批准"
+        }
+      ]
+    }
+  },
+  "offline_replay": {
+    "filter_enabled": {
+      "At": "2026-12-11T08:13:26.848Z",
+      "App": "ZhishaoGateway.exe",
+      "Address": "123.249.30.2",
+      "Port": 443,
+      "Method": "WFP dynamic session"
+    },
+    "filter_removed": {
+      "At": "2026-12-11T08:13:39.967Z",
+      "Removed": true
+    },
+    "blocked_seconds": 13.119,
+    "gateway_during_block": {
+      "At": "2026-12-11T16:13:39.1827025+08:00",
+      "Pending": 12,
+      "Confirmed": 10368,
+      "Rejected": 0,
+      "Upload": "最近上传：无可用出口 · 无可用链路 · 16:13:33",
+      "ApprovedMqtt": true,
+      "HotspotOn": true
+    },
+    "gateway_after_drain": {
+      "At": "2026-12-11T16:13:45.9562448+08:00",
+      "Pending": 0,
+      "Confirmed": 10380,
+      "Rejected": 0,
+      "Upload": "最近上传：WLAN (#15) · HTTP 200 · 16:13:41",
+      "ApprovedMqtt": true,
+      "HotspotOn": true
+    },
+    "gateway_after_snapshot": {
+      "At": "2026-12-11T16:13:52.3967964+08:00",
+      "Pending": 0,
+      "Confirmed": 10381,
+      "Rejected": 0,
+      "Upload": "最近上传：WLAN (#15) · HTTP 200 · 16:13:47",
+      "ApprovedMqtt": true,
+      "HotspotOn": true
+    },
+    "identical_pending_and_cloud_confirmed_records": [
+      {
+        "ordinal": 10369,
+        "edge_received_at": "2026-12-11T08:13:26.8090157Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 941
+        }
+      },
+      {
+        "ordinal": 10370,
+        "edge_received_at": "2026-12-11T08:13:27.7912865Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 942
+        }
+      },
+      {
+        "ordinal": 10371,
+        "edge_received_at": "2026-12-11T08:13:28.801068Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 943
+        }
+      },
+      {
+        "ordinal": 10372,
+        "edge_received_at": "2026-12-11T08:13:29.8147388Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 944
+        }
+      },
+      {
+        "ordinal": 10373,
+        "edge_received_at": "2026-12-11T08:13:31.8359835Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 945
+        }
+      },
+      {
+        "ordinal": 10374,
+        "edge_received_at": "2026-12-11T08:13:32.8533317Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 946
+        }
+      },
+      {
+        "ordinal": 10375,
+        "edge_received_at": "2026-12-11T08:13:34.3308296Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 947
+        }
+      },
+      {
+        "ordinal": 10376,
+        "edge_received_at": "2026-12-11T08:13:35.0208791Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 948
+        }
+      },
+      {
+        "ordinal": 10377,
+        "edge_received_at": "2026-12-11T08:13:36.0311847Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 949
+        }
+      },
+      {
+        "ordinal": 10378,
+        "edge_received_at": "2026-12-11T08:13:37.0417974Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 950
+        }
+      },
+      {
+        "ordinal": 10379,
+        "edge_received_at": "2026-12-11T08:13:38.0527311Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 951
+        }
+      },
+      {
+        "ordinal": 10380,
+        "edge_received_at": "2026-12-11T08:13:39.1023517Z",
+        "payload": {
+          "site_id": "NODE01-STAGE23-TEST",
+          "device_id": "NODE-01-REAL-TEST",
+          "boot_id": 114,
+          "seq": 952
+        }
+      }
+    ]
+  }
+}
