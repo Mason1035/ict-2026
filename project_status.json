@@ -419,11 +419,12 @@
       "buzzer_delta_pct_points": 50,
       "per_probe_dwell": true
     },
+    "pr39_pr41_live_deploy_and_flash_evidence": "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md",
     "honest_boundaries": {
       "model_version": null,
       "formal_dataset_version": null,
       "calibration_version": null,
-      "pr39_pr41_live_deploy_and_flash_pending": true
+      "pr39_pr41_live_deploy_and_flash_pending": false
     }
   }
 }
