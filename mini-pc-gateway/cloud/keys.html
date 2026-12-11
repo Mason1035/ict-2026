@@ -192,7 +192,7 @@
     </div>
     <div class="row header-actions">
       <a class="nav-link" href="/?mode=field"><span class="back-icon" aria-hidden="true">←</span>现场监测</a>
-      <button type="button" id="download" hidden>下载 Windows x64 现场网关 3.0</button>
+      <button type="button" id="download" data-version="3.1.1" hidden>下载 Windows x64 现场网关 3.1.1</button>
     </div>
   </header>
   <p id="message" role="status"></p>
@@ -507,19 +507,25 @@
     }
     $("#download").onclick = () => run(async () => {
       const saved = session;
-      const r = await fetch("/api/v1/edge/downloads/windows-x64", {
+      const version = $("#download").dataset.version;
+      const r = await fetch(`/api/v1/edge/downloads/windows-x64/${encodeURIComponent(version)}`, {
         headers: { Authorization: "Bearer " + saved }, cache: "no-store",
       });
       if (!r.ok) {
         if (r.status === 401 && saved === session) reset();
         throw Error("下载失败，请确认已使用管理员账号登录后重试。");
       }
+      const filename = r.headers.get("Content-Disposition")?.match(/\bfilename="?([^";]+)"?/i)?.[1];
+      if (filename !== `Zhishao-FieldGateway-${version}-Windows-x64.7z` ||
+          r.headers.get("Content-Type") !== "application/x-7z-compressed") {
+        throw Error("下载包版本暂未同步，请稍后重试。");
+      }
       const blob = await r.blob();
       if (saved !== session) return;
       const url = URL.createObjectURL(blob);
       const link = el("a");
       link.href = url;
-      link.download = "zhishao-field-3.0-windows-x64.zip";
+      link.download = filename;
       document.body.append(link);
       link.click();
       link.remove();

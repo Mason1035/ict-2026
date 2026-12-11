@@ -44,6 +44,7 @@ MUTE_WINDOW_SECONDS = 8
 EPISODE = re.compile(r"[0-9a-f]{32}\Z")
 ROLES = ["admin", "member", "ops", "guest"]
 WINDOWS_PACKAGE = Path(__file__).with_name("zhishao-field-3.0-windows-x64.zip")
+WINDOWS_PACKAGE_V311 = Path(__file__).with_name("Zhishao-FieldGateway-3.1.1-Windows-x64.7z")
 
 
 def check(condition, detail="参数无效", code=422):
@@ -321,17 +322,24 @@ def register(app, field, admin, prefix):
             )
         return {"ok": True}
 
-    @app.get(prefix + "/downloads/windows-x64")
-    def download_windows(request: Request):
+    def windows_package(request, path, media_type):
         with field.connection() as db:
             identity(db, request, ["admin"])
-        check(WINDOWS_PACKAGE.is_file(), "现场网关安装包暂不可用", 503)
+        check(path.is_file(), "现场网关安装包暂不可用", 503)
         return FileResponse(
-            WINDOWS_PACKAGE,
-            media_type="application/zip",
-            filename=WINDOWS_PACKAGE.name,
+            path,
+            media_type=media_type,
+            filename=path.name,
             headers={"Cache-Control": "private, no-store"},
         )
+
+    @app.get(prefix + "/downloads/windows-x64")
+    def download_windows(request: Request):
+        return windows_package(request, WINDOWS_PACKAGE, "application/zip")
+
+    @app.get(prefix + "/downloads/windows-x64/3.1.1")
+    def download_windows_v311(request: Request):
+        return windows_package(request, WINDOWS_PACKAGE_V311, "application/x-7z-compressed")
 
     @app.post(prefix + "/pairing-code")
     def pairing_code(request: Request, body: dict):

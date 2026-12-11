@@ -331,6 +331,40 @@ def test_pairing_window_code_and_access(tmp_path, monkeypatch):
         assert "01090545" not in json.dumps(audit)
 
 
+def test_windows_v311_download_requires_admin(tmp_path, monkeypatch):
+    import management
+
+    filename = "Zhishao-FieldGateway-3.1.1-Windows-x64.7z"
+    archive = tmp_path / filename
+    monkeypatch.setattr(management, "WINDOWS_PACKAGE_V311", archive)
+    base = "/api/v1/edge/"
+    url = base + "downloads/windows-x64/3.1.1"
+    with TestClient(make_app(tmp_path / "field.db", "dev-only" * 5, "test-admin")) as c:
+        def login(name, password):
+            response = c.post(base + "login", json={"name": name, "password": password})
+            assert response.status_code == 200
+            return {"Authorization": "Bearer " + response.json()["token"]}
+
+        admin = login("admin", "test-admin")
+        assert c.get(url).status_code == 401
+        assert c.get(url, headers=admin).status_code == 503
+
+        archive.write_bytes(b"test encrypted archive")
+        user = {"name": "operator", "role": "ops", "password": "local-test-password"}
+        assert c.post(base + "users", headers=admin, json=user).status_code == 200
+        assert c.get(url, headers=login(user["name"], user["password"])).status_code == 403
+        assert c.get(url).status_code == 401
+
+        download = c.get(url, headers=admin)
+        assert download.status_code == 200
+        assert download.content == archive.read_bytes()
+        assert download.headers["content-type"] == "application/x-7z-compressed"
+        assert download.headers["content-disposition"] == f'attachment; filename="{filename}"'
+        assert download.headers["cache-control"] == "private, no-store"
+        assert c.post(base + "logout", headers=admin, json={}).status_code == 200
+        assert c.get(url, headers=admin).status_code == 401
+
+
 def test_delete_key_and_download_access(tmp_path, monkeypatch):
     import management
 

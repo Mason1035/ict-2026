@@ -4,7 +4,7 @@
 
 Mac 客户端使用系统互联网共享、SwiftUI 和 macOS 钥匙串，与 Windows 共用 MQTT 接收器、机器码和断网队列。安装、系统热点设置和构建步骤见 [macOS 客户端手册](macos/README.md)。
 
-[点击下载 Windows x64 客户端 3.1.1](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.1.1/Zhishao-FieldGateway-3.1.1-Windows-x64.7z)。浏览器可直接下载。新版支持蜂鸣器告警同步和云端消音。用 7-Zip 打开加密包，输入项目负责人单独提供的解压密码，取出 ZIP 并完整解压，再运行 `安装现场网关.cmd`。网站管理员也可以在[设备与网关管理](https://123.249.30.2/gateway-keys)下载此前的 3.0 ZIP。
+Windows x64 客户端 3.1.1 支持蜂鸣器告警同步和云端消音。GitHub Releases 可直接下载，网站管理员也可登录管理页后点击右上角的 3.1.1 下载按钮。两个入口提供相同的加密 7z。[GitHub 下载](https://github.com/Mason1035/ict-2026/releases/download/windows-gateway-v3.1.1/Zhishao-FieldGateway-3.1.1-Windows-x64.7z) · [设备与网关管理](https://123.249.30.2/gateway-keys) · [SHA‑256 与安装步骤](../README.md#windows-x64-网关下载与校验)
 
 [GitHub Packages](https://github.com/Mason1035/ict-2026/pkgs/nuget/Zhishao.FieldGateway.Windows.x64) 中的 3.0.0 NuGet 包仍可获取旧版。需要 `.nupkg` 时，可在 Windows PowerShell 运行下面的命令，把 `YOUR_GITHUB_USERNAME` 换成自己的 GitHub 用户名。在密码提示中输入自己具有 `read:packages` 权限的 GitHub 经典个人访问令牌。用 7-Zip 打开下载到当前文件夹的 `.nupkg`，取出 `tools/windows-x64.7z`，按上一步解压即可。
 
@@ -49,7 +49,8 @@ python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.priva
 | 方法与路由 | 范围与用途 |
 | --- | --- |
 | GET /gateway-keys | 管理页面。进入「API 密钥」后点击「新增密钥」打开签发表单 |
-| GET /api/v1/edge/downloads/windows-x64 | 管理员下载 3.0 Windows x64 安装包 |
+| GET /api/v1/edge/downloads/windows-x64/3.1.1 | 管理员下载 3.1.1 Windows x64 加密 7z。未登录返回 401，已登录但缺少管理员权限返回 403 |
+| GET /api/v1/edge/downloads/windows-x64 | 管理员下载 3.0 Windows x64 ZIP，保留旧客户端入口 |
 | POST /api/v1/edge/keys/{id}/delete | 管理员永久删除密钥及其授权，保留监测数据和操作日志 |
 | POST /api/v1/edge/pairing-code | 仅管理员。JSON 字段 `hardware` 接受板号或 STA MAC，响应 `hardware` 和八位字符串 `code` |
 | GET、POST /api/v1/edge/keys | 管理员列出或签发，POST JSON 含 gateway、site、name、owner、permissions、expires |
@@ -67,10 +68,9 @@ python3 mini-pc-gateway/tools/field_profile.py /private/path/field-profile.priva
 
 管理员管理全部站点、账号、公开范围和密钥。项目成员可登记和改名，现场运维可查看全部内部监测站和设备。访客只看公开内容。站点默认内部可见，公开后展示通过本站绑定密钥上传的记录，包括设置公开前已绑定的记录。旧版无站点密钥兼容原接口，建议在网页重新签发绑定密钥。软件自检进入隔离库，带 REAL_REPLAY 标记的回放排除在现场视图之外。旧 EDGE_TOKEN 独立实验库仍通过原 status 查询。
 
-网站、网关应用的发布和对应服务重启命令见[部署到华为云](../README.md#部署到华为云)。更新网关下载包时，将下述文件打成 `cloud/zhishao-field-3.0-windows-x64.zip`，文件放在压缩包根目录。首次安装网关服务需要此包，后续缺省沿用服务器版本。安装包由管理员维护。
+发布网关管理页与接口前，由管理员下载并校验 GitHub 发行附件 `Zhishao-FieldGateway-3.1.1-Windows-x64.7z`，以原文件名放在服务器上的 `management.py` 同目录。源码部署和服务重启步骤见[部署到华为云](../README.md#部署到华为云)。
 
-- 两个编译后的 exe、`windows/launchers/` 中的安装 cmd 与两个 ps1。
-- `Windows接线与使用.txt` 和 `THIRD-PARTY-NOTICES.txt`。
+首次使用 `cloud/install.sh` 安装服务时，仍需为旧下载接口提供 `cloud/zhishao-field-3.0-windows-x64.zip`。后续安装可复用服务器上的旧包。
 
 服务 `ict-windows-edge` 只在回环 18083 监听，外部走现有 HTTPS 443。新密钥与独立实测样本保存在 `/var/lib/ict-windows-edge/field_gateways.sqlite3`；旧令牌和原有两份遥测库继续按旧契约工作。数据均为 TEST_ONLY，不触发正式报警。网站导航源文件在桌面网站副本的 `apps/geohazard-demo/src/PlatformDashboard.vue`。
 
