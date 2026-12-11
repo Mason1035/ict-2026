@@ -1,7 +1,7 @@
 {
   "status_schema_version": "zhifang.repository-status.v1",
   "as_of": "2026-12-11",
-  "scope": "Lab preliminary prototype updated 2026-12-11 (v2.2 enclosure, real bench/sandbox photos, module interconnect, sanitized split BOM 1003.95 CNY without flow sensor, 5 Dec sandbox rainfall test runs, multi-sensor E2E + OpenCV offline/platform vision scope, Windows 3.1.1/macOS/multi-device gateway framework, Huawei Cloud HTTPS demo); Atlas retained as verified optional Ascend compute node; dated October verification snapshots preserved separately",
+  "scope": "Lab preliminary prototype updated 2026-12-11 (v2.2 enclosure, real bench/sandbox photos, module interconnect, sanitized split BOM 1017.95 CNY without flow sensor, 5 Dec sandbox rainfall test runs, multi-sensor E2E + OpenCV offline/platform vision scope, Windows 3.1.1/macOS/multi-device gateway framework, Huawei Cloud HTTPS demo); Atlas retained as verified optional Ascend compute node; dated October verification snapshots preserved separately",
   "ssot": "00_TEAM_SHARED_CONTRACT.pdf",
   "report": "PROJECT_STATUS_AND_READINESS.md",
   "project_status": "LAB_PROTOTYPE_ACTIVE",
@@ -385,9 +385,9 @@
     "bom_cost_summary": {
       "path": "docs/reference/04_实验室硬件BOM与实付成本清单.md",
       "node01_unit_cny": 633.40,
-      "sandbox_and_lab_tools_cny": 370.55,
-      "total_verified_cny": 1003.95,
-      "verified_item_count": 34,
+      "sandbox_and_lab_tools_cny": 384.55,
+      "total_verified_cny": 1017.95,
+      "verified_item_count": 35,
       "flow_sensor_used": false
     },
     "multi_device_gateway": {
