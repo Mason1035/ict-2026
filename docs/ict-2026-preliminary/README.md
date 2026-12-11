@@ -18,6 +18,7 @@
   - 存储与可靠性：SanDisk `SK64G` 30 分钟写入 `53.97 MB`、`96` 个 CSV 零错，双 IMU `100.00 / 99.44 Hz`、`WDT=0`；256 KiB Flash Core Dump 黑匣子与 A/B 乒乓 OTA 升级/坏包自动回滚均通过真机闭环；
   - 沙盘回放检验：4 场实测 × 32 组回放（`38,402` 个判定时点）验证土壤 + 双 IMU 联合规则在无雨对照下零误报，降雨场次准确触发声光分级；
   - 现场消音闭环：2026-12-11 已通过 NODE-01 实板、Windows 3.1.1 网关和华为云联合验收。浏览器收到主板消音回执后约 `0.8 ms` 移除红灯特效。[实板验收记录](../test_records/NODE-01/2026-12-11-field-cloud-mute/README.md)
+  - 首次配对与断网补传：2026-12-11 已通过空白库 8 位机器码首次配对（首包 `boot_id=114, seq=360` 入云）与断网缓存跨重启补传验收（断网缓存 12 条、恢复后 `seq=941–952` 逐条确认入云，待传与隔离均为 `0`）。[首次配对与断网补传验收](../test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md)
   - 工程范围与诚实边界：详见 [ADR-0002](../decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md)（实验室直连未装配外置电容/二极管/保险丝，取消 `GPIO21` 物理按键改用云端消音，正式 `model_version` / `calibration_version` 仍为 `null`）。
 
 ---
