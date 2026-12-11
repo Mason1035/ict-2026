@@ -7,95 +7,169 @@
     http-equiv="Content-Security-Policy"
     content="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'self'"
   /><title>设备与网关管理 · 智哨防灾</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <style>
     :root {
-      --ink: #172f32;
-      --muted: #526768;
-      --line: #ccd8d6;
-      --accent: #00695c;
-      --paper: #fff;
-      --wash: #f1f5f3;
-      --danger: #9c322e;
+      --ink: #173748;
+      --muted: #526779;
+      --line: #d4e0e5;
+      --control: #bed1dd;
+      --accent: #00695f;
+      --accent-hover: #00564e;
+      --wash: #eef1f5;
+      --surface: #fff;
+      --surface-subtle: #f4f7fa;
+      --teal-soft: #e7f2ef;
+      --danger: #a02b31;
+      --display: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
       color-scheme: light;
-      font: 16px/1.55 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font: 14px/1.5 "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
       color: var(--ink);
-      background: var(--wash);
+      background-color: var(--wash);
+      background-image:
+        linear-gradient(to right, #183a5e0e 1px, transparent 1px),
+        linear-gradient(to bottom, #183a5e0e 1px, transparent 1px);
+      background-size: 32px 32px;
       accent-color: var(--accent);
     }
     * { box-sizing: border-box; }
-    body { max-width: 1328px; margin: auto; padding: 0 clamp(16px, 4vw, 56px) 50px; }
-    header, nav, .row, .section-head, .dialog-actions, form { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-    header { min-height: 70px; justify-content: space-between; border-bottom: 1px solid var(--line); padding: 10px 0; }
-    h1 { font-size: clamp(30px, 4vw, 46px); line-height: 1.18; letter-spacing: -.04em; margin: 32px 0 22px; }
-    h2 { font-size: 21px; letter-spacing: -.025em; margin: 0 0 16px; }
-    a { color: var(--accent); text-underline-offset: 4px; }
-    header a { font-weight: 650; }
-    .row { gap: 10px; }
-    #who { margin-right: 6px; }
-    nav { gap: 4px; border-bottom: 1px solid var(--line); margin: 18px 0 22px; }
-    nav button { border: 0; border-radius: 0; background: transparent; border-bottom: 3px solid transparent; color: var(--muted); }
-    nav button[aria-current="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
-    section, article, dialog { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 2.5vw, 30px); }
-    article + article { margin-top: 16px; }
-    #login { max-width: 540px; }
+    body { max-width: 1240px; margin: auto; padding: clamp(14px, 3vw, 38px) clamp(14px, 3vw, 38px) 48px; }
+    header, nav, .row, .section-head, .dialog-actions, form {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .site-header { justify-content: space-between; gap: 12px 24px; min-height: 50px; margin-bottom: 16px; }
+    .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand img { width: 38px; height: 38px; flex: none; }
+    h1 { font: 600 clamp(18px, 4.6vw, 23px)/1.25 var(--display); margin: 0; color: #111c2b; }
+    h2 { font-size: 18px; line-height: 1.35; margin: 0 0 12px; }
+    a { color: var(--accent); text-underline-offset: 3px; }
+    .header-actions, .row { gap: 8px; }
+    .header-actions { justify-content: flex-end; }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 5px 11px 5px 6px;
+      border: 1px solid var(--control);
+      border-radius: 9px;
+      background: var(--surface);
+      box-shadow: 0 1px 2px #17374812;
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-link:hover { border-color: #7ea99f; background: #f5faf9; color: var(--accent); }
+    .back-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; background: var(--teal-soft); color: var(--accent); font-size: 17px; }
+    .management-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    #who { overflow-wrap: anywhere; font-weight: 650; }
+    #logout { color: var(--muted); }
+    nav { gap: 5px; margin: 12px 0; }
+    nav:empty { display: none; }
+    nav button { border-color: transparent; background: transparent; color: var(--muted); }
+    nav button[aria-current="true"] { color: var(--accent); border-color: #9dbfb6; background: var(--teal-soft); font-weight: 700; }
+    nav button[aria-current="true"]:hover:enabled { background: #dceee8; }
+    section, article, dialog {
+      min-width: 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: clamp(15px, 2.5vw, 22px);
+    }
+    #fleet { display: grid; gap: 12px; }
+    #buzzerAlerts { margin-bottom: 12px; }
+    #login { width: min(100%, 436px); margin: clamp(24px, 7vw, 76px) auto; }
     #signin { display: grid; gap: 14px; }
-    #signin button { justify-self: start; }
-    dialog { color: var(--ink); width: min(520px, calc(100% - 32px)); max-height: 90dvh; overflow: auto; margin: auto; box-shadow: 0 20px 70px #173a3228; }
-    dialog::backdrop { background: #122b2b85; }
+    #signin button { justify-self: stretch; }
+    dialog { color: var(--ink); width: min(520px, calc(100% - 28px)); max-height: 90dvh; overflow: auto; margin: auto; box-shadow: 0 20px 58px #142a4735; }
+    dialog::backdrop { background: #16294275; }
     dialog p, small, th, dt { color: var(--muted); }
     dialog h2, .section-head h2 { margin: 0; }
-    dialog p { margin: 8px 0 18px; }
-    input, select, button, textarea { font: inherit; color: inherit; background: var(--paper); border: 1px solid #a7bab5; border-radius: 7px; max-width: 100%; min-width: 0; }
-    input:not([type=checkbox]), select, button, textarea { padding: 8px 12px; min-height: 43px; }
-    button { cursor: pointer; font-weight: 550; }
-    button:hover:enabled { background: #e7efec; }
-    button:active:enabled { transform: translateY(1px); }
+    dialog p { margin: 8px 0 16px; }
+    dialog textarea + .row { margin-top: 10px; }
+    input, select, button, textarea { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--control); border-radius: 7px; max-width: 100%; min-width: 0; }
+    input:not([type=checkbox]), select, button, textarea { padding: 7px 11px; min-height: 40px; }
+    button { cursor: pointer; font-weight: 600; }
+    button:hover:enabled { border-color: #7ea99f; background: #f1f7f5; }
     button:disabled { opacity: .55; cursor: default; }
     button.primary { background: var(--accent); color: white; border-color: var(--accent); }
-    button.primary:hover:enabled { background: #05574d; }
+    button.primary:hover:enabled { background: var(--accent-hover); border-color: var(--accent-hover); }
     button.destructive { background: var(--danger); border-color: var(--danger); color: #fff; }
-    button.destructive:hover:enabled { background: #812621; }
-    :focus-visible { outline: 3px solid #277e76; outline-offset: 3px; }
+    button.destructive:hover:enabled { background: #86232a; border-color: #86232a; }
+    :focus-visible { outline: 2px solid #007367; outline-offset: 3px; }
     label { display: grid; gap: 5px; min-width: 0; }
     form { align-items: end; }
     textarea { width: 100%; }
-    .scroll { overflow: auto; margin-top: 16px; }
-    table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; }
-    td, th { padding: 12px; border-bottom: 1px solid #dde6e2; }
-    th { background: #f5f8f6; font-size: 14px; }
-    td button + button { margin-left: 5px; }
+    .scroll { overflow-x: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; }
+    .scroll > p { margin: 0; padding: 10px; color: var(--muted); }
+    table { border-collapse: collapse; width: 100%; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    :is(td, th) { padding: 9px 12px; border-bottom: 1px solid #e1e8ec; }
+    th { background: var(--surface-subtle); font-size: 13px; font-weight: 650; }
+    tr:last-child td { border-bottom: 0; }
+    td button { min-height: 34px; padding: 4px 9px; }
+    td button + button { margin-left: 6px; }
     .section-head, .dialog-actions { justify-content: space-between; }
-    .section-head small { font-size: 15px; font-weight: 500; margin-left: 5px; }
+    .section-head small { font-size: 13px; font-weight: 500; margin-left: 5px; }
     .dialog-actions { justify-content: flex-end; }
+    #buzzerStatus { color: var(--muted); margin: 9px 0 4px; }
+    #buzzerStatus[data-alarming="true"] { color: var(--danger); font-weight: 650; }
+    #buzzerActive td button { color: var(--accent); }
+    #lastBuzzerEvent { color: var(--muted); margin: 4px 0 0; }
+    #lastBuzzerEvent:empty { display: none; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; width: fit-content; color: var(--accent); font-weight: 600; }
+    .fleet-head { margin-bottom: 6px; }
+    .fleet-head h2 { margin: 0; }
+    .fleet-site { color: var(--muted); }
+    .fleet-meta { display: block; font-variant-numeric: tabular-nums; }
+    .fleet-counts { margin-bottom: 0; font-variant-numeric: tabular-nums; }
+    .status-pill, .key-state { display: inline-flex; align-items: center; border: 1px solid #d4dfe8; border-radius: 5px; background: #f0f4f7; color: #43596b; padding: 2px 7px; font-size: 12px; font-weight: 650; white-space: nowrap; }
+    .status-pill.good, .key-state.live { border-color: #b2d3c8; color: #075649; background: var(--teal-soft); }
+    .status-pill.warning { border-color: #e2c58f; background: #fff5e2; color: #774d14; }
+    .status-pill.critical { border-color: #e9b6b8; background: #fff0f0; color: var(--danger); }
     #issue { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
     #issue label:first-child, #issue .checks, #issue .dialog-actions, #issue .form-error { grid-column: 1 / -1; }
     .checks { display: flex; flex-wrap: wrap; gap: 12px; border: 0; border-top: 1px solid var(--line); padding: 5px 0; margin: 0; }
     .checks legend { padding: 0 8px 0 0; }
     .checks label { display: inline-flex; align-items: center; gap: 4px; }
-    .key-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1.6fr) minmax(0,1fr) auto; gap: 9px 20px; align-items: start; padding: 18px 0; border-top: 1px solid var(--line); }
-    #tokens { margin-top: 18px; }
+    .key-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,1.6fr) minmax(0,1fr) auto; gap: 10px 16px; align-items: start; padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+    #tokens { display: grid; gap: 10px; margin-top: 16px; }
     .key-row strong, .key-row small { display: block; overflow-wrap: anywhere; }
-    .key-row small { margin-top: 3px; font-size: 14px; }
-    .key-row code { font: 14px/1.5 ui-monospace, monospace; }
-    .key-state { border-radius: 5px; background: #edf1ef; color: #425755; font-size: 14px; font-weight: 600; padding: 2px 8px; }
-    .key-state.live { color: #075649; background: #deefe8; }
+    .key-row small { margin-top: 3px; font-size: 13px; }
+    .key-row code { font: 13px/1.5 "JetBrains Mono", Consolas, ui-monospace, monospace; }
     .key-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 10px; }
-    .key-actions button { font-size: 14px; background: transparent; border-color: transparent; min-height: 32px; padding: 3px 8px; color: var(--accent); }
+    .key-actions button { font-size: 13px; background: var(--surface-subtle); border-color: var(--line); min-height: 32px; padding: 3px 8px; color: var(--accent); }
     .key-actions .delete-key { color: var(--danger); }
-    #message, .form-error, #pairingFeedback { overflow-wrap: anywhere; color: #89401e; }
+    #message, .form-error, #pairingFeedback { overflow-wrap: anywhere; color: #824b17; }
+    #message { background: #fff4df; border: 1px solid #ead2a4; border-radius: 8px; padding: 10px 12px; }
     #message:empty, .form-error:empty { display: none; }
     .form-error { margin: 0; }
     article, #deleteTarget { overflow-wrap: anywhere; }
     #deleteTarget { font-weight: 650; color: var(--ink); }
     #pairingWindow input, #pairingWindow form label { width: 100%; }
     #pairingWindow output { display: block; font: 600 32px/1.4 ui-monospace, monospace; letter-spacing: .12em; color: var(--accent); }
-    #pairingResult { margin-top: 16px; }
+    #pairingResult { margin-top: 16px; padding: 12px; background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 8px; }
     [hidden] { display: none !important; }
     @media (max-width: 700px) {
-      header { gap: 6px; }
-      h1 { margin: 24px 0 16px; }
-      nav { gap: 0; }
-      nav button { padding: 8px; }
+      .site-header { align-items: flex-start; }
+      .header-actions { justify-content: flex-start; }
+      .brand { gap: 10px; }
+      nav { gap: 4px; }
+      nav button { padding-inline: 8px; }
       .key-row { grid-template-columns: 1fr auto; gap: 10px; }
       .key-row > .key-status { grid-column: 2; grid-row: 1; }
       .key-row > div:not(.key-status) { grid-column: 1 / -1; }
@@ -104,19 +178,23 @@
       form label { width: 100%; }
       .checks label { width: auto; }
       #issue { grid-template-columns: 1fr; }
-      #signin button { justify-self: stretch; }
     }
     @media (prefers-reduced-motion: no-preference) {
-      button, a { transition: background-color .15s, transform .15s; }
+      button, .nav-link { transition: background-color .15s, border-color .15s, color .15s; }
       dialog[open] { animation: appear .15s ease-out; }
       @keyframes appear { from { opacity: .5; transform: translateY(4px); } }
     }
   </style>
-  <header>
-    <a href="/">← 智哨防灾监测大屏</a>
-    <button type="button" id="download" hidden>下载 Windows x64 现场网关 3.0</button>
+  <header class="site-header">
+    <div class="brand">
+      <img src="/favicon.svg" alt="" width="38" height="38" />
+      <h1>智哨防灾 · 设备与网关管理</h1>
+    </div>
+    <div class="row header-actions">
+      <a class="nav-link" href="/?mode=field"><span class="back-icon" aria-hidden="true">←</span>现场监测</a>
+      <button type="button" id="download" hidden>下载 Windows x64 现场网关 3.0</button>
+    </div>
   </header>
-  <h1>设备与网关管理</h1>
   <p id="message" role="status"></p>
   <section id="login">
     <h2>登录管理平台</h2>
@@ -137,9 +215,11 @@
     </form>
   </section>
   <main hidden>
-    <div class="row">
-      <strong id="who"></strong><a href="/?mode=field">查看现场数据</a
-      ><button id="openPairing" hidden>计算机器码</button><button id="logout">退出登录</button>
+    <div class="management-bar">
+      <strong id="who"></strong>
+      <div class="row">
+        <button id="openPairing" hidden>计算机器码</button><button id="logout">退出登录</button>
+      </div>
     </div>
     <nav aria-label="管理功能"></nav>
     <section id="buzzerAlerts" aria-labelledby="buzzerTitle" hidden>
@@ -318,6 +398,11 @@
       n.textContent = text ?? "";
       return n;
     }
+    function statusPill(text, tone = "") {
+      const label = el("span", text);
+      label.className = tone ? `status-pill ${tone}` : "status-pill";
+      return label;
+    }
     function button(title, fn) {
       const b = el("button", title);
       b.onclick = () => run(fn, b);
@@ -346,6 +431,7 @@
       delete $("#buzzerActive").dataset.signature;
       $("#buzzerHistory").replaceChildren();
       $("#buzzerStatus").textContent = "";
+      delete $("#buzzerStatus").dataset.alarming;
       $("#lastBuzzerEvent").textContent = "";
       buzzerEventId = null;
       $("#keyWindow").close();
@@ -598,16 +684,18 @@
         const active = data.items.filter(a => a.state === "A");
         const message = active.length ? `${active.length} 台设备有待处理的蜂鸣器告警` : "当前没有待处理的蜂鸣器告警";
         if ($("#buzzerStatus").textContent !== message) $("#buzzerStatus").textContent = message;
+        $("#buzzerStatus").dataset.alarming = String(active.length > 0);
         const titles = {
           sounding: "蜂鸣器已触发", pending: "等待主板确认",
           muted: "主板已消音，告警仍有效", timeout: "消音未确认，可重试",
           offline: "设备离线，蜂鸣器状态待确认",
         };
+        const tones = { sounding: "critical", pending: "warning", timeout: "warning", muted: "good" };
         const signature = JSON.stringify(data.items);
         if ($("#buzzerActive").dataset.signature !== signature) {
           $("#buzzerActive").dataset.signature = signature;
           table($("#buzzerActive"), ["站点 / 网关", "设备", "主板状态", "操作"], data.items.map(a => [
-            `${a.site} / ${a.gateway}`, a.device, titles[a.status] || "状态未知",
+            `${a.site} / ${a.gateway}`, a.device, statusPill(titles[a.status] || "状态未知", tones[a.status]),
             ["sounding", "timeout"].includes(a.status) ? button("消音", async () => {
               await api(`field-alarms/${encodeURIComponent(a.gateway)}/${encodeURIComponent(a.device)}/mute`, { episode: a.episode });
               await refreshBuzzerAlerts();
@@ -635,6 +723,7 @@
       } catch (error) {
         if (saved === session) {
           $("#buzzerStatus").textContent = `告警状态暂时不可用 · ${error.message}`;
+          delete $("#buzzerStatus").dataset.alarming;
           $("#buzzerActive").replaceChildren();
           delete $("#buzzerActive").dataset.signature;
         }
@@ -655,21 +744,19 @@
       for (const g of list) {
         const r = g.report,
           a = el("article");
+        const head = el("div");
+        head.className = "section-head fleet-head";
+        const identity = el("div");
+        const site = el("span", g.site || "旧版未绑定");
+        site.className = "fleet-site";
+        identity.append(el("h2", g.gateway), site);
+        head.append(identity, statusPill(g.online ? "在线" : g.beat ? "心跳超时" : "等待心跳", g.online ? "good" : "warning"));
+        const meta = el("small", `最后心跳 ${date(g.beat)}　客户端 ${r.Version || "—"}　最后入库 ${date(g.last)}`);
+        meta.className = "fleet-meta";
+        const counts = el("p", `累计 ${g.total} 条　近一分钟 ${g.rate} 条　待传 ${r.Pending ?? "—"}　已确认 ${r.Uploaded ?? "—"}　隔离 ${r.Rejected ?? "—"}`);
+        counts.className = "fleet-counts";
+        a.append(head, meta, counts);
         box.append(a);
-        a.append(
-          el(
-            "h2",
-            `${g.gateway} · ${g.online ? "在线" : g.beat ? "心跳超时" : "等待心跳"} · ${g.site || "旧版未绑定"}`,
-          ),
-          el(
-            "small",
-            `最后心跳 ${date(g.beat)}　客户端 ${r.Version || "—"}　最后入库 ${date(g.last)}`,
-          ),
-          el(
-            "p",
-            `累计 ${g.total} 条　近一分钟 ${g.rate} 条　待传 ${r.Pending ?? "—"}　已确认 ${r.Uploaded ?? "—"}　隔离 ${r.Rejected ?? "—"}`,
-          ),
-        );
         if (r.Batch) {
           const p = el("progress");
           p.max = r.Batch;
@@ -683,10 +770,9 @@
           ["ESP32 / MQTT ID", "连接", "审批", "上次接入"],
           (r.Devices || []).map((x) => [
             x.Client,
-            !g.online ? "未知" : x.Online ? "在线" : "离线",
-            { pending: "待确认", approved: "允许", blocked: "拒绝" }[
-              x.Decision
-            ],
+            statusPill(!g.online ? "未知" : x.Online ? "在线" : "离线", g.online && x.Online ? "good" : ""),
+            statusPill({ pending: "待确认", approved: "允许", blocked: "拒绝" }[x.Decision] || "—",
+              { pending: "warning", approved: "good", blocked: "critical" }[x.Decision]),
             date(x.Seen),
           ]),
         );

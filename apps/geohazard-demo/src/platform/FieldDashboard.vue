@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { ChevronRight, Network } from "lucide-vue-next";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import BrandMark from "../components/BrandMark.vue";
+import FieldBuzzerAlert from "./FieldBuzzerAlert.vue";
 type Stream = {
   site: string;
   name: string;
@@ -118,7 +120,11 @@ onUnmounted(() => {
     <header>
       <BrandMark :size="38" />
       <h1>智哨防灾 · 现场监测</h1>
-      <a href="/gateway-keys">设备与网关管理</a>
+      <a class="management-link" href="/gateway-keys">
+        <span class="management-icon"><Network :size="17" aria-hidden="true" /></span>
+        <span>设备与网关管理</span>
+        <ChevronRight class="management-chevron" :size="15" aria-hidden="true" />
+      </a>
     </header>
     <section class="filters">
       <label
@@ -146,6 +152,7 @@ onUnmounted(() => {
         </select></label
       >
     </section>
+    <FieldBuzzerAlert :site="site" :gateway="gateway" :device="device" />
     <p>REAL / TEST_ONLY · 每 10 秒刷新 · 现场实验数据仅供核查</p>
     <section v-if="error" role="alert">{{ error }}</section>
     <section v-else-if="!latest" role="status">
@@ -239,9 +246,60 @@ header,
 h1 {
   font-size: 23px;
 }
-a {
+.management-link {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
   margin-left: auto;
+  min-height: 44px;
+  padding: 5px 11px 5px 6px;
+  border: 1px solid #bed1dd;
+  border-radius: 9px;
+  background: #fff;
+  color: #173748;
+  box-shadow: 0 1px 2px #17374812;
+  text-decoration: none;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.management-link:hover {
+  border-color: #7ea99f;
+  background: #f5faf9;
   color: #00695f;
+}
+.management-link:focus-visible {
+  outline: 2px solid #007367;
+  outline-offset: 3px;
+}
+.management-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #e7f2ef;
+  color: #00695f;
+}
+.management-chevron {
+  color: #557484;
+}
+@media (max-width: 560px) {
+  header {
+    gap: 8px 12px;
+  }
+  header h1 {
+    flex: 1;
+    font-size: clamp(18px, 5vw, 23px);
+  }
+  .management-link {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .management-link {
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
 }
 section {
   background: white;
