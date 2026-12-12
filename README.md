@@ -188,7 +188,7 @@ npm run build
 | 修改监测页面、沙盘或平台 API | [前端](apps/geohazard-demo/README.md) · [独立演示候选](apps/geohazard-demo-dark/README.md) · [后端](platform_backend/README.md) |
 | 核对遥测身份、数据协议与接收边界 | [遥测 v2 说明](docs/protocols/telemetry_v2_edge_intake.md) · [边缘接入](edge_intake/README.md) |
 | 研究特征、模拟数据或训练模型 | [算法参考实现](algorithm/B_revised/README.md) · [物理模拟](physics_sim/README.md) · [训练框架](ai_training/README.md) |
-| 查阅约定、决策、初赛资料或实验依据 | [华为 ICT 初赛资料索引](docs/ict-2026-preliminary/README.md) · [沙盘实验总索引](docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md) · [初赛偏离说明 ADR-0002](docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md) · [多设备网关 ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [实验室硬件 BOM 与实付成本清单](docs/reference/04_实验室硬件BOM与实付成本清单.md) · [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
+| 查阅约定、决策、初赛资料或实验依据 | [华为 ICT 初赛资料索引](docs/ict-2026-preliminary/README.md) · [沙盘实验总索引](docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md) · [初赛偏离说明 ADR-0002](docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md) · [多设备网关 ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [V2 野外演进 ADR-0003](docs/decisions/ADR-0003-v2-distributed-field-architecture.md) · [实验室硬件 BOM 与实付成本清单](docs/reference/04_实验室硬件BOM与实付成本清单.md) · [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
 
 硬件、固件、网关、前端与模型分别管理版本。跨模块接口和职责以团队共享契约为准，具体实验结论以对应日期的测试记录为准。
 

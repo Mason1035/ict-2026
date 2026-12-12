@@ -3,7 +3,7 @@
 - **状态**：已生效（适用于 2026-12-11 华为 ICT 创新赛初赛实验室原型阶段，不篡改 `00_TEAM_SHARED_CONTRACT.pdf` 原始归档文件）
 - **日期**：2026-12-11
 - **最高事实源**：[00_TEAM_SHARED_CONTRACT.pdf](../../00_TEAM_SHARED_CONTRACT.pdf)（文档基线 1.0，2026-09-24）
-- **关联文档**：[ADR-0001 多设备现场网关架构](./ADR-0001-multi-device-gateway-architecture.md) · [NODE-01 模块接线与电气边界](../wiring/NODE-01/README.md) · [初赛资料索引](../ict-2026-preliminary/README.md)
+- **关联文档**：[ADR-0001 多设备现场网关架构](./ADR-0001-multi-device-gateway-architecture.md) · [ADR-0003 V2 野外分布式演进架构](./ADR-0003-v2-distributed-field-architecture.md) · [NODE-01 模块接线与电气边界](../wiring/NODE-01/README.md) · [初赛资料索引](../ict-2026-preliminary/README.md)
 
 ---
 

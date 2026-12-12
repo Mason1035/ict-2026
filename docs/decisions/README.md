@@ -19,3 +19,9 @@ ADR 最小结构：
 - 证据 / 关联
 
 涉及 FROZEN 内容时，ADR 不能代替团队评审和 `00_TEAM_SHARED_CONTRACT` 更新。
+
+## 已归档决策索引
+
+- [ADR-0001：多设备现场网关架构](./ADR-0001-multi-device-gateway-architecture.md)
+- [ADR-0002：华为 ICT 创新赛初赛实验室阶段范围与基线 1.0 偏离说明](./ADR-0002-lab-preliminary-scope-and-contract-deviations.md)
+- [ADR-0003：V2 野外分布式边坡监测演进架构（二期规划）](./ADR-0003-v2-distributed-field-architecture.md)
