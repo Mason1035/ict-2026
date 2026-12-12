@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { Mountain, LayoutDashboard, Radio, Camera, Bell, Database, Settings2, CircleHelp, Clock3, MapPin, ImageOff, RefreshCw, Box, Pause, Play, SkipForward, RotateCcw, ShieldCheck, TriangleAlert, X, Check, Cable, ExternalLink, Activity, Layers } from "lucide-vue-next";
+import { Mountain, Cloud, LayoutDashboard, Radio, Camera, Bell, Database, Settings2, CircleHelp, Clock3, MapPin, ImageOff, RefreshCw, Box, Pause, Play, SkipForward, RotateCcw, ShieldCheck, TriangleAlert, X, Check, Cable, ExternalLink, Activity, Layers } from "lucide-vue-next";
+import { showcaseCatalog } from "./platform/showcase";
 import BrandMark from "./components/BrandMark.vue";
 import TerrainScene from "./components/TerrainScene.vue";
 import AuthMedia from "./platform/AuthMedia.vue";
@@ -54,6 +55,7 @@ const nav = [
   { id: "alarms", label: "告警与事件", icon: Bell },
   { id: "history", label: "历史数据", icon: Database },
   { id: "connectors", label: "配置与接入", icon: Cable },
+  { id: "cloud", label: "云服务", icon: Cloud },
   { id: "tinyquake", label: "TinyQuake 实验", icon: Activity },
 ];
 const views = [
@@ -147,12 +149,6 @@ const alarmCount = computed(() =>
   testAlarmView.value && dashboard.value ? alarms.value.length : dashboard.value?.stats.alarm_count,
 );
 const scenarios = [{ id: "A", label: "稳定监测" }, { id: "B", label: "持续暴雨" }, { id: "C", label: "位移异常" }, { id: "D", label: "极端灾害" }];
-const showcaseCatalog = [
-  { scenario: "A", deviceId: "MOCK-SLOPE-01", code: "STAGE A", label: "稳定基线站", band: "指数 17–21", note: "低含水率 · 坡体稳定基准", tone: "var(--risk-low)" },
-  { scenario: "B", deviceId: "MOCK-SLOPE-02", code: "STAGE B", label: "持续暴雨入渗", band: "指数 44–52", note: "强降水冲刷 · 坡脚滞后渗流", tone: "var(--risk-moderate)" },
-  { scenario: "C", deviceId: "MOCK-SLOPE-03", code: "STAGE C", label: "位移加速预警", band: "指数 70–77", note: "土体饱和 · 倾角裂缝陡增", tone: "var(--risk-high)" },
-  { scenario: "D", deviceId: "MOCK-SLOPE-04", code: "STAGE D", label: "极端滑坡演练", band: "指数 89–94", note: "多模态临界 · 三维滑移响应", tone: "var(--risk-critical)" },
-] as const;
 const showcaseStations = computed(() =>
   showcaseCatalog
     .map((meta) => {
@@ -191,6 +187,7 @@ function applySettings() {
   catch (cause) { settingsError.value = errorMessage(cause); }
 }
 function navigate(id: string) {
+  if (id === "cloud") { window.location.assign("/assets/zhishao-cloud/index.html"); return; }
   if (id === "local") { emit("localDemo"); return; }
   if (id === "research") { emit("research"); return; }
   if (id === "real-test") { emit("realTest"); return; }

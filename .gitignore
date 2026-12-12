@@ -29,3 +29,12 @@ __pycache__/
 
 # Private fixed radio/MQTT build profile
 field-profile.private.json
+
+# Local Terraform state/plan files include database credentials.
+/deploy/huaweicloud/terraform/.terraform/
+/deploy/huaweicloud/terraform/*.tfstate*
+/deploy/huaweicloud/terraform/*.tfplan
+/deploy/huaweicloud/terraform/*.tfvars*
+/deploy/huaweicloud/terraform/crash*.log
+/deploy/huaweicloud/*.env
+/.codeartsdoer/skills/ProjectSkillStatus.txt

@@ -1,6 +1,15 @@
 {
   "status_schema_version": "zhifang.repository-status.v1",
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-12",
+  "huaweicloud_showcase": {
+    "guide": "deploy/huaweicloud/README.md",
+    "scope": "MOCK / TEST_ONLY only",
+    "local_validation": ["terraform_mock", "postgresql_redis", "frontend", "simulated_release_rollback"],
+    "codearts_agent_run": "pending",
+    "rds_dcs_provisioning": "pending",
+    "ecs_candidate": "pending",
+    "cloud_showcase_release": "pending"
+  },
   "scope": "Lab preliminary prototype updated 2026-12-11 (v2.2 enclosure, real bench/sandbox photos, module interconnect, sanitized split BOM 1017.95 CNY without flow sensor, 5 Dec sandbox rainfall test runs, multi-sensor E2E + OpenCV offline/platform vision scope, Windows 3.1.1/macOS/multi-device gateway framework, Huawei Cloud HTTPS demo); Atlas retained as verified optional Ascend compute node; dated October verification snapshots preserved separately",
   "ssot": "00_TEAM_SHARED_CONTRACT.pdf",
   "report": "PROJECT_STATUS_AND_READINESS.md",

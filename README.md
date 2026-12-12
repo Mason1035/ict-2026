@@ -127,6 +127,24 @@ cd ict-2026
 
 ## 部署到华为云
 
+### 用码道开通 RDS 与 DCS，保留现网首页
+
+在华为云码道打开仓库根目录，选择项目技能 [zhishao-cloud-services](.codeartsdoer/skills/zhishao-cloud-services/SKILL.md) 预览已有 ECS 同子网的 PostgreSQL 和 Redis 开通计划，再用 [zhishao-cloud-deploy](.codeartsdoer/skills/zhishao-cloud-deploy/SKILL.md) 验证应用候选版。付费开通、切换线上版本各自需要明确确认。
+
+在已配置 SSH 的 Mac 上先检查网站，无需购买云服务。
+
+```bash
+python3 scripts/huawei_cloud.py check --web-only
+```
+
+[Mac mini 操作指南与码道提示词](deploy/huaweicloud/README.md) · [四站云服务页本机联调截图](docs/readme-media/cloud-showcase.png)
+
+云服务页只归档四个内置演示站的摘要，原始遥测和现场数据仍由现有平台保存。当前分支已完成本地数据库联调，华为云开通与发布需在授权环境验收。
+
+### 原有完整发布流程
+
+下面的无参数命令会切换整个站点并安装网关。仅验证云服务候选版时请使用上面的命令。
+
 已有 `zhishao-fangzai` SSH 配置的项目管理员，可从仓库根目录检查候选版并发布网站。
 
 ```bash

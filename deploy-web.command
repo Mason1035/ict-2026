@@ -2,14 +2,27 @@
 set -euo pipefail
 
 export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+umask 022  # systemd DynamicUser must be able to read the unpacked public assets
 root=$(cd -- "$(dirname -- "$0")" && pwd -P)
-server=zhishao-fangzai
+server=${ICT_SSH_TARGET:-zhishao-fangzai}
+[[ "$server" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.@-]*$ ]] || { echo "SSH 目标格式不正确。" >&2; exit 2; }
 site=https://123.249.30.2
 mode=${1:---publish}
-if [[ $# -gt 1 || ( "$mode" != --publish && "$mode" != --check ) ]]; then
-    printf '用法：%s [--check]\n' "$0" >&2
-    exit 2
-fi
+[[ $# -le 1 ]] || exit 2
+ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8)
+case "$mode" in
+    --check|--publish|--check-page) ;;
+    --check-cloud|--publish-cloud)
+        cloud_file=${ICT_CLOUD_FILE:?请使用 scripts/huawei_cloud.py}
+        unset ICT_CLOUD_FILE
+        [[ -s "$cloud_file" && "${ICT_CLOUD_ECS_IP:-}" =~ ^[0-9.]+$ ]] || exit 2
+        # Refuse a mismatched SSH alias before transmitting application credentials.
+        /usr/bin/ssh -T "${ssh_options[@]}" "$server" \
+            "ip -o -4 addr show | awk '{print \$4}' | cut -d/ -f1 | grep -Fxq '$ICT_CLOUD_ECS_IP'" \
+            || { echo 'SSH 目标与开通时的 ECS 内网地址不符，或 SSH 不可用。' >&2; exit 1; }
+        ;;
+    *) printf '用法：%s [--check | --publish]。云服务请使用 scripts/huawei_cloud.py。\n' "$0" >&2; exit 2 ;;
+esac
 
 for command in node npm; do
     command -v "$command" >/dev/null || { printf '找不到 %s\n' "$command" >&2; exit 1; }
@@ -30,7 +43,7 @@ source_paths=(
     mini-pc-gateway/cloud
 )
 
-printf '正在构建桌面源码…\n'
+printf '正在构建当前工作副本…\n'
 /usr/bin/tar --no-xattrs --no-acls \
     --exclude=node_modules --exclude=dist --exclude=__pycache__ --exclude=.DS_Store \
     --exclude=.git --exclude=.env --exclude='.env.*' --exclude='*.egg-info' \
@@ -39,7 +52,11 @@ printf '正在构建桌面源码…\n'
 (
     cd "$source_dir/apps/geohazard-demo"
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
-    npm run build
+    if [[ "$mode" == *-cloud || "$mode" == --check-page ]]; then
+        npm run build:cloud
+    else
+        npm run build
+    fi
 )
 
 if [[ -f "$root/SOURCE_COMMIT" ]]; then
@@ -47,28 +64,36 @@ if [[ -f "$root/SOURCE_COMMIT" ]]; then
 else
     git -C "$root" rev-parse HEAD > "$source_dir/SOURCE_BASE_COMMIT"
 fi
-/usr/bin/tar --no-xattrs --no-acls -C "$source_dir" -czf "$build/web.tar.gz" \
-    algorithm/B_revised apps/geohazard-demo/{public,dist} edge_intake \
-    platform_backend/{config,pyproject.toml,src} mini-pc-gateway/cloud SOURCE_BASE_COMMIT
+content=(algorithm/B_revised edge_intake platform_backend/{config,pyproject.toml,src} SOURCE_BASE_COMMIT)
+if [[ "$mode" == *-cloud || "$mode" == --check-page ]]; then
+    content+=(apps/geohazard-demo/dist/assets/zhishao-cloud)
+else
+    content+=(apps/geohazard-demo/{public,dist} mini-pc-gateway/cloud)
+fi
+/usr/bin/tar --no-xattrs --no-acls -C "$source_dir" -czf "$build/web.tar.gz" "${content[@]}"
 (cd "$build" && /usr/bin/shasum -a 256 web.tar.gz > SHA256SUMS)
 
-ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8)
 printf '正在上传到华为云…\n'
 remote_stage=$(/usr/bin/ssh -T "${ssh_options[@]}" "$server" 'mktemp -d /var/tmp/ict-2026-web.XXXXXXXX')
 if [[ ! "$remote_stage" =~ ^/var/tmp/ict-2026-web\.[[:alnum:]]+$ ]]; then
     printf '服务器未返回有效的暂存目录。\n' >&2
     exit 1
 fi
-if ! /usr/bin/scp -q "${ssh_options[@]}" "$build/web.tar.gz" "$build/SHA256SUMS" "$server:$remote_stage/"; then
+files=("$build/web.tar.gz" "$build/SHA256SUMS")
+if [[ "$mode" == *-cloud ]]; then files+=("$cloud_file"); fi
+if ! /usr/bin/scp -q "${ssh_options[@]}" "${files[@]}" "$server:$remote_stage/"; then
     /usr/bin/ssh -T "${ssh_options[@]}" "$server" "rm -rf -- '$remote_stage'" || true
     exit 1
 fi
 /usr/bin/ssh -T "${ssh_options[@]}" "$server" "bash -s -- '$remote_stage' '$mode'" \
     < "$root/scripts/deploy-web-server.sh"
 
-if [[ "$mode" == --publish ]]; then
+if [[ "$mode" == --publish* ]]; then
     if curl --fail --silent --show-error --max-time 15 "$site/api/v1/health" >/dev/null; then
         printf '公网检查通过。演示站：%s/\n' "$site"
+        if [[ "$mode" == --publish-cloud ]]; then
+            printf '云服务与四站观测：%s/assets/zhishao-cloud/index.html\n' "$site"
+        fi
     else
         printf '服务器已发布并通过站内 HTTPS 检查，但这台 Mac 的公网复查失败：%s/\n' "$site" >&2
         exit 1

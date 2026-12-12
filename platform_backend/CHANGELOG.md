@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — 2026-12-12
+
+- 新增可选的四站演示摘要归档与 Redis 缓存读回。候选进程使用会话临时表和独立缓存键，默认不连接外部数据库。
+
 ## Unreleased — 2026-11-13
 
 - 新增独立 PROVISIONAL 实时风险特征、候选土壤指数、等级原因、状态持久化与 latest/history API；隔离于原始 risk、正式 current 与 alarms，异常不阻止遥测入库。

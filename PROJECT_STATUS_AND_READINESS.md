@@ -1,5 +1,9 @@
 # PROJECT-WIDE ADAPTATION AND READINESS REPORT
 
+## 2026-12-12 码道云服务开通和 ECS 候选版
+
+[项目技能和部署流程](deploy/huaweicloud/README.md)已通过 Terraform 模拟测试、本机 PostgreSQL 与 Redis 四站联调、前端构建和部署脚本的本地回退模拟。同步范围限于内置演示站。实际码道调用、按需实例创建、ECS 候选检查与正式切换均待授权环境验证。
+
 ## 2026-12-10 当前进度增量：实验室初赛阶段整机归档、公网演示与多设备网关架构
 
 详见 [初赛实验室范围与偏离说明 ADR-0002](docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md)、[多设备网关框架 ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md)、[实验室实物照片](hardware_images/README.md) 与 [沙盘实验总索引](docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md)，日期均为 Asia/Taipei。
