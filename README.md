@@ -106,10 +106,10 @@ Get-FileHash -Algorithm SHA256 .\Zhishao-FieldGateway-3.1.1-Windows-x64.7z
 
 | 环节 | 已有依据 | 仍需现场验证 |
 | --- | --- | --- |
-| Windows 小主机 ↔ 华为云 | 实验室已确认客户端的云端密钥测试通过；网关 3.0 / 3.1 的 HTTPS 安装包已发布 | 用现场网关的心跳与实板样本核对连续上传，及云端蜂鸣器按次消音闭环 |
-| ESP32-S3 ↔ Windows 小主机 | 2026-12-06 实板串口确认运行 `0.3.0-field-pairing`，网关界面已发现节点并显示「待配对」；PR #39–#41 已合入沙盘水路、TFT 联动与网关消音源码 | 烧录最新联合固件，完成首次配对、重连自动授权、实板首包入云与断网补传 |
-| NODE-01 实验室原型硬件与封装 | 已归档实验室直连模块框图（3.3V TFT / 5V 仅 SD、红灯、蜂鸣器 / 无物理按键、无外置保护器件）、v2.2 银白红字 3D 外壳及 2026-12-10 装壳通电与沙盘实拍图（TFT/10mm 红灯实机点亮） | 蜂鸣器云端按次消音实板闭环及后续定制 PCB/户外防水迭代 |
-| 算法与边缘推理 | 已有土壤与运动预测基线、研究规则和独立 TinyQuake 实验入口 | 本地实验标定、独立真实测试集上的预警性能，以及 Atlas 硬件上的端到端验收 |
+| Windows 小主机 ↔ 华为云 | 2026-12-11 `LAB-MINI-01`（Windows 3.1.1）实机验证通过：网关心跳、连续遥测上传、HTTPS 临时阻断期间离线缓存 `12` 条跨重启持久化并自动补传（`10,368 → 10,380`，待传/隔离均 `0`），以及云端蜂鸣器消音确认（全程 `1.7 s`、浏览器撤红灯 `0.8 ms`）；参见[首次配对与补传验收](docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md) · [实板消音验收](docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md) | 多网卡 4G/5G 户外长测与二期国产 Linux 边缘板真机验收 |
+| ESP32-S3 ↔ Windows 小主机 | 2026-12-11 实板运行 PR #39/#41 联合固件及 MQTT 状态上报修复（`34a66c1`），完成空白库 8 位机器码首次配对（首包 `boot_id=114, seq=360` 入云 `HTTP 200`）、重连自动授权、离线缓存补传与 `GPIO6=0` 消音确认闭环 | 已知角度可控倾转正样本（`≥ 3° / ≥ 6°`）及二期野外长期耐久 |
+| NODE-01 实验室原型硬件与封装 | 已归档实验室直连模块框图（3.3V TFT / 5V 仅 SD、红灯、蜂鸣器 / 无物理按键、无外置保护器件）、v2.2 银白红字 3D 外壳、3 张实拍图、脱敏拆表成本清单（35 项 / `1,017.95` 元，单节点 `633.40` 元）与实板 `GPIO6=0` 消音验证 | 二期定制 PCB 电源防反接/TVS/保险丝与户外防水长期耐候 |
+| 算法与边缘推理 | 已完成 Atlas 200I DK A2 公开数据土壤/运动模型 `pyACL` 离线推理、12 月 5 次沙盘降雨实验与规则回放校验，以及 OpenCV 离线/平台视觉基线（初赛实时视觉联动列为二期） | 二期跨土样正式科学标定、独立真实测试集预警指标与现场实时视觉联动 |
 
 公开现场页在 2026-12-06 截图核对时显示「暂无可见现场数据」。这反映的是访客可查看的样本范围；实验室的接入进度以设备日志、云端回执和实验记录为准。[工程交接日志](docs/engineering-handover-log.md) · [TinyQuake 实验记录](docs/team_handoffs/TINYQUAKE_PROGRESS_2026-10-20.md)
 
@@ -191,3 +191,8 @@ npm run build
 | 查阅约定、决策、初赛资料或实验依据 | [华为 ICT 初赛资料索引](docs/ict-2026-preliminary/README.md) · [沙盘实验总索引](docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md) · [初赛偏离说明 ADR-0002](docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md) · [多设备网关 ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [实验室硬件 BOM 与实付成本清单](docs/reference/04_实验室硬件BOM与实付成本清单.md) · [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
 
 硬件、固件、网关、前端与模型分别管理版本。跨模块接口和职责以团队共享契约为准，具体实验结论以对应日期的测试记录为准。
+
+## 开源许可证与第三方声明
+
+- 本项目主体源码（固件、多设备现场网关、前端界面、平台后端、仿真与硬件外壳工程）采用 **[MIT License](LICENSE)** 开源发布。
+- 第三方开源组件、桌面客户端依赖及研究参考模型的许可声明，分别见 [mini-pc-gateway/THIRD-PARTY-NOTICES.txt](mini-pc-gateway/THIRD-PARTY-NOTICES.txt)、[firmware/tinyquake_esp32s3/THIRD_PARTY_NOTICES.md](firmware/tinyquake_esp32s3/THIRD_PARTY_NOTICES.md) 与 [docs/model_evaluation/tinyquake/THIRD_PARTY_NOTICES.md](docs/model_evaluation/tinyquake/THIRD_PARTY_NOTICES.md)。
