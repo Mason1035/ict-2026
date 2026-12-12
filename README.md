@@ -99,7 +99,7 @@ Get-FileHash -Algorithm SHA256 .\Zhishao-FieldGateway-3.1.1-Windows-x64.7z
 
 - **华为云**：公网演示平台（<https://123.249.30.2/>）运行于华为云主机，配置 HTTPS、Nginx、FastAPI 与分级网关 API（`/api/v1/edge/*`）。
 - **昇腾 Ascend / CANN（保留边缘算力节点）**：在 Atlas 200I DK A2（Ascend 310B4 / CANN 7.0.RC1）已完成土壤与运动预测研究模型的 `ONNX → ATC → OM → pyACL` 实机推理与误差对齐验证，现按 [ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) 保留为可选边缘算力参考节点，不再作为默认现场网关。
-- **华为云码道 CodeArts**：结合仓内 CI 验收工作流与代码智能体辅助构建前端监测与大赛工程页面。
+- **智能体与项目技能**。项目使用 Codex 辅助开发，仓库为华为云码道和 Codex 提供同一套云服务开通、应用部署流程。参赛展示以实际运行的工具和结果为准。
 - **多设备现场网关**：当前主用 Windows x64 3.1.1（含蜂鸣器告警联动与多上行），支持 macOS 3.0.1，并在 [multi-platform](mini-pc-gateway/multi-platform/README.md) 建有国产 Linux 边缘板（RK3568/RK3588、RDK X5、LoongArch/RISC-V）适配框架（初赛阶段标为 `TODO_HARDWARE_TEST`）。
 
 ## 当前验证进度
@@ -127,11 +127,32 @@ cd ict-2026
 
 ## 部署到华为云
 
+### 用项目技能开通 RDS 与 DCS，保留现网首页
+
+在华为云码道或 Codex 打开仓库根目录。选择 [zhishao-cloud-services](.codeartsdoer/skills/zhishao-cloud-services/SKILL.md) 盘点已有 ECS 同一 VPC 的 PostgreSQL 和 Redis 并生成按需开通计划，再用 [zhishao-cloud-deploy](.codeartsdoer/skills/zhishao-cloud-deploy/SKILL.md) 验证应用候选版。付费开通和切换线上版本分别确认。
+
+查看现网只需第一条命令。第二条命令需要已配置 SSH 的 Mac，仅验证隔离的网站候选版，无需购买云服务。
+
+```bash
+python3 scripts/huawei_cloud.py status
+python3 scripts/huawei_cloud.py check --web-only
+```
+
+如果能用华为云 CloudShell 登录主机，可在 Mac 运行 `python3 scripts/huawei_cloud.py package-check`，按[CloudShell 验收步骤](deploy/huaweicloud/README.md#cloudshell-check)上传到已登录的目标主机。服务器无需安装 Node.js。
+
+[开通、快速部署与本机演示](deploy/huaweicloud/README.md) · [四站云服务页本机联调截图](docs/readme-media/cloud-showcase.png)
+
+云服务页只归档四个内置演示站的摘要，原始遥测和现场数据仍由现有平台保存。2026-12-12 已完成本机 PostgreSQL、Redis 联调，在华为云 Flexus L 实例通过隔离网站候选验收。此次验收未开通托管实例，未切换正式版本。
+
+### 原有完整发布流程
+
+本分支无参数运行 `deploy-web.command` 时只做网站候选检查。原有完整发布需显式添加 `--publish`，会切换整个站点并安装网关。云服务部署请使用上面的项目技能。
+
 已有 `zhishao-fangzai` SSH 配置的项目管理员，可从仓库根目录检查候选版并发布网站。
 
 ```bash
 ./deploy-web.command --check
-./deploy-web.command
+./deploy-web.command --publish
 ```
 
 已有项目部署授权的开发者，在本地从仓库根目录构建前端并打包。平台包沿用服务器现有的 Python 依赖，依赖发生变化时需要管理员准备新环境。

@@ -4,6 +4,8 @@
 
 ## 启动
 
+完整构建后从导航的「云服务」打开四站观测，或访问 `/assets/zhishao-cloud/index.html`。单独发布时由[华为云部署脚本](../../deploy/huaweicloud/README.md)在临时副本执行 `npm run build:cloud`，避免覆盖现网首页。
+
 在仓库根目录执行 `./scripts/run-platform.sh`，打开 <http://127.0.0.1:8000>。
 后端安装、API、MQTT 实验源、数据与权限边界见 [后端 README](../../platform_backend/README.md)。
 

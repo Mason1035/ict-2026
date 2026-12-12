@@ -14,6 +14,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+cloud = ["psycopg[binary]>=3.2,<4", "redis>=5,<7"]
 dev = ["pytest>=8,<10", "httpx>=0.27,<1", "amqtt>=0.11,<0.12"]
 
 [tool.setuptools.packages.find]

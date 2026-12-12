@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal
 from uuid import uuid4
 import asyncio
 import json
+import os
 import secrets
 import sys
 import time
@@ -29,6 +30,7 @@ from .settings import Settings, REPO_ROOT, loopback_host
 from . import provisional_risk
 from . import real_test
 from .database import Database, utc_now
+from .cloud import CloudShowcase, INTERVAL as CLOUD_INTERVAL
 from .telemetry import IngestionError, ingest_telemetry, validate_telemetry
 from .connectors import ConnectorError, MQTTManager, list_connectors, get_connector, save_connector, delete_connector, test_connector
 from .vision import VisionService, VisionError
@@ -83,6 +85,7 @@ class AckInput(StrictModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
+    candidate = os.getenv("GEOHAZARD_CLOUD_PREVIEW") == "1"
     db = Database(settings.database_path)
     real_test_db = real_test.RealTestDatabase(
         settings.real_test_database_path,
@@ -126,7 +129,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if latest(db, device_id=DEVICE) is None:
                 app.state.demo.sample()
             app.state.demo.ensure_showcase()
-        mqtt.start()
+        if not candidate:
+            mqtt.start()
+        cloud = app.state.cloud = CloudShowcase(db, settings.demo_enabled)
+        stop_cloud = asyncio.Event()
+
+        async def sync_cloud():
+            while not stop_cloud.is_set():
+                await run_in_threadpool(cloud.sync)
+                with suppress(TimeoutError):
+                    await asyncio.wait_for(stop_cloud.wait(), timeout=CLOUD_INTERVAL)
 
         async def clock():
             while True:
@@ -138,14 +150,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                     app.state.demo_error = "后端演示采样失败，请检查数据库状态"
 
         worker = asyncio.create_task(clock()) if settings.demo_enabled else None
+        cloud_worker = asyncio.create_task(sync_cloud()) if cloud.enabled else None
         try:
             yield
         finally:
+            if cloud_worker:
+                stop_cloud.set()
+                await cloud_worker
+                cloud.close()
             if worker:
                 worker.cancel()
                 with suppress(asyncio.CancelledError):
                     await worker
-            await run_in_threadpool(mqtt.stop)
+            if not candidate:
+                await run_in_threadpool(mqtt.stop)
             await run_in_threadpool(inference.close)
             real_test_db.close()
             db.close()
@@ -161,6 +179,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
+        if candidate and request.method not in {"GET", "HEAD", "OPTIONS"}:
+            return JSONResponse({"detail": "隔离候选版仅供查看"}, status_code=405)
         if request.url.path.startswith("/api/"):
             if not settings.api_token and request.client and request.client.host not in {"127.0.0.1", "::1", "localhost"}:
                 return JSONResponse({"detail": "本地模式只接受 loopback 请求；远程部署需配置 API Token"}, status_code=403)
@@ -225,13 +245,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             c.execute("SELECT 1").fetchone()
             counts = {name:c.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
                       for name,table in (("telemetry","telemetry"),("alarms","alarms"),("evidence","vision_evidence"),("quarantine","quarantine"))}
-        return {"status":"ok", "version":__version__, "uptime_seconds":round(time.monotonic()-started),
+        cloud = app.state.cloud.status()
+        return {"status":"ok", "version":__version__, "uptime_seconds":round(time.monotonic()-started), "cloud":cloud,
                 "storage":{"durable":True,"engine":"sqlite_wal","node_cleanup_authorized":False,
                            "real_test_store":real_test_db.storage_descriptor()},
                 "auth_mode":"bearer" if settings.api_token else "local_loopback", "counts":counts,
                 "demo":app.state.demo.state(),"mqtt":mqtt.statuses(), "demo_error":getattr(app.state,"demo_error",None),
                 "capabilities":{"mqtt":"implemented", "http_device_ingress":"test_only", "lora_binary":"not_configured",
-                    "vision":"opencv_baseline", "vision_score":"uncalibrated", "atlas_acl":inference.status()["state"], "cloud":"not_connected"}}
+                    "vision":"opencv_baseline", "vision_score":"uncalibrated", "atlas_acl":inference.status()["state"], "cloud":cloud["state"]}}
 
     @api.get("/inference/status")
     def inference_status():
@@ -467,7 +488,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"reference":rows[0],"current":rows[1],"result":result}
 
     @api.get("/dashboard")
-    def dashboard(site_id:str=SITE,device_id:str=DEVICE,source:Literal["REAL","MOCK"]="MOCK"):
+    def dashboard(site_id:str=SITE,device_id:str=DEVICE,source:Literal["REAL","MOCK"]="MOCK",include_cloud:bool=False):
         current=latest(db,device_id=device_id,site_id=site_id,source=source,freshness_seconds=settings.freshness_seconds)
         entries=history(db,device_id=device_id,site_id=site_id,source=source,limit=120)["items"]
         replay_entry = None if current else next((r for r in entries if r["source"] == "REAL" and r["scope"] == "TEST_ONLY" and str(r["payload"]["experiment"]["run_id"] or "").startswith("REAL_REPLAY|")), None)
@@ -487,6 +508,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             count=c.execute("SELECT count(*) FROM telemetry WHERE site_id=? AND device_id=? AND source=?",(site_id,device_id,source)).fetchone()[0]
             alarm_count=c.execute("SELECT count(*) FROM alarms WHERE site_id=? AND device_id=? AND source=? AND scope=?",(site_id,device_id,source,alarm_scope)).fetchone()[0]
         return {"site_id":site_id,"device_id":device_id,"source":source,"scope":current["scope"] if current else replay_entry["scope"] if replay_entry else None,
+                **({"cloud":app.state.cloud.read()} if include_cloud else {}),
                 "latest":current,"replay_latest":replay_entry,"history":charts,"alarms":alarm_rows,"events":event_rows,
                 "provisional_risk":provisional_current,"provisional_history":list(reversed(provisional_rows)),
                 "stats":{"telemetry_count":count,"alarm_count":alarm_count,"evidence_count":evidence_page["total"],"vision_result_count":results_page["total"]},
@@ -520,7 +542,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return {"sensor":{"provider":"B.telemetry_v2_intake","formal_configuration":"NOT_CONFIGURED","entry":"evaluate_telemetry_v2","runtime":"FeatureRiskRuntime"},
                 "vision":{"provider":"opencv_baseline","calibrated":False,"model_version":None},
                 "fusion":{"mode":"sensor_only","vision_score":None,"reason":"No calibrated vision score; no complete multimodal-risk claim"},
-                "atlas":{"status":"NOT_CONNECTED"},"cloud":{"status":"NOT_CONNECTED"}}
+                "atlas":{"status":"NOT_CONNECTED"},"cloud":{"status":app.state.cloud.status()["state"].upper()}}
 
     @api.post("/algorithms/sensor/inspect")
     def inspect_sensor(body:TestInjection):

@@ -4,6 +4,8 @@ FastAPI + SQLite WAL + Paho MQTT + OpenCV。该模块将真实消息接收、配
 
 ## 启动
 
+可选的 [RDS PostgreSQL 和 DCS Redis 联调](../deploy/huaweicloud/README.md)使用 `cloud` 依赖组，默认关闭。只同步四个内置演示站的摘要。`/api/v1/health` 提供连接状态，`/api/v1/dashboard?include_cloud=true` 返回快照及读取来源。
+
 需要 Python 3.11+；首次构建页面需要 Node.js 20.19+ 或 22.12+。在仓库根目录执行：
 
 ```bash
