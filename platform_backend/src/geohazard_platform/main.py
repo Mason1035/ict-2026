@@ -12,6 +12,7 @@ from typing import Annotated, Any, Literal
 from uuid import uuid4
 import asyncio
 import json
+import os
 import secrets
 import sys
 import time
@@ -84,6 +85,7 @@ class AckInput(StrictModel):
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
+    candidate = os.getenv("GEOHAZARD_CLOUD_PREVIEW") == "1"
     db = Database(settings.database_path)
     real_test_db = real_test.RealTestDatabase(
         settings.real_test_database_path,
@@ -127,7 +129,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if latest(db, device_id=DEVICE) is None:
                 app.state.demo.sample()
             app.state.demo.ensure_showcase()
-        mqtt.start()
+        if not candidate:
+            mqtt.start()
         cloud = app.state.cloud = CloudShowcase(db, settings.demo_enabled)
         stop_cloud = asyncio.Event()
 
@@ -159,7 +162,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 worker.cancel()
                 with suppress(asyncio.CancelledError):
                     await worker
-            await run_in_threadpool(mqtt.stop)
+            if not candidate:
+                await run_in_threadpool(mqtt.stop)
             await run_in_threadpool(inference.close)
             real_test_db.close()
             db.close()
@@ -175,6 +179,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def local_boundary(request: Request, call_next):
+        if candidate and request.method not in {"GET", "HEAD", "OPTIONS"}:
+            return JSONResponse({"detail": "隔离候选版仅供查看"}, status_code=405)
         if request.url.path.startswith("/api/"):
             if not settings.api_token and request.client and request.client.host not in {"127.0.0.1", "::1", "localhost"}:
                 return JSONResponse({"detail": "本地模式只接受 loopback 请求；远程部署需配置 API Token"}, status_code=403)

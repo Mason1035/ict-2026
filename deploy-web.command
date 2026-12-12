@@ -7,11 +7,11 @@ root=$(cd -- "$(dirname -- "$0")" && pwd -P)
 server=${ICT_SSH_TARGET:-zhishao-fangzai}
 [[ "$server" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.@-]*$ ]] || { echo "SSH 目标格式不正确。" >&2; exit 2; }
 site=https://123.249.30.2
-mode=${1:---publish}
+mode=${1:---check-page}
 [[ $# -le 1 ]] || exit 2
 ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8)
 case "$mode" in
-    --check|--publish|--check-page) ;;
+    --check|--publish|--check-page|--publish-page) ;;
     --check-cloud|--publish-cloud)
         cloud_file=${ICT_CLOUD_FILE:?请使用 scripts/huawei_cloud.py}
         unset ICT_CLOUD_FILE
@@ -21,8 +21,15 @@ case "$mode" in
             "ip -o -4 addr show | awk '{print \$4}' | cut -d/ -f1 | grep -Fxq '$ICT_CLOUD_ECS_IP'" \
             || { echo 'SSH 目标与开通时的 ECS 内网地址不符，或 SSH 不可用。' >&2; exit 1; }
         ;;
-    *) printf '用法：%s [--check | --publish]。云服务请使用 scripts/huawei_cloud.py。\n' "$0" >&2; exit 2 ;;
+    *) printf '用法：%s [--check-page | --check | --publish]。云服务请使用 scripts/huawei_cloud.py。\n' "$0" >&2; exit 2 ;;
 esac
+
+# Check the existing release before building or transmitting a candidate.
+if [[ "$mode" == *-page || "$mode" == *-cloud ]]; then
+    /usr/bin/ssh -T "${ssh_options[@]}" "$server" \
+        'test -L /opt/ict-2026/current && test -s /opt/ict-2026/current/apps/geohazard-demo/dist/index.html && systemctl is-active --quiet ict-2026-demo.service' \
+        || { echo 'SSH 或当前站点检查未通过。请核对已授权的 SSH 配置和现有服务。未上传候选版。' >&2; exit 1; }
+fi
 
 for command in node npm; do
     command -v "$command" >/dev/null || { printf '找不到 %s\n' "$command" >&2; exit 1; }
@@ -40,19 +47,20 @@ source_paths=(
     platform_backend/config
     platform_backend/pyproject.toml
     platform_backend/src
-    mini-pc-gateway/cloud
 )
+if [[ "$mode" == --publish || "$mode" == --check ]]; then source_paths+=(mini-pc-gateway/cloud); fi
 
 printf '正在构建当前工作副本…\n'
 /usr/bin/tar --no-xattrs --no-acls \
     --exclude=node_modules --exclude=dist --exclude=__pycache__ --exclude=.DS_Store \
     --exclude=.git --exclude=.env --exclude='.env.*' --exclude='*.egg-info' \
+    --exclude='*.env' --exclude='*.pem' --exclude='*.key' --exclude='*.private.json' \
     --exclude='*.sqlite*' --exclude='*.db' -C "$root" -cf - "${source_paths[@]}" \
     | /usr/bin/tar -xf - -C "$source_dir"
 (
     cd "$source_dir/apps/geohazard-demo"
     PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
-    if [[ "$mode" == *-cloud || "$mode" == --check-page ]]; then
+    if [[ "$mode" == *-cloud || "$mode" == *-page ]]; then
         npm run build:cloud
     else
         npm run build
@@ -65,7 +73,7 @@ else
     git -C "$root" rev-parse HEAD > "$source_dir/SOURCE_BASE_COMMIT"
 fi
 content=(algorithm/B_revised edge_intake platform_backend/{config,pyproject.toml,src} SOURCE_BASE_COMMIT)
-if [[ "$mode" == *-cloud || "$mode" == --check-page ]]; then
+if [[ "$mode" == *-cloud || "$mode" == *-page ]]; then
     content+=(apps/geohazard-demo/dist/assets/zhishao-cloud)
 else
     content+=(apps/geohazard-demo/{public,dist} mini-pc-gateway/cloud)
@@ -91,7 +99,7 @@ fi
 if [[ "$mode" == --publish* ]]; then
     if curl --fail --silent --show-error --max-time 15 "$site/api/v1/health" >/dev/null; then
         printf '公网检查通过。演示站：%s/\n' "$site"
-        if [[ "$mode" == --publish-cloud ]]; then
+        if [[ "$mode" == --publish-cloud || "$mode" == --publish-page ]]; then
             printf '云服务与四站观测：%s/assets/zhishao-cloud/index.html\n' "$site"
         fi
     else

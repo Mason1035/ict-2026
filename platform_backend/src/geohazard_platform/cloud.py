@@ -124,6 +124,10 @@ class CloudShowcase:
         if not self.enabled:
             return
         try:
+            # A fresh PostgreSQL session lost its temporary table. Rebuild
+            # the whole bounded preview window, not just the latest reading.
+            if self.preview and (self.pg is None or self.pg.closed):
+                self._since = ""
             rows = list(self._samples())
             committed = self._archive(rows)
             self._committed = committed
@@ -135,6 +139,8 @@ class CloudShowcase:
             if self.pg is not None:
                 self.pg.close()
                 self.pg = None
+            if self.preview:
+                self._since = ""
             return
         try:
             cache = self._cache()

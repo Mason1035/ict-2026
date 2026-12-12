@@ -1,23 +1,35 @@
-# 用码道为智哨防灾开通云服务、部署到已有 ECS
+# 智哨防灾 · 华为云服务开通与 ECS 快速部署
 
-先在**能登录现有 ECS 的 Mac mini** 做一次网站候选检查。通过后再考虑按需购买 RDS 和 DCS。所有命令从同一个仓库根目录执行。单独开一个目录，保留 Mac mini 上还没推送的页面和本地配置。
+源码由 Codex 辅助开发。码道与 Codex 的项目技能调用同一套脚本。使用哪一个智能体、是否创建了托管实例、是否发布到 ECS，应分别按实际结果说明。所有命令都从仓库根目录执行。
+
+| 现在可用的环境 | 推荐操作 | 可以验证的内容 |
+| --- | --- | --- |
+| 仅能访问官网 | `python3 scripts/huawei_cloud.py status` | 公开首页、健康接口、独立页面和云端读回状态，无需登录 |
+| 本机有开发依赖 | [启动本机演示](#local-demo) | PostgreSQL 真实写入、Redis 读回与四站交互，使用模拟遥测 |
+| 有现网 ECS 的 SSH 权限 | `python3 scripts/huawei_cloud.py check --web-only` | 临时上传和启动网站候选版，不切换现网 |
+| 已配置华为云 API 身份 | `inventory` 和 `plan` | 盘点同一 VPC 的可见实例、核对在售规格、预览按需计划 |
+| 已开通且保有项目状态和 SSH 权限 | `python3 scripts/huawei_cloud.py check` | 通过 ECS 候选版实测托管服务的内网读写 |
+
+首次使用时建议独立检出功能分支。已经开通过服务时，回到保留 Terraform 状态的原工作副本。请勿用全新目录重复开通。
 
 ```bash
 git clone --branch feat/codearts-huaweicloud --single-branch --depth 1 https://github.com/Mason1035/ict-2026.git ict-2026-cloud
 cd ict-2026-cloud
 python3 scripts/huawei_cloud.py doctor
-python3 scripts/huawei_cloud.py check --web-only
+python3 scripts/huawei_cloud.py status
 ```
 
-`doctor` 只查本机工具、SSH 目标名称和开通状态是否存在。`check --web-only` 无需 Terraform 或华为云 API 密钥。它在 Mac 上构建独立页面，上传到 ECS 的临时目录，复制现网前端，用独立数据目录启动候选后端，检查首页、脚本、样式和健康接口后清理。**不会切换线上服务，也不验证数据库。** 请勿双击旧的 `deploy-web.command`，它默认完整发布网站和网关。
+`doctor` 只检查工具、SSH 目标名称、云身份环境变量和 Terraform 状态是否存在，不证明已获得访问权限。`status` 仅通过 HTTPS 读取当前站点。独立页面返回 404 只能说明该入口尚未发布。
 
-## 1. 在华为云码道中调用
+## 1. 调用项目技能
 
 用码道 IDE 打开 `ict-2026-cloud` 根目录。在「技能与规则 → 项目级 → 技能」确认两项已启用。在代码智能体对话框输入 `/` 选择技能，再附上任务。可直接从本项目云服务页复制提示词。[码道项目技能文档](https://support.huaweicloud.com/usermanual-codeartsagent/codeartsagent_ug_0024.html)
 
+使用 Codex 时打开相同目录，通过 [Codex 项目技能](https://developers.openai.com/codex/skills/)选择 [`$zhishao-cloud-services`](../../.agents/skills/zhishao-cloud-services/SKILL.md) 或 [`$zhishao-cloud-deploy`](../../.agents/skills/zhishao-cloud-deploy/SKILL.md)。两套入口共用操作步骤。若已由一个客户端完成操作，另一个客户端只需读取结果。
+
 | 选择技能 | 可以直接交给智能体的任务 |
 | --- | --- |
-| [zhishao-cloud-services](../../.codeartsdoer/skills/zhishao-cloud-services/SKILL.md) | 检查已有 ECS 的网络和在售规格，预览 PostgreSQL 和 Redis 按需开通计划，停在付费确认前。 |
+| [zhishao-cloud-services](../../.codeartsdoer/skills/zhishao-cloud-services/SKILL.md) | 盘点已有 ECS 同一 VPC 的 PostgreSQL 和 Redis，检查网络和在售规格，预览按需开通计划，停在付费确认前。无云身份时仅做模拟测试。 |
 | [zhishao-cloud-deploy](../../.codeartsdoer/skills/zhishao-cloud-deploy/SKILL.md) | 保留当前首页，先检查网站候选版。若已开通，再验证四站归档与 Redis 读回，不切换线上服务。 |
 
 要在演示中串联华为云已有技能，可先从技能市场或[华为云官方技能库](https://github.com/huaweicloud/huaweicloud-skills)启用所需技能并按对应说明完成本机认证。在同次对话中选用 [ECS 管理](https://github.com/huaweicloud/huaweicloud-skills/tree/master/skills/computing/ecs/huawei-cloud-ecs-manage)查询目标、[Terraform 生成](https://github.com/huaweicloud/huaweicloud-skills/tree/master/skills/devtools/terraform/huawei-cloud-terraform-generator)核对模板。创建后用 [RDS PostgreSQL 运维](https://github.com/huaweicloud/huaweicloud-skills/tree/master/skills/database/rds/huawei-cloud-rds-pg-ops)与 [DCS 管理](https://github.com/huaweicloud/huaweicloud-skills/tree/master/skills/storage/dds-dcs/huawei-cloud-dds-dcs-instance-management)只读核对实例。已有 CodeArts Deploy 工程还可用[部署环境技能](https://support.huaweicloud.com/usermanual-deployman/deployman_hlp_4004.html)查看主机集群。
@@ -29,17 +41,20 @@ python3 scripts/huawei_cloud.py check --web-only
 - Mac 需要 Python 3.11+、Node.js 22.12+、npm、Git 和 OpenSSH。SSH 使用已有的 `zhishao-fangzai` 别名与已验证的主机密钥，需要和原发布脚本相同的非交互管理权限。若别名不同，先设置 `export ICT_SSH_TARGET=自己的别名`。
 - 本流程针对现有 `https://123.249.30.2/` 部署。ECS 需具备 systemd、Python 3.11+ 和 venv、Nginx HTTPS、`ict-2026-demo.service` 及指向已有 release 的 `/opt/ict-2026/current`。候选进程临时占用回环地址的 18000 端口。首次安装依赖需要 ECS 能访问华为云 PyPI 镜像。
 - 开通侧需要 Terraform 1.7 至 1.x（本地验证使用 1.12.2）。用华为云控制台确认**同一个 ECS** 的区域 ID 和实例 UUID。使用具备目标项目 ECS、VPC 和子网读取、规格查询、专属安全组及规则创建、RDS 实例/账号/数据库和 DCS 实例管理权限的身份。
-- 在本机通过安全方式将 `HW_ACCESS_KEY` 和 `HW_SECRET_KEY` 注入运行计划的终端，临时凭据另设 `HW_SECURITY_TOKEN`。[Provider 认证说明](https://github.com/huaweicloud/terraform-provider-huaweicloud/blob/master/docs/index.md)。不要在对话、源码、录屏、命令历史或 CI 日志中粘贴密钥。IDE 和终端的环境可能不同。
+- 开通侧使用 [Provider 支持的认证方式](https://github.com/huaweicloud/terraform-provider-huaweicloud/blob/master/docs/index.md)。例如操作者在本机通过安全方式将 `HW_ACCESS_KEY` 和 `HW_SECRET_KEY` 注入运行计划的终端，临时凭据另设 `HW_SECURITY_TOKEN`。SSH 与站点管理员账号不能替代华为云 API 身份。不要在对话、源码、录屏、命令历史或 CI 日志中粘贴密钥。IDE 和终端的环境可能不同。
 - `deploy/huaweicloud/terraform/` 下的状态、备份和计划含明文凭据。保存在访问受限且加密的工作盘，妥善备份，禁止提交、上传、发给智能体或用 `terraform output -json` 展示。每套环境用自己的工作副本。已有开通状态时回到原目录，不要另建一份重复开通。
 
 ## 3. 预览和开通
 
-先跑不调用华为云 API 的模拟验证，再把示例区域和 UUID 替换为控制台实际值。第二条命令读取真实 ECS 和在售规格，生成本地计划，尚未创建实例。
+先运行模拟验收。首次初始化需要下载锁定的 Provider，模拟用例不查询云账号。后两条命令需要 ECS 的真实区域和实例 UUID，以及读取目标网络、实例和规格的权限。
 
 ```bash
 python3 scripts/huawei_cloud.py validate
+python3 scripts/huawei_cloud.py inventory --region cn-north-4 --ecs-id "替换为实际的ECS实例UUID"
 python3 scripts/huawei_cloud.py plan --region cn-north-4 --ecs-id "替换为实际的ECS实例UUID"
 ```
+
+`inventory` 只读盘点并删除临时计划。统计范围限当前身份可见的同一 VPC。查询失败时不可按零实例处理。`plan` 重新盘点并检查规格，若将重复新建同名实例则停止。只保存完整创建计划，不自动接管其他项目的实例。
 
 | 项目 | 计划内容 |
 | --- | --- |
@@ -50,7 +65,7 @@ python3 scripts/huawei_cloud.py plan --region cn-north-4 --ecs-id "替换为实�
 
 多网卡时设 `TF_VAR_ecs_private_ip`，缺货时用目标区域实际支持的 `TF_VAR_service_az`、`TF_VAR_pg_version`、`TF_VAR_pg_flavor`、`TF_VAR_redis_gb` 重新规划，例如 `export TF_VAR_redis_gb=0.25`。如选择其他可用区，确认网络和流量费用。项目命令会拒绝对原有托管资源进行更新、替换或删除的计划。
 
-**下列操作开始计费。** 在控制台核对规格、按需单价、配额、账户余额和目标区域，明确同意后，在同一目录一小时内执行已保存的计划。若计划失效，重新预览并确认。
+**下列操作可能产生持续费用。** 先在[华为云价格计算器](https://www.huaweicloud.com/pricing/index)和控制台核对按需价格、配额及目标区域。获得明确授权后，在同一目录一小时内执行已保存的计划。若计划失效或已变更，重新预览并确认。
 
 ```bash
 python3 scripts/huawei_cloud.py apply --confirm-cost
@@ -60,21 +75,33 @@ python3 scripts/huawei_cloud.py apply --confirm-cost
 
 ## 4. 验收候选版与发布
 
+还未开通数据库时，只检查网站即可。脚本会先确认 SSH 和当前服务可用，再构建独立页面、复制现网前端，在临时目录启动候选版。候选版禁用 MQTT，拦截写请求。检查首页、样式、脚本和健康接口后清理，不重启正式服务或安装现场网关。
+
+```bash
+python3 scripts/huawei_cloud.py check --web-only
+```
+
+开通后回到持有 Terraform 状态的项目目录做完整检查。
+
 ```bash
 python3 scripts/huawei_cloud.py check
 ```
 
 完整检查会先核对 SSH 主机与开通时的 ECS 内网地址。候选进程使用 PostgreSQL 会话临时表和独立的 Redis 临时键，进程退出后临时表消失，缓存最长 30 秒过期。看到「四站 PostgreSQL 归档和 Redis 读回通过」与「候选版检查通过」即可停下。原站保持运行。
 
-**只有获得单独发布授权后**才执行下面一条。发布会重新运行候选验收，然后切换网站后端并重启服务，可能短暂中断访问。
+**只有获得单独发布授权后**才执行相应的一条发布命令。发布会重新运行候选验收，然后切换网站后端并重启服务，可能短暂中断访问。已有云服务配置时不允许仅网站发布。
 
 ```bash
+# 已开通 RDS 和 DCS，确认绑定并发布
 python3 scripts/huawei_cloud.py publish --confirm-publish
+
+# 或尚未开通，仅发布网站，页面会显示未启用
+python3 scripts/huawei_cloud.py publish --web-only --confirm-publish
 ```
 
 - 发布包带上本分支后端、算法和独立云服务页面，复用现网整套 `dist` 和 `public`。切换前对比 HTTPS 首页与当前 release。若不一致，先核实 Nginx 指向和 ECS 版本。现有现场网关、配对、蜂鸣器和数据库均不迁移。若 ECS 含仓库外的后端改动，需在发布前合并确认。
 - 应用配置落到 ECS 的 `/etc/ict-2026-cloud.env`（0600），由 `ict-2026-demo.service.d/90-zhishao-cloud.conf` 引入。站内 HTTPS 首页、页面资源、健康状态或四站读回失败时，脚本尝试恢复旧链接和原服务配置并检查旧版。若只有 Mac 的外网复查失败，服务器可能已发布，先复核站点，避免重复切换。
-- 正式发布成功后直接打开 `https://123.249.30.2/assets/zhishao-cloud/index.html`。为保留线上版本，此流程不往原首页插入按钮。完整构建本分支时可由首页「云服务」进入。已发布页面应显示「华为云服务」「4 / 4 站」「已归档」「缓存命中」。选择站点查看最近 24 条摘要，切换湿润度、地表倾斜和演示指数。
+- 发布后用 `python3 scripts/huawei_cloud.py status` 复查。新入口为 `https://123.249.30.2/assets/zhishao-cloud/index.html`。为保留线上版本，此流程不往原首页插入按钮。完整构建本分支时可由首页「云服务」进入。绑定成功后应显示「华为云服务」「4 / 4 站」「已归档」「缓存命中」。选择站点查看最近 24 条摘要，切换湿润度、地表倾斜和演示指数。
 - 演示结束后，若不再需要付费服务，先由管理员停用上述专用绑定并确认平台回到本地存储，再核对项目专用实例、备份和计费项，按需导出数据并在控制台释放。只关闭网页或停止后台进程不会释放资源。脚本无自动销毁步骤。
 
 ## 5. 说明数据来源
@@ -89,13 +116,20 @@ SQLite 保留原始记录。后台只读取 `DEMO-OBS` 的四个内置 `MOCK / T
 
 ![本机四站观测、缓存命中及码道提示词入口](../../docs/readme-media/cloud-showcase.png)
 
-如需本机复现，准备仅供测试的本地 PostgreSQL、Redis 和 Python 虚拟环境，按 [CI 中的本地服务设置](../../.github/workflows/software-acceptance.yml)注入 `GEOHAZARD_RDS_HOST`、`GEOHAZARD_RDS_DATABASE`、`GEOHAZARD_RDS_USER`、`GEOHAZARD_RDS_PASSWORD`、`GEOHAZARD_DCS_HOST`、`GEOHAZARD_DCS_PASSWORD`。两个主机都用 `127.0.0.1`，非默认端口另设 `GEOHAZARD_RDS_PORT` 与 `GEOHAZARD_DCS_PORT`。
+<a id="local-demo"></a>
+
+## 6. 启动本机四站演示
+
+在 Mac 或 Linux 上使用普通用户。准备 Python 3.11+、Node.js 22.12+ 和 `redis-server`。若 PATH 已有 PostgreSQL 的 `initdb` 和 `postgres`，安装依赖时可省略 `pgserver`。脚本只监听本机回环地址，不使用正式数据库配置，不需要登录华为云。
 
 ```bash
-python3 -m pip install -e './platform_backend[dev,cloud]'
-python3 -m pytest deploy/huaweicloud/tests -q
+python3 -m venv work/cloud-venv
+source work/cloud-venv/bin/activate
+python3 -m pip install -e './platform_backend[dev,cloud]' pgserver==0.1.4
 (cd apps/geohazard-demo && npm ci && npm run build)
-GEOHAZARD_DATA_DIR="$(mktemp -d)" GEOHAZARD_CLOUD_MODE=local GEOHAZARD_CLOUD_PREVIEW=1 python3 -m uvicorn geohazard_platform.main:app --host 127.0.0.1 --port 8000
+python3 scripts/preview_cloud.py --open
 ```
 
-打开 [本机云服务页](http://127.0.0.1:8000/assets/zhishao-cloud/index.html)。标有「本机联调」时只代表本地读写通过。
+打开终端显示的地址，选择「持续暴雨入渗」和「地表倾斜」，再切换「华为云码道」或「Codex」复制任务提示词。按 Ctrl+C 结束服务并清理本次数据。只做自动验收可将 `--open` 换成 `--check`。
+
+运行 `python3 -m pytest deploy/huaweicloud/tests -q` 检查开通和发布逻辑。独立的数据库集成用例需按 [CI 设置](../../.github/workflows/software-acceptance.yml)提供回环测试服务，缺少服务时会跳过。浏览器验收可用 `python3 scripts/preview_cloud.py --port 18286` 启动，再在另一终端从 `apps/geohazard-demo` 执行 `node tests/cloud-preview.mjs`。需要 Playwright Chromium 或通过 `CHROME_BIN` 指定本机 Chrome。

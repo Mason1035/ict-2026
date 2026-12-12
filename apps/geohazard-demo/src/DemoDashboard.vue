@@ -408,14 +408,8 @@ function navigate(id: string) {
             <BrandMark :size="20" /><span>智哨防灾 · 华为 ICT 大赛创新赛赛题一</span
             ><span aria-hidden="true">·</span
             ><span
-              >本网页由
-              <a
-                href="https://codearts.huaweicloud.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                >华为云码道 CodeArts 代码智能体</a
-              >
-              辅助构建</span
+              >云服务与部署技能
+              <a href="/assets/zhishao-cloud/index.html">华为云码道 · Codex</a></span
             >
           </div>
           <span>DEMO ONLY · 模拟地形与遥测 · 未连接真实设备或云端</span>

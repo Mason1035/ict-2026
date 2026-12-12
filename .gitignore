@@ -36,5 +36,10 @@ field-profile.private.json
 /deploy/huaweicloud/terraform/*.tfplan
 /deploy/huaweicloud/terraform/*.tfvars*
 /deploy/huaweicloud/terraform/crash*.log
+/deploy/huaweicloud/terraform/.planning-*/
+/deploy/huaweicloud/terraform/.services.lock
+/deploy/huaweicloud/terraform/.terraform.tfstate.lock.info
+**/cloud.env
+**/*binding.private.json
 /deploy/huaweicloud/*.env
 /.codeartsdoer/skills/ProjectSkillStatus.txt

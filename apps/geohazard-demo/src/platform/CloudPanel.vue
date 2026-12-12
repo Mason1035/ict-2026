@@ -27,16 +27,24 @@ const range = computed<[number, number]>(() => {
   const padding = metric.value === "tilt" ? 0.2 : 1;
   return [Math.min(...data) - padding, Math.max(...data) + padding];
 });
+const agents = ["华为云码道", "Codex"] as const;
+const agent = ref<(typeof agents)[number]>("华为云码道");
 const prompts = [
-  { title: "开通云服务", skill: "zhishao-cloud-services", text: "检查现有 ECS 的网络和在售规格，预览 RDS 与 DCS 按需开通计划，停在付费确认前。" },
-  { title: "部署应用", skill: "zhishao-cloud-deploy", text: "在已有 ECS 上检查智哨防灾候选版，核对四站归档和 Redis 命中，不切换线上服务。" },
+  { title: "开通云服务", skill: "zhishao-cloud-services", text: "先盘点现有 ECS 同一 VPC 的 PostgreSQL 和 Redis，再预览 RDS、DCS 按需计划。停在付费确认前。", fallback: "缺少云身份时仅做模拟验收，说明未查询真实实例。" },
+  { title: "部署应用", skill: "zhishao-cloud-deploy", text: "保留线上首页和现场网关，检查 ECS 候选版。有绑定时验证四站归档与 Redis 命中。禁止切换现网。", fallback: "没有 SSH 权限时仅做本机联调，说明未在 ECS 验证。" },
 ];
 const message = ref("");
+function selectAgent(value: typeof agent.value) {
+  agent.value = value;
+  message.value = "";
+}
 async function copyPrompt(item: typeof prompts[number]) {
-  const text = `使用 ${item.skill} 技能，${item.text}`;
+  const target = agent.value;
+  const instruction = target === "Codex" ? `$${item.skill}` : `使用 ${item.skill} 技能，`;
+  const text = `${instruction} ${item.text}${item.fallback}只报告脱敏结果，不显示密钥。`;
   try {
     await navigator.clipboard.writeText(text);
-    message.value = `“${item.title}”提示词已复制，请粘贴到码道智能体。`;
+    message.value = `已复制「${item.title}」。请在 ${target} 中打开项目根目录后粘贴。`;
   } catch {
     message.value = text;
   }
@@ -107,7 +115,13 @@ async function copyPrompt(item: typeof prompts[number]) {
     </div>
 
     <section class="panel">
-      <header class="console-panel-heading"><Terminal :size="17" /><h2>码道 CodeArts · 项目技能</h2><small>复制提示词不会创建资源或发布应用</small></header>
+      <header class="console-panel-heading skills-heading">
+        <Terminal :size="17" /><h2>项目技能</h2>
+        <div class="console-time-range" role="group" aria-label="选择智能体">
+          <button v-for="value in agents" :key="value" type="button" :aria-pressed="agent === value" @click="selectAgent(value)">{{ value }}</button>
+        </div>
+        <small>复制提示词不会创建资源或发布应用</small>
+      </header>
       <div v-for="item in prompts" :key="item.skill" class="prompt">
         <strong>{{ item.title }}</strong><code>{{ item.skill }}</code><span>{{ item.text }}</span>
         <button type="button" class="secondary-button" :aria-label="'复制' + item.title + '提示词'" @click="copyPrompt(item)"><Clipboard :size="14" />复制提示词</button>
@@ -119,6 +133,10 @@ async function copyPrompt(item: typeof prompts[number]) {
 
 <style scoped>
 .cloud-view, .observation { display: grid; gap: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+.skills-heading { flex-wrap: wrap; }
+.skills-heading .console-time-range { margin-inline-start: var(--space-2); }
+.skills-heading small { margin-left: auto; }
+.notice { overflow-wrap: anywhere; }
 .flow, .prompt, .station { display: grid; align-items: center; gap: var(--space-2); padding: var(--space-3) var(--space-4); }
 .flow { padding: var(--space-4) var(--space-5); }
 .flow h3 { display: flex; align-items: center; gap: var(--space-2); font: 600 14px var(--font-ui); }

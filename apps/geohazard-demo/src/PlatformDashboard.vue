@@ -521,9 +521,8 @@ function stateLabel(key: string) { const value = fresh.value ? latest.value?.sys
           </div>
           <div class="platform-footer-meta">
             <p class="platform-footer-codearts">
-              本网页由
-              <a href="https://codearts.huaweicloud.com/" target="_blank" rel="noopener noreferrer">华为云码道 CodeArts 代码智能体<ExternalLink :size="12" aria-hidden="true" /></a>
-              辅助构建
+              云服务与部署技能
+              <a href="/assets/zhishao-cloud/index.html">华为云码道 · Codex<ExternalLink :size="12" aria-hidden="true" /></a>
             </p>
             <small>HUAWEI ICT COMPETITION · INNOVATION TRACK 1 · 公网展示 MOCK / TEST_ONLY 演示遥测</small>
           </div>

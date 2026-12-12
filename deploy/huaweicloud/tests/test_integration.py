@@ -17,6 +17,8 @@ def test_postgresql_redis_and_candidate_isolation(tmp_path, monkeypatch):
     assert os.environ["GEOHAZARD_RDS_HOST"] == os.environ["GEOHAZARD_DCS_HOST"] == "127.0.0.1"
     monkeypatch.setenv("GEOHAZARD_CLOUD_MODE", "local")
     monkeypatch.setenv("GEOHAZARD_CLOUD_PREVIEW", "1")
+    monkeypatch.setattr("geohazard_platform.main.MQTTManager.start",
+                        lambda _: pytest.fail("a preview must not start MQTT"))
     monkeypatch.setattr("geohazard_platform.main.CLOUD_INTERVAL", 600)
     app = create_app(Settings(data_dir=tmp_path, demo_interval=600, acl_mode="off"))
     with TestClient(app, base_url="http://127.0.0.1", client=("127.0.0.1", 1234)) as client:
@@ -26,6 +28,7 @@ def test_postgresql_redis_and_candidate_isolation(tmp_path, monkeypatch):
                 break
             time.sleep(0.05)
         assert client.get("/api/v1/health").json()["cloud"]["state"] == "connected"
+        assert client.post("/api/v1/demo/reset").status_code == 405
         assert cloud.preview and ":check-" in cloud.key
         assert 0 < cloud.cache.ttl(cloud.key) <= TTL
         public = client.get("/api/v1/dashboard?include_cloud=true").json()["cloud"]
@@ -50,4 +53,12 @@ def test_postgresql_redis_and_candidate_isolation(tmp_path, monkeypatch):
             n = cloud.pg.execute("SELECT count(*) AS n FROM pg_temp.zhishao_showcase_v1").fetchone()["n"]
         assert n == (SHOWCASE_HISTORY_POINTS + 1) * len(DEVICES)
         assert all(s["points"][-1]["seq"] == SHOWCASE_HISTORY_POINTS + 1 for s in cloud.read()["stations"])
+        previous = cloud.pg
+        previous.close()
+        cloud.sync()
+        assert cloud.pg is not previous and cloud.read()["via"] == "redis"
+        assert all(len(s["points"]) == 24 for s in cloud.read()["stations"])
+        with cloud.pg.transaction():
+            count = cloud.pg.execute("SELECT count(*) AS n FROM pg_temp.zhishao_showcase_v1").fetchone()["n"]
+            assert count == n
     assert cloud.pg.closed

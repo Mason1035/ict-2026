@@ -10,7 +10,7 @@ overlay=false
 bind_cloud=false
 case "$mode" in
     --check|--publish) ;;
-    --check-page) overlay=true ;;
+    --check-page|--publish-page) overlay=true ;;
     --check-cloud|--publish-cloud) overlay=true; bind_cloud=true ;;
     *) exit 2 ;;
 esac
@@ -32,7 +32,7 @@ cloud_env=/etc/ict-2026-cloud.env
 dropin=/etc/systemd/system/$service.d/90-zhishao-cloud.conf
 config_changed=false
 allowed=localhost
-candidate_env=()
+candidate_env=(--setenv=GEOHAZARD_CLOUD_PREVIEW=1)
 
 check_health() {
     local attempt
@@ -152,6 +152,10 @@ flock -w 90 9
 previous=$(readlink -f "$current")
 [[ "$previous" == "$base/releases/"* && -x "$previous/.venv/bin/python" ]]
 systemctl is-active --quiet "$service"
+if [[ "$mode" == --publish-page && ( -e "$cloud_env" || -e "$dropin" ) ]]; then
+    echo '当前已有云服务绑定，请使用完整云服务验收流程，保留原有配置。' >&2
+    exit 1
+fi
 (cd "$stage" && sha256sum --check SHA256SUMS)
 
 release=$(mktemp -d "$base/releases/web-$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX")
@@ -164,6 +168,9 @@ if [[ "$overlay" == true ]]; then
     curl "${tls[@]}" "$site/" | cmp - "$previous/$web/dist/index.html"
     mkdir -p "$release/$web"
     cp -a "$previous/$web/dist" "$previous/$web/public" "$release/$web/"
+    # Never overlay files through a link into the live release.
+    [[ ! -L "$release/$web/dist" && ! -L "$release/$web/dist/assets" ]]
+    rm -rf -- "$release/$web/dist/assets/zhishao-cloud"
 fi
 tar --extract --gzip --file "$stage/web.tar.gz" --directory "$release" --no-same-owner --no-same-permissions
 dist="$release/$web/dist/index.html"
@@ -178,7 +185,7 @@ if [[ "$bind_cloud" == true ]]; then
     dcs=$(sed -n 's/^GEOHAZARD_DCS_HOST=//p' "$stage/cloud.env")
     [[ "$pg" =~ ^[0-9.]+$ && "$dcs" =~ ^[0-9.]+$ ]]
     allowed="localhost $pg/32 $dcs/32"
-    candidate_env+=(--property="EnvironmentFile=$stage/cloud.env" --setenv=GEOHAZARD_CLOUD_PREVIEW=1)
+    candidate_env+=(--property="EnvironmentFile=$stage/cloud.env")
 fi
 
 python3 -m venv "$release/.venv"
@@ -215,10 +222,11 @@ systemd-run --quiet --collect --unit="$candidate" --working-directory="$release"
     --property=ProtectSystem=strict --property=ProtectHome=yes --property=IPAddressDeny=any --property="IPAddressAllow=$allowed" \
     "${candidate_env[@]}" \
     --setenv=GEOHAZARD_HOST=127.0.0.1 --setenv="GEOHAZARD_PORT=$port" --setenv="GEOHAZARD_DATA_DIR=/run/$runtime" \
+    --setenv="GEOHAZARD_RESEARCH_REGISTRY=/run/$runtime/research.sqlite3" \
     --setenv=GEOHAZARD_DEMO=1 --setenv=GEOHAZARD_ACL=off --setenv=PYTHONDONTWRITEBYTECODE=1 --setenv=OPENBLAS_NUM_THREADS=1 \
     "$python" -m uvicorn geohazard_platform.main:app --host 127.0.0.1 --port "$port" --no-proxy-headers
 if ! check_health "http://127.0.0.1:$port" || ! curl -fsS --max-time 5 "http://127.0.0.1:$port/" | cmp - "$dist"; then
-    journalctl -u "$candidate" -n 24 --no-pager
+    echo '候选版健康或首页检查未通过。请在受信任终端核对服务日志。' >&2
     exit 1
 fi
 if [[ "$overlay" == true ]]; then
@@ -229,11 +237,11 @@ systemctl stop "$candidate"
 candidate=
 
 if [[ "$overlay" == true ]]; then
-    if [[ "$mode" != --publish-cloud ]]; then
+    if [[ "$mode" == --check-* ]]; then
         printf '候选版检查通过，首页保持一致，未切换网站或现场网关。\n'
         exit 0
     fi
-    bind_services
+    if [[ "$bind_cloud" == true ]]; then bind_services; fi
 else
     edge="$release/mini-pc-gateway/cloud"
     check_edge
@@ -244,9 +252,9 @@ systemctl restart "$service"
 check_health http://127.0.0.1:8000
 curl "${tls[@]}" "$site/" | cmp - "$dist"
 curl "${tls[@]}" "$site/api/v1/health" >/dev/null
-if [[ "$bind_cloud" == true ]]; then
+if [[ "$overlay" == true ]]; then
     check_page "$site" "${tls[@]}"
-    check_cloud "$site" no "${tls[@]}"
+    if [[ "$bind_cloud" == true ]]; then check_cloud "$site" no "${tls[@]}"; fi
 else
     bash "$edge/install.sh"
 fi
