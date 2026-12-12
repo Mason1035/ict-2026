@@ -7,6 +7,7 @@
 | 仅能访问官网 | `python3 scripts/huawei_cloud.py status` | 公开首页、健康接口、独立页面和云端读回状态，无需登录 |
 | 本机有开发依赖 | [启动本机演示](#local-demo) | PostgreSQL 真实写入、Redis 读回与四站交互，使用模拟遥测 |
 | 有现网 ECS 的 SSH 权限 | `python3 scripts/huawei_cloud.py check --web-only` | 临时上传和启动网站候选版，不切换现网 |
+| 能用 CloudShell 登录现网主机，本机缺少 SSH 配置 | [构建并上传验收包](#cloudshell-check) | 复用相同的网站验收脚本，不传数据库凭据 |
 | 已配置华为云 API 身份 | `inventory` 和 `plan` | 盘点同一 VPC 的可见实例、核对在售规格、预览按需计划 |
 | 已开通且保有项目状态和 SSH 权限 | `python3 scripts/huawei_cloud.py check` | 通过 ECS 候选版实测托管服务的内网读写 |
 
@@ -45,6 +46,10 @@ python3 scripts/huawei_cloud.py status
 - `deploy/huaweicloud/terraform/` 下的状态、备份和计划含明文凭据。保存在访问受限且加密的工作盘，妥善备份，禁止提交、上传、发给智能体或用 `terraform output -json` 展示。每套环境用自己的工作副本。已有开通状态时回到原目录，不要另建一份重复开通。
 
 ## 3. 预览和开通
+
+**使用 Flexus 应用服务器 L 实例时**，从 Flexus 控制台核对目标公网 IP，用底层[云主机 ID](https://support.huaweicloud.com/api-flexusl/query_server_0001.html)作为 `--ecs-id`。L 实例套餐 ID 不能代替云主机 ID。同区域、同账号建议复用 L 实例所在的 `vpc-default-smb`，详见[华为云内网连通说明](https://support.huaweicloud.com/flexusl_faq/faq_network_0004.html)。若当前身份或 Provider 无法查询该主机及其子网，停止自动开通，先核对实例类型和查询权限。
+
+仅有控制台登录时，可在同一区域只读查看「云数据库 RDS → 实例管理」和「分布式缓存服务 Redis 版 → 缓存管理」。核对企业项目和筛选条件。看到产品总览或访问失败时，不能判断实例数量。能登录 CloudShell 并不代表本机已有 Terraform 的云 API 身份。
 
 先运行模拟验收。首次初始化需要下载锁定的 Provider，模拟用例不查询云账号。后两条命令需要 ECS 的真实区域和实例 UUID，以及读取目标网络、实例和规格的权限。
 
@@ -103,6 +108,40 @@ python3 scripts/huawei_cloud.py publish --web-only --confirm-publish
 - 应用配置落到 ECS 的 `/etc/ict-2026-cloud.env`（0600），由 `ict-2026-demo.service.d/90-zhishao-cloud.conf` 引入。站内 HTTPS 首页、页面资源、健康状态或四站读回失败时，脚本尝试恢复旧链接和原服务配置并检查旧版。若只有 Mac 的外网复查失败，服务器可能已发布，先复核站点，避免重复切换。
 - 发布后用 `python3 scripts/huawei_cloud.py status` 复查。新入口为 `https://123.249.30.2/assets/zhishao-cloud/index.html`。为保留线上版本，此流程不往原首页插入按钮。完整构建本分支时可由首页「云服务」进入。绑定成功后应显示「华为云服务」「4 / 4 站」「已归档」「缓存命中」。选择站点查看最近 24 条摘要，切换湿润度、地表倾斜和演示指数。
 - 演示结束后，若不再需要付费服务，先由管理员停用上述专用绑定并确认平台回到本地存储，再核对项目专用实例、备份和计费项，按需导出数据并在控制台释放。只关闭网页或停止后台进程不会释放资源。脚本无自动销毁步骤。
+
+<a id="cloudshell-check"></a>
+
+### 用 CloudShell 在 Flexus L 或 ECS 上验收网站
+
+适用于已部署本项目的华为云主机。需要在控制台完成云账号和主机两次身份验证，具备运行临时 systemd 服务的权限。验收包只支持网站候选检查，不能通过追加选项发布或绑定数据库。
+
+1. 在 Mac 的仓库根目录运行 `python3 scripts/huawei_cloud.py package-check`。命令从当前 Git 提交取应用文件，构建独立页面，输出 `work/cloudshell.*/zhishao-check-*.tar.gz` 的实际路径。待验收的应用改动应先提交到功能分支。
+2. 在华为云控制台核对区域、实例名与公网 IP。选择「远程登录 → CloudShell 登录」，在华为云页面完成主机认证，勾选「打开远程主机文件树」。确认目标无误后，在远端执行下段命令，保留同一终端。
+
+```bash
+unset stage
+test -L /opt/ict-2026/current && systemctl is-active --quiet ict-2026-demo.service &&
+  stage=$(mktemp -d /var/tmp/ict-2026-web.XXXXXXXX) && echo "$stage"
+```
+
+3. 如果终端没有输出新目录，先核查服务。展开远程文件树的 `/var/tmp`，刷新后**先左键选中新目录，再右键选择「上传文件」**。只上传第一步生成的单个压缩包。[华为云文件传输说明](https://support.huaweicloud.com/usermanual-flexusl/flexusl_0011.html)
+4. 上传完成后在同一终端粘贴下面这段命令。只使用自己从可信代码生成的包。
+
+```bash
+(
+  set -euo pipefail
+  umask 022
+  [[ "$stage" =~ ^/var/tmp/ict-2026-web\.[[:alnum:]]+$ && -O "$stage" && ! -L "$stage" ]]
+  files=("$stage"/zhishao-check-*.tar.gz)
+  [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" ]]
+  tar -xzf "${files[0]}" -C "$stage" --no-same-owner --no-same-permissions check.sh web.tar.gz SHA256SUMS
+  bash "$stage/check.sh"
+  test ! -e "$stage"
+  systemctl is-active ict-2026-demo.service
+)
+```
+
+基础依赖声明相同时，网站候选版只读复用已安装的 Python 依赖，从独立目录加载新代码。依赖不同时会在候选目录创建临时虚拟环境。看到「候选版检查通过」和 `active` 表明网站资源与后端通过验收，当前网站仍在运行。验收脚本会清理临时进程、临时发布目录及上传目录。若在脚本启动前中断，检查本次创建的目录是否有遗留文件。
 
 ## 5. 说明数据来源
 

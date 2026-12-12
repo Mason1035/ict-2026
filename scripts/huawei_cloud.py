@@ -213,6 +213,9 @@ def deploy(args):
         raise ValueError("发布会切换线上版本。确认后再使用 publish --confirm-publish。")
     env = {k: v for k, v in os.environ.items() if not k.startswith(
         ("HW_", "HUAWEICLOUD_", "TF_", "GEOHAZARD_", "ICT_CLOUD_"))}
+    if args.command == "package-check":
+        subprocess.run([str(ROOT / "deploy-web.command"), "--package-page"], env=env, check=True)
+        return
     if args.web_only:
         mode = "--publish-page" if publish else "--check-page"
         subprocess.run([str(ROOT / "deploy-web.command"), mode], env=env, check=True)
@@ -244,6 +247,7 @@ def main():
         plan.add_argument("--ecs-id", required=True)
     apply = actions.add_parser("apply", allow_abbrev=False, help="执行已核对的开通计划")
     apply.add_argument("--confirm-cost", action="store_true")
+    actions.add_parser("package-check", allow_abbrev=False, help="仅本地构建 CloudShell 网站验收包，不连接 SSH")
     check = actions.add_parser("check", allow_abbrev=False, help="上传隔离候选版并检查，不切换版本")
     check.add_argument("--web-only", action="store_true", help="跳过云服务绑定，仅检查网站")
     publish = actions.add_parser("publish", allow_abbrev=False, help="检查后切换云端应用")

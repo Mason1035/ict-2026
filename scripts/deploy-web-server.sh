@@ -147,7 +147,7 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 
-exec 9>"$base/.web-deploy.lock"
+exec 9>>"$base/.web-deploy.lock"
 flock -w 90 9
 previous=$(readlink -f "$current")
 [[ "$previous" == "$base/releases/"* && -x "$previous/.venv/bin/python" ]]
@@ -188,24 +188,47 @@ if [[ "$bind_cloud" == true ]]; then
     candidate_env+=(--property="EnvironmentFile=$stage/cloud.env")
 fi
 
-python3 -m venv "$release/.venv"
-python="$release/.venv/bin/python"
 requirements=platform_backend/pyproject.toml
-extras=
-if [[ "$bind_cloud" == true || -f "$cloud_env" ]]; then extras='[cloud]'; fi
-if cmp -s "$previous/$requirements" "$release/$requirements" &&
-    "$previous/.venv/bin/python" -c 'import setuptools' >/dev/null 2>&1 &&
-    { [[ -z "$extras" ]] || "$previous/.venv/bin/python" -c 'import psycopg, redis' >/dev/null 2>&1; }; then
-    previous_packages=$("$previous/.venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
-    packages=$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
-    cp -a -- "$previous_packages/." "$packages/"
-    "$python" -m pip --disable-pip-version-check install --quiet --no-index --no-deps --no-build-isolation --editable "$release/platform_backend"
+base_dependencies_match() {
+    python3 -B - "$previous/$requirements" "$release/$requirements" <<'PY'
+import sys, tomllib
+from pathlib import Path
+
+def runtime(path):
+    project = tomllib.loads(Path(path).read_text())["project"]
+    return project["requires-python"], project["dependencies"]
+
+sys.exit(0 if runtime(sys.argv[1]) == runtime(sys.argv[2]) else 1)
+PY
+}
+
+# Web-only preflight can use installed libraries read-only. Never publish a release
+# that depends on another release's environment. Cloud checks need the cloud extras.
+candidate_path=
+if [[ "$mode" == --check-page ]] && base_dependencies_match; then
+    python="$previous/.venv/bin/python"
+    candidate_path="$release/platform_backend/src:$release"
+    candidate_env+=("--setenv=PYTHONPATH=$candidate_path")
+    printf '候选版只读复用当前 Python 依赖。\n'
 else
-    "$python" -m pip --isolated install --disable-pip-version-check --index-url https://mirrors.huaweicloud.com/repository/pypi/simple \
-        --prefer-binary --timeout 30 --retries 3 --editable "$release/platform_backend$extras"
+    python3 -m venv "$release/.venv"
+    python="$release/.venv/bin/python"
+    extras=
+    if [[ "$bind_cloud" == true || -f "$cloud_env" ]]; then extras='[cloud]'; fi
+    if cmp -s "$previous/$requirements" "$release/$requirements" &&
+        "$previous/.venv/bin/python" -c 'import setuptools' >/dev/null 2>&1 &&
+        { [[ -z "$extras" ]] || "$previous/.venv/bin/python" -c 'import psycopg, redis' >/dev/null 2>&1; }; then
+        previous_packages=$("$previous/.venv/bin/python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+        packages=$("$python" -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+        cp -a -- "$previous_packages/." "$packages/"
+        "$python" -m pip --disable-pip-version-check install --quiet --no-index --no-deps --no-build-isolation --editable "$release/platform_backend"
+    else
+        "$python" -m pip --isolated install --no-cache-dir --disable-pip-version-check --index-url https://mirrors.huaweicloud.com/repository/pypi/simple \
+            --prefer-binary --timeout 30 --retries 3 --editable "$release/platform_backend$extras"
+    fi
+    "$python" -m pip check
 fi
-"$python" -m pip check
-"$python" - "$release/platform_backend/src/geohazard_platform/__init__.py" <<'PY'
+PYTHONPATH="$candidate_path" "$python" -B - "$release/platform_backend/src/geohazard_platform/__init__.py" <<'PY'
 from pathlib import Path
 import sys
 import geohazard_platform

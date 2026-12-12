@@ -113,7 +113,7 @@ def test_provider_failure_does_not_echo_configuration(monkeypatch, capsys):
     assert "internal-only-data" not in str(alert.value) + str(capsys.readouterr())
 
 
-@pytest.mark.parametrize("action", ["check", "publish"])
+@pytest.mark.parametrize("action", ["check", "publish", "package-check"])
 def test_web_only_does_not_request_terraform_or_pass_through_credentials(monkeypatch, action):
     seen = []
 
@@ -130,7 +130,7 @@ def test_web_only_does_not_request_terraform_or_pass_through_credentials(monkeyp
             cli.deploy(args)
         args.confirm_publish = True
     cli.deploy(args)
-    assert seen == [[f"--{action}-page"]]
+    assert seen == [["--package-page" if action == "package-check" else f"--{action}-page"]]
 
 
 @pytest.mark.parametrize("mode,expected", [("absent", "尚未发布"), ("local", "未确认"), ("ok", "Redis 命中"), ("stale", "")])

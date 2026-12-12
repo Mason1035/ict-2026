@@ -17,6 +17,10 @@ systemd-run() {
     echo run >> "$SANDBOX/events"
     [[ "$*" == *"DynamicUser=yes"* && "$*" == *"IPAddressDeny=any"* ]]
     [[ "$*" == *"GEOHAZARD_CLOUD_PREVIEW=1"* && "$*" == *"GEOHAZARD_DATA_DIR=/run/"* ]]
+    if [[ "$mode" == --check-page ]]; then
+        [[ "$*" == *"PYTHONPATH=$release/platform_backend/src:$release"* ]]
+        [[ "$*" == *"$previous/.venv/bin/python"* && ! -d "$release/.venv" ]]
+    fi
     if [[ "$mode" == *-cloud ]]; then
         [[ "$*" == *"EnvironmentFile=$stage/cloud.env"* && "$*" == *"localhost 10.1.1.22/32 10.1.1.23/32"* ]]
     else
@@ -60,7 +64,7 @@ curl() {
 
 
 @pytest.mark.parametrize("mode,fault,prior", [
-    ("--check-page", "", False), ("--check-cloud", "", True),
+    ("--check-page", "", False), ("--check-page", "before", False), ("--check-cloud", "", True),
     ("--publish-page", "", False), ("--publish-page", "existing", True),
     ("--publish-page", "after", False), ("--publish-cloud", "", False),
     ("--publish-cloud", "before", False), ("--publish-cloud", "after", False),
@@ -86,6 +90,19 @@ def test_release_in_temporary_filesystem(tmp_path, mode, fault, prior):
         (assets / name).write_text("candidate " + name)
     with tarfile.open(stage / "web.tar.gz", "w:gz") as archive:
         archive.add(assets, arcname=str(CLOUD))
+        if mode == "--check-page":
+            # The live Python environment lacks the optional cloud extra.
+            backend = old / "platform_backend"
+            backend.mkdir()
+            base_requirements = '[project]\nrequires-python=">=3.11"\ndependencies=[]\n'
+            (backend / "pyproject.toml").write_text(base_requirements)
+            candidate_backend = tmp_path / "new"
+            package = candidate_backend / "src/geohazard_platform"
+            package.mkdir(parents=True)
+            (package / "__init__.py").touch()
+            (candidate_backend / "pyproject.toml").write_text(
+                base_requirements + '[project.optional-dependencies]\ncloud=["redis"]\n')
+            archive.add(candidate_backend, arcname="platform_backend")
     envfile = tmp_path / "etc/ict-2026-cloud.env"
     envfile.parent.mkdir()
     drop = tmp_path / "etc/systemd/system/ict-2026-demo.service.d/90-zhishao-cloud.conf"
@@ -101,7 +118,8 @@ def test_release_in_temporary_filesystem(tmp_path, mode, fault, prior):
     src = SCRIPT.read_text().replace("^/var/tmp/", "^$SANDBOX/").replace(
         "base=/opt/ict-2026", 'base="$SANDBOX/opt"').replace("=/etc/", "=$SANDBOX/etc/")
     assert "/var/tmp/" not in src and "=/etc/" not in src and "base=/opt/" not in src
-    src = src[:src.index("python3 -m venv")] + "python=python3\n" + src[src.index('runtime="ict-2026-preflight-'):]
+    if mode != "--check-page":
+        src = src[:src.index("requirements=platform_backend/")] + "python=python3\n" + src[src.index('runtime="ict-2026-preflight-'):]
     outcome = subprocess.run(["bash", "-c", SHELL + src, "simulation", str(stage), mode],
                              cwd=tmp_path, capture_output=True, text=True, timeout=30,
                              env={"PATH": os.environ["PATH"], "SANDBOX": str(tmp_path), "FAULT": fault})
@@ -112,7 +130,7 @@ def test_release_in_temporary_filesystem(tmp_path, mode, fault, prior):
     assert (current / WEB / "dist/assets/current.js").read_text() == "live"
     assert "edge" not in events
     assert ("run" in events.splitlines()) == (fault not in {"before", "existing"}), outcome.stderr
-    if mode.startswith("--check-"):
+    if mode.startswith("--check-") and not fault:
         assert "候选版检查通过" in outcome.stdout
     if mode.startswith("--publish-") and not fault:
         assert current.resolve() != old and (current / CLOUD / "index.html").is_file()

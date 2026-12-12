@@ -11,7 +11,7 @@ mode=${1:---check-page}
 [[ $# -le 1 ]] || exit 2
 ssh_options=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8)
 case "$mode" in
-    --check|--publish|--check-page|--publish-page) ;;
+    --check|--publish|--check-page|--publish-page|--package-page) ;;
     --check-cloud|--publish-cloud)
         cloud_file=${ICT_CLOUD_FILE:?请使用 scripts/huawei_cloud.py}
         unset ICT_CLOUD_FILE
@@ -21,11 +21,11 @@ case "$mode" in
             "ip -o -4 addr show | awk '{print \$4}' | cut -d/ -f1 | grep -Fxq '$ICT_CLOUD_ECS_IP'" \
             || { echo 'SSH 目标与开通时的 ECS 内网地址不符，或 SSH 不可用。' >&2; exit 1; }
         ;;
-    *) printf '用法：%s [--check-page | --check | --publish]。云服务请使用 scripts/huawei_cloud.py。\n' "$0" >&2; exit 2 ;;
+    *) printf '用法：%s [--check-page | --package-page | --check | --publish]。云服务请使用 scripts/huawei_cloud.py。\n' "$0" >&2; exit 2 ;;
 esac
 
 # Check the existing release before building or transmitting a candidate.
-if [[ "$mode" == *-page || "$mode" == *-cloud ]]; then
+if [[ "$mode" != --package-page && ( "$mode" == *-page || "$mode" == *-cloud ) ]]; then
     /usr/bin/ssh -T "${ssh_options[@]}" "$server" \
         'test -L /opt/ict-2026/current && test -s /opt/ict-2026/current/apps/geohazard-demo/dist/index.html && systemctl is-active --quiet ict-2026-demo.service' \
         || { echo 'SSH 或当前站点检查未通过。请核对已授权的 SSH 配置和现有服务。未上传候选版。' >&2; exit 1; }
@@ -50,16 +50,23 @@ source_paths=(
 )
 if [[ "$mode" == --publish || "$mode" == --check ]]; then source_paths+=(mini-pc-gateway/cloud); fi
 
-printf '正在构建当前工作副本…\n'
-/usr/bin/tar --no-xattrs --no-acls \
-    --exclude=node_modules --exclude=dist --exclude=__pycache__ --exclude=.DS_Store \
-    --exclude=.git --exclude=.env --exclude='.env.*' --exclude='*.egg-info' \
-    --exclude='*.env' --exclude='*.pem' --exclude='*.key' --exclude='*.private.json' \
-    --exclude='*.sqlite*' --exclude='*.db' -C "$root" -cf - "${source_paths[@]}" \
-    | /usr/bin/tar -xf - -C "$source_dir"
+if [[ "$mode" == --package-page ]]; then
+    # A portable package can leave this machine. Only include committed application files.
+    commit=$(git -C "$root" rev-parse HEAD)
+    printf '正在从当前 Git 提交构建 CloudShell 网站验收包…\n'
+    git -C "$root" archive "$commit" -- "${source_paths[@]}" | /usr/bin/tar -xf - -C "$source_dir"
+else
+    printf '正在构建当前工作副本…\n'
+    /usr/bin/tar --no-xattrs --no-acls \
+        --exclude=node_modules --exclude=dist --exclude=__pycache__ --exclude=.DS_Store \
+        --exclude=.git --exclude=.env --exclude='.env.*' --exclude='*.egg-info' \
+        --exclude='*.env' --exclude='*.pem' --exclude='*.key' --exclude='*.private.json' \
+        --exclude='*.sqlite*' --exclude='*.db' -C "$root" -cf - "${source_paths[@]}" \
+        | /usr/bin/tar -xf - -C "$source_dir"
+fi
 (
     cd "$source_dir/apps/geohazard-demo"
-    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --no-audit --no-fund
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm ci --prefer-offline --no-audit --no-fund
     if [[ "$mode" == *-cloud || "$mode" == *-page ]]; then
         npm run build:cloud
     else
@@ -67,7 +74,9 @@ printf '正在构建当前工作副本…\n'
     fi
 )
 
-if [[ -f "$root/SOURCE_COMMIT" ]]; then
+if [[ "$mode" == --package-page ]]; then
+    printf '%s\n' "$commit" > "$source_dir/SOURCE_BASE_COMMIT"
+elif [[ -f "$root/SOURCE_COMMIT" ]]; then
     cp "$root/SOURCE_COMMIT" "$source_dir/SOURCE_BASE_COMMIT"
 else
     git -C "$root" rev-parse HEAD > "$source_dir/SOURCE_BASE_COMMIT"
@@ -80,6 +89,22 @@ else
 fi
 /usr/bin/tar --no-xattrs --no-acls -C "$source_dir" -czf "$build/web.tar.gz" "${content[@]}"
 (cd "$build" && /usr/bin/shasum -a 256 web.tar.gz > SHA256SUMS)
+
+if [[ "$mode" == --package-page ]]; then
+    # Fix the action in the uploaded entry point. It accepts no options or binding files.
+    {
+        echo '#!/usr/bin/env bash'
+        echo '[[ $# == 0 ]] || exit 2'
+        echo 'set -- "$(cd -- "$(dirname -- "$0")" && pwd -P)" --check-page'
+        cat "$root/scripts/deploy-web-server.sh"
+    } > "$build/check.sh"
+    mkdir -p "$root/work"
+    out=$(mktemp -d "$root/work/cloudshell.XXXXXXXX")
+    bundle="$out/zhishao-check-${out##*.}.tar.gz"
+    /usr/bin/tar --no-xattrs --no-acls -C "$build" -czf "$bundle" web.tar.gz SHA256SUMS check.sh
+    printf '仅网站验收包已生成，尚未上传或部署。\n%s\n' "$bundle"
+    exit 0
+fi
 
 printf '正在上传到华为云…\n'
 remote_stage=$(/usr/bin/ssh -T "${ssh_options[@]}" "$server" 'mktemp -d /var/tmp/ict-2026-web.XXXXXXXX')

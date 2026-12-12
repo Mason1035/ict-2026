@@ -138,9 +138,11 @@ python3 scripts/huawei_cloud.py status
 python3 scripts/huawei_cloud.py check --web-only
 ```
 
+如果能用华为云 CloudShell 登录主机，可在 Mac 运行 `python3 scripts/huawei_cloud.py package-check`，按[CloudShell 验收步骤](deploy/huaweicloud/README.md#cloudshell-check)上传到已登录的目标主机。服务器无需安装 Node.js。
+
 [开通、快速部署与本机演示](deploy/huaweicloud/README.md) · [四站云服务页本机联调截图](docs/readme-media/cloud-showcase.png)
 
-云服务页只归档四个内置演示站的摘要，原始遥测和现场数据仍由现有平台保存。当前分支已完成本地数据库联调，华为云开通与发布需在授权环境验收。
+云服务页只归档四个内置演示站的摘要，原始遥测和现场数据仍由现有平台保存。2026-12-12 已完成本机 PostgreSQL、Redis 联调，在华为云 Flexus L 实例通过隔离网站候选验收。此次验收未开通托管实例，未切换正式版本。
 
 ### 原有完整发布流程
 
