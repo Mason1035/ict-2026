@@ -1,12 +1,21 @@
-# 06 参考资料入口
+# 06  参考资料
 
-本轮参考文献及原始链接已随专题正文整理，便于按论点审阅：
+2026-12-12  /  1183c6e
 
-- [国内外研究与同类技术](../07_technology_survey/)：学术研究、官方产品与比较边界。
-- [创新论证](../08_innovation/)：候选机制与已有技术的对应。
-- [实验与评价](../09_experiment_design/)：方法、指标与统计依据。
-- [系统测试](../10_testing/)：协议、软件和工程验收依据。
-- [成本分析](../11_cost_analysis/)：型号、价格来源与查询日期。
-- [专利与知识产权](../12_patents/)：六份公开专利及官方法律来源。
+文献保留原检索日期。项目证据按本次固定提交引用。
 
-外部论文、产品指标与专利描述不作为本项目实测结果。更新文献时保留题名、年份、稳定链接、访问日期及其支持的具体论点。
+[35 项实付明细](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/reference/04_%E5%AE%9E%E9%AA%8C%E5%AE%A4%E7%A1%AC%E4%BB%B6BOM%E4%B8%8E%E5%AE%9E%E4%BB%98%E6%88%90%E6%9C%AC%E6%B8%85%E5%8D%95.md)、[上电实拍](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/hardware_images/node01_enclosure_powered_front.jpg)、[开盖实拍](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/hardware_images/node01_internal_wiring_open_box.jpg)、[沙盘全景](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/hardware_images/sandbox01_full_test_rig.jpg)、[接线框图](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/wiring/NODE-01/figures/node01_module_interconnect.png)
+
+[外壳渲染](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/hardware/node01_enclosure/renders/node01_3d_preview.png)、[封装与模型](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/hardware/node01_enclosure/README.md)、[接线与电源](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/wiring/NODE-01/README.md)、[实验批次](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md)、[耐久与恢复](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/devlog/%E6%9D%8E%E9%9D%92%E5%8E%9F/evidence/2026-12-02-node01-reliability-atlas-e2e/README.md)
+
+[回放规则](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md)、[湿润判据](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/firmware/node01/components/node_runtime/include/node/sandbox_wetting.hpp)、[网关验收](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md)、[补传明细](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/verification.json)、[消音实测](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md)
+
+[网关决策](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/decisions/ADR-0001-multi-device-gateway-architecture.md)、[实验室范围](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md)、[野外提案](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/decisions/ADR-0003-v2-distributed-field-architecture.md)、[MIT 许可](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/LICENSE)、[项目说明](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/README.md)
+
+[状态快照](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/project_status.json)、[云部署说明](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/deploy/huaweicloud/README.md)、[昇腾推理](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/experiments/atlas_public_sensor_v1/deployment_results_2026-10-20.md)、[实物与平台](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/ict-2026-preliminary/README.md)、[本机四站演示](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/readme-media/cloud-showcase.png)
+
+[降雨控制](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/firmware/SANDBOX01_Rain_Controller/README.md)、[卫星帧预留](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/mini-pc-gateway/windows/satellite/frame.go)、[顶视布局](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/wiring/NODE-01/figures/node01_3d_topdown_layout_design.jpg)、[开孔蓝图](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/wiring/NODE-01/figures/node01_3d_four_walls_cutout_blueprint.jpg)、[实拍索引](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/hardware_images/README.md)
+
+[工程进展](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/PROJECT_STATUS_AND_READINESS.md)、[倾角判据](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/firmware/node01/components/node_runtime/include/node/sandbox_tilt.hpp)、[土壤标定](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/platform_backend/src/geohazard_platform/soil_calibration.py)
+
+[同类研究](../07_technology_survey/)与[专利文献](../12_patents/)中保留外部引文。

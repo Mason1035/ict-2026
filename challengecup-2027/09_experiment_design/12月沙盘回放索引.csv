@@ -1,0 +1,5 @@
+﻿"场次","PWM 档位","TOP 最大","TOE 最大","触发","门槛（百分点）","代码基线","报告路径"
+"N0001557","无雨","0.19°","0.18°","未触发","15 / 55（历史）","1183c6e","docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md"
+"N0001559","50%","1.22°","0.44°","土壤","15 / 55（历史）","1183c6e","docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md"
+"N0001560","70%","0.78°","0.99°","土壤","15 / 55（历史）","1183c6e","docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md"
+"N0001561","100%","1.24°","2.17°","土壤，隔离 AIN0","15 / 55（历史）","1183c6e","docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md"
