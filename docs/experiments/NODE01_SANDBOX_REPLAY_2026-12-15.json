@@ -1,0 +1,1338 @@
+{
+  "scope": "TEST_ONLY",
+  "source_bits": {
+    "TOP": 1,
+    "TOE": 2,
+    "SOIL": 4
+  },
+  "runs": {
+    "N0001557": {
+      "rain_pwm": 0,
+      "rain_start_ms_estimate": null,
+      "sha256": "e6a4023049c48487b2cc3673c13bf1c570fcf3b48701c240223d4afac0f10892",
+      "ain0_masked_in_replay": false,
+      "cases": {
+        "firmware_mps2_0ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1186941,
+              "time_ms": 19400
+            },
+            "TOE": {
+              "degrees": 0.07401875,
+              "time_ms": 19100
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20100,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "firmware_mps2_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1855749,
+              "time_ms": 18725
+            },
+            "TOE": {
+              "degrees": 0.1758294,
+              "time_ms": 67325
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20125,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "firmware_mps2_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1297215,
+              "time_ms": 30050
+            },
+            "TOE": {
+              "degrees": 0.08392937,
+              "time_ms": 38150
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20150,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "firmware_mps2_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1136409,
+              "time_ms": 19275
+            },
+            "TOE": {
+              "degrees": 0.1170339,
+              "time_ms": 67175
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20175,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "six_face_offline_0ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1101434,
+              "time_ms": 19400
+            },
+            "TOE": {
+              "degrees": 0.07132626,
+              "time_ms": 19100
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20100,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "six_face_offline_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1813082,
+              "time_ms": 18725
+            },
+            "TOE": {
+              "degrees": 0.1724585,
+              "time_ms": 67325
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20125,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "six_face_offline_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1203313,
+              "time_ms": 30050
+            },
+            "TOE": {
+              "degrees": 0.07912937,
+              "time_ms": 38150
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20150,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        },
+        "six_face_offline_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.1119058,
+              "time_ms": 19275
+            },
+            "TOE": {
+              "degrees": 0.1219466,
+              "time_ms": 67175
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20175,
+              "state": "NORMAL",
+              "sources": 0
+            }
+          ]
+        }
+      }
+    },
+    "N0001559": {
+      "rain_pwm": 50,
+      "rain_start_ms_estimate": 51616,
+      "sha256": "1e9a4fdcdbf847c068362e302061c1b2a7c6d91f9256cd70d03bc21e51cfef77",
+      "ain0_masked_in_replay": false,
+      "cases": {
+        "firmware_mps2_0ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.217561,
+              "time_ms": 98900
+            },
+            "TOE": {
+              "degrees": 0.4441136,
+              "time_ms": 80900
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20100,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61700,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65100,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.218365,
+              "time_ms": 102525
+            },
+            "TOE": {
+              "degrees": 0.4149588,
+              "time_ms": 84125
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20125,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61625,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65125,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.211439,
+              "time_ms": 102650
+            },
+            "TOE": {
+              "degrees": 0.4284154,
+              "time_ms": 77650
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20150,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61650,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65150,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.21547,
+              "time_ms": 102075
+            },
+            "TOE": {
+              "degrees": 0.4356619,
+              "time_ms": 80175
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20175,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61675,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65175,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_0ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.17653,
+              "time_ms": 98900
+            },
+            "TOE": {
+              "degrees": 0.4379019,
+              "time_ms": 80900
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20100,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61700,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65100,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.177361,
+              "time_ms": 102525
+            },
+            "TOE": {
+              "degrees": 0.409739,
+              "time_ms": 84125
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20125,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61625,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65125,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.170527,
+              "time_ms": 102650
+            },
+            "TOE": {
+              "degrees": 0.4233615,
+              "time_ms": 77650
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20150,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61650,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65150,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.174699,
+              "time_ms": 102075
+            },
+            "TOE": {
+              "degrees": 0.4302385,
+              "time_ms": 80175
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20175,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 61675,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 65175,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        }
+      }
+    },
+    "N0001560": {
+      "rain_pwm": 70,
+      "rain_start_ms_estimate": 34430,
+      "sha256": "fdf78ae26fa889b04221a6403f837f3a47d0d370e5c325e24adb023638201dd4",
+      "ain0_masked_in_replay": false,
+      "cases": {
+        "firmware_mps2_0ms": {
+          "samples": 1201,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.7813459,
+              "time_ms": 93500
+            },
+            "TOE": {
+              "degrees": 0.6339648,
+              "time_ms": 93500
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20600,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38600,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70700,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.6003569,
+              "time_ms": 93525
+            },
+            "TOE": {
+              "degrees": 0.8209146,
+              "time_ms": 117125
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20625,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38625,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70625,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.6240098,
+              "time_ms": 100550
+            },
+            "TOE": {
+              "degrees": 0.9940628,
+              "time_ms": 101250
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20650,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38650,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70650,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.7099674,
+              "time_ms": 93475
+            },
+            "TOE": {
+              "degrees": 0.5954478,
+              "time_ms": 93475
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20675,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38675,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70675,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_0ms": {
+          "samples": 1201,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.7579558,
+              "time_ms": 93500
+            },
+            "TOE": {
+              "degrees": 0.6262009,
+              "time_ms": 93500
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20600,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38600,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70700,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.5824909,
+              "time_ms": 93525
+            },
+            "TOE": {
+              "degrees": 0.8170919,
+              "time_ms": 117125
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20625,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38625,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70625,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.6049027,
+              "time_ms": 101250
+            },
+            "TOE": {
+              "degrees": 0.9859589,
+              "time_ms": 101250
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20650,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38650,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70650,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.690405,
+              "time_ms": 93475
+            },
+            "TOE": {
+              "degrees": 0.5898349,
+              "time_ms": 93475
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20675,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 38675,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 70675,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        }
+      }
+    },
+    "N0001561": {
+      "rain_pwm": 100,
+      "rain_start_ms_estimate": 35558,
+      "sha256": "4dcf93c212de7de1d0fd53554de92c87f87162a7ff8d772c0a4cbd0473ddbc4b",
+      "ain0_masked_in_replay": true,
+      "cases": {
+        "firmware_mps2_0ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.680988,
+              "time_ms": 91400
+            },
+            "TOE": {
+              "degrees": 2.173128,
+              "time_ms": 91300
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20600,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40100,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44600,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.076655,
+              "time_ms": 91325
+            },
+            "TOE": {
+              "degrees": 1.293466,
+              "time_ms": 115325
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20625,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40125,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44625,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.24112,
+              "time_ms": 91450
+            },
+            "TOE": {
+              "degrees": 1.416927,
+              "time_ms": 117350
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20650,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40150,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44650,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "firmware_mps2_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.006194,
+              "time_ms": 89175
+            },
+            "TOE": {
+              "degrees": 1.856673,
+              "time_ms": 89175
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20675,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40175,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44675,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_0ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.6623429,
+              "time_ms": 91400
+            },
+            "TOE": {
+              "degrees": 2.150495,
+              "time_ms": 91300
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 1,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 0,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20600,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40100,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44600,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_25ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.048292,
+              "time_ms": 91325
+            },
+            "TOE": {
+              "degrees": 1.283137,
+              "time_ms": 115325
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 1
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 25,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20625,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40125,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44625,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_50ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 1.209013,
+              "time_ms": 91450
+            },
+            "TOE": {
+              "degrees": 1.409588,
+              "time_ms": 117350
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 50,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20650,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40150,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44650,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        },
+        "six_face_offline_75ms": {
+          "samples": 1200,
+          "peak_relative_tilt": {
+            "TOP": {
+              "degrees": 0.9811842,
+              "time_ms": 89175
+            },
+            "TOE": {
+              "degrees": 1.842388,
+              "time_ms": 89175
+            }
+          },
+          "unavailable_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "imu_alarm_ticks": {
+            "TOP": 0,
+            "TOE": 0
+          },
+          "output_transitions": [
+            {
+              "time_ms": 75,
+              "state": "COLLECTING",
+              "sources": 0
+            },
+            {
+              "time_ms": 20675,
+              "state": "NORMAL",
+              "sources": 0
+            },
+            {
+              "time_ms": 40175,
+              "state": "LED",
+              "sources": 4
+            },
+            {
+              "time_ms": 44675,
+              "state": "BUZZER",
+              "sources": 4
+            }
+          ]
+        }
+      }
+    }
+  }
+}
