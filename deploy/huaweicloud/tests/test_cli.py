@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -34,6 +35,16 @@ def test_approval_required_before_any_external_action(command):
     assert "--confirm" in result.stderr
 
 
+def test_plan_lock_rejects_a_second_writer_then_releases(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud, "TF", tmp_path)
+    with cloud.planning_lock():
+        with pytest.raises(ValueError, match="另一个终端"):
+            with cloud.planning_lock():
+                pytest.fail("concurrent writer acquired the plan lock")
+    with cloud.planning_lock():
+        assert (tmp_path / ".services.lock").is_file()
+
+
 def binding():
     return dict(ecs_ip="192.168.8.1", pg_host="192.168.8.2", pg_user="zhishao_app", pg_db="zhishao_demo",
                 pg_pass="A4_bx!" * 4, dcs_pass="T3-em!" * 4, dcs_host="192.168.8.3", dcs_port=6379)
@@ -55,6 +66,7 @@ def test_check_keeps_credentials_out_of_arguments_and_removes_temporary_file(tmp
     monkeypatch.setenv("HW_SECRET_KEY", "not-for-deploy")
     (tmp_path / "terraform.tfstate").write_text("{}")
     observed = []
+    run_local = subprocess.run
 
     def fake_run(args, **kwargs):
         if args[0] == "terraform":
@@ -64,8 +76,23 @@ def test_check_keeps_credentials_out_of_arguments_and_removes_temporary_file(tmp
         assert args[1:] == ["--check-cloud"]
         assert "HW_SECRET_KEY" not in kwargs["env"]
         path = Path(kwargs["env"]["ICT_CLOUD_FILE"])
-        assert path.stat().st_mode & 0o777 == 0o600
-        assert path.read_text() == cloud.runtime_config(binding())
+        if os.name == "nt":
+            # Windows inherits the private temporary directory's ACL, not POSIX mode bits.
+            acl = run_local(
+                ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                 "$ErrorActionPreference = 'Stop'\n"
+                 "$rules = [System.IO.File]::GetAccessControl($env:ICT_CLOUD_FILE).GetAccessRules("
+                 "$true, $true, [System.Security.Principal.SecurityIdentifier])\n"
+                 "$rules | Where-Object AccessControlType -eq Allow | "
+                 "ForEach-Object { $_.IdentityReference.Value }"],
+                env=kwargs["env"], capture_output=True, text=True,
+            )
+            assert acl.returncode == 0, acl.stderr
+            allowed = set(acl.stdout.split())
+            assert allowed and allowed <= {"S-1-5-18", "S-1-5-32-544", "S-1-3-4"}
+        else:
+            assert path.stat().st_mode & 0o777 == 0o600
+        assert path.read_bytes() == cloud.runtime_config(binding()).encode("ascii")
         assert binding()["pg_pass"] not in repr(args)
         observed.append(path)
         raise subprocess.CalledProcessError(1, args)

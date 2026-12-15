@@ -5,6 +5,8 @@ provider "registry.terraform.io/hashicorp/random" {
   version     = "3.7.2"
   constraints = "3.7.2"
   hashes = [
+    "h1:0hcNr59VEJbhZYwuDE/ysmyTS0evkfcLarlni+zATPM=",
+    "h1:356j/3XnXEKr9nyicLUufzoF4Yr6hRy481KIxRVpK0c=",
     "h1:KG4NuIBl1mRWU0KD/BGfCi1YN/j3F7H4YgeeM7iSdNs=",
     "zh:14829603a32e4bc4d05062f059e545a91e27ff033756b48afbae6b3c835f508f",
     "zh:1527fb07d9fea400d70e9e6eb4a2b918d5060d604749b6f1c361518e7da546dc",
@@ -25,7 +27,9 @@ provider "registry.terraform.io/huaweicloud/huaweicloud" {
   version     = "1.101.0"
   constraints = "1.101.0"
   hashes = [
+    "h1:+py3loJsuP5BDaLKSORIG3IwhsHp9SEEeJN06SvOwE4=",
     "h1:PAkHGwIFui71QsM7jFsjzv6P3H/w4SJ++oaoPp38bug=",
+    "h1:y0szy5ciQYe1foNhCxIEzlvJyCInANbaplYVYSuLBHY=",
     "zh:0a486033eaa3a5cc8b6d81dc5588be5cae11690db8029b16b874896c8b74b6ec",
     "zh:35d5f3adbfc8c396c38b25f4faa20e337e474cb5ff2abf557141b574a6348fb0",
     "zh:3d4f83a3409d5ec923cb6791c388651b80af8ea2953ebeec5af662fc2e430fb1",

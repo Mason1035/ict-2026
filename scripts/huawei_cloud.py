@@ -98,11 +98,16 @@ def review(plan: dict) -> int:
 @contextmanager
 def planning_lock():
     # Avoids a second terminal replacing an approved plan during review/apply.
-    import fcntl
-    with (TF / ".services.lock").open("a") as lock:
+    with (TF / ".services.lock").open("a+b") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except (BlockingIOError, PermissionError):
             raise ValueError("另一个终端正在处理开通计划。") from None
         yield
 
@@ -226,8 +231,10 @@ def deploy(args):
     values = terraform("output", "-json", "runtime", capture=True)
     with tempfile.TemporaryDirectory(prefix="zhishao-binding-") as folder:
         binding = Path(folder) / "cloud.env"
-        binding.write_text(runtime_config(values), encoding="ascii")
-        binding.chmod(0o600)
+        with binding.open("x", encoding="ascii", newline="\n") as stream:
+            if os.name != "nt":
+                os.fchmod(stream.fileno(), 0o600)
+            stream.write(runtime_config(values))
         env.update(ICT_CLOUD_FILE=str(binding), ICT_CLOUD_ECS_IP=values["ecs_ip"])
         mode = "--publish-cloud" if publish else "--check-cloud"
         subprocess.run([str(ROOT / "deploy-web.command"), mode], env=env, check=True)
