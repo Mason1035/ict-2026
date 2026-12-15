@@ -1,16 +1,44 @@
 {
   "status_schema_version": "zhifang.repository-status.v1",
-  "as_of": "2026-12-12",
+  "as_of": "2026-12-15",
+  "ict_preliminary_submission": {
+    "status": "submitted",
+    "date": "2026-12-15",
+    "confirmation": "reported_by_team",
+    "materials": ["project_information_form", "team_contributions", "demo_video"],
+    "index": "docs/ict-2026-preliminary/README.md"
+  },
   "huaweicloud_showcase": {
     "guide": "deploy/huaweicloud/README.md",
     "scope": "MOCK / TEST_ONLY only",
     "local_validation": ["terraform_mock", "postgresql_redis", "frontend", "simulated_release_rollback"],
-    "codearts_agent_run": "pending",
+    "codearts_agent_run": "verified",
+    "codearts_verification": {
+      "date": "2026-12-15",
+      "cli_version": "26.12.5",
+      "revision": "e5f5b270dfd436821722245761b74a2bf979c6ce",
+      "evidence": "docs/test_records/integration/2026-12-15-codearts/README.md",
+      "zhishao-cloud-services": {
+        "commands": ["doctor", "validate"],
+        "mode": "terraform_mock",
+        "passed": 4,
+        "failed": 0,
+        "provisioned_resources": 0
+      },
+      "zhishao-cloud-deploy": {
+        "commands": ["doctor", "status"],
+        "mode": "public_https_read_only",
+        "http_status": {"/": 200, "/api/v1/health": 200, "/assets/zhishao-cloud/index.html": 404},
+        "published": false
+      }
+    },
+    "flexus_l_web_only_check": {"date": "2026-12-12", "status": "passed"},
     "rds_dcs_provisioning": "pending",
+    "ecs_candidate_scope": "Candidate with managed RDS and DCS over the private network",
     "ecs_candidate": "pending",
     "cloud_showcase_release": "pending"
   },
-  "scope": "Lab preliminary prototype updated 2026-12-11 (v2.2 enclosure, real bench/sandbox photos, module interconnect, sanitized split BOM 1017.95 CNY without flow sensor, 5 Dec sandbox rainfall test runs, multi-sensor E2E + OpenCV offline/platform vision scope, Windows 3.1.1/macOS/multi-device gateway framework, Huawei Cloud HTTPS demo); Atlas retained as verified optional Ascend compute node; dated October verification snapshots preserved separately",
+  "scope": "Lab prototype submitted for the ICT preliminary round on 2026-12-15. CodeArts ran offline infrastructure tests and a public website check. The prototype includes the v2.2 enclosure, real bench/sandbox photos, module interconnect, sanitized split BOM 1017.95 CNY without flow sensor, 5 Dec sandbox rainfall test runs, multi-sensor E2E + OpenCV offline/platform vision scope, Windows 3.1.1/macOS/multi-device gateway framework and Huawei Cloud HTTPS demo. Atlas remains a verified optional Ascend compute node. Dated October verification snapshots are preserved separately.",
   "ssot": "00_TEAM_SHARED_CONTRACT.pdf",
   "report": "PROJECT_STATUS_AND_READINESS.md",
   "project_status": "LAB_PROTOTYPE_ACTIVE",
@@ -311,8 +339,8 @@
   },
   "next_recommended_step": {
     "owner": "A/B/C",
-    "task": "Record preliminary submission materials using the NODE-01, Windows 3.1.1 gateway, and Huawei Cloud buzzer-mute workflow verified on 2026-12-11",
-    "evidence": "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md",
+    "task": "Review managed RDS and DCS costs before any provisioning. After separate authorization, verify private-network access from an isolated candidate and check four-station reads before any release.",
+    "evidence": "docs/test_records/integration/2026-12-15-codearts/README.md",
     "automatically_started": false
   },
   "local_platform": {

@@ -99,13 +99,14 @@ Get-FileHash -Algorithm SHA256 .\Zhishao-FieldGateway-3.1.1-Windows-x64.7z
 
 - **华为云**：公网演示平台（<https://123.249.30.2/>）运行于华为云主机，配置 HTTPS、Nginx、FastAPI 与分级网关 API（`/api/v1/edge/*`）。
 - **昇腾 Ascend / CANN（保留边缘算力节点）**：在 Atlas 200I DK A2（Ascend 310B4 / CANN 7.0.RC1）已完成土壤与运动预测研究模型的 `ONNX → ATC → OM → pyACL` 实机推理与误差对齐验证，现按 [ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) 保留为可选边缘算力参考节点，不再作为默认现场网关。
-- **智能体与项目技能**。项目使用 Codex 辅助开发，仓库为华为云码道和 Codex 提供同一套云服务开通、应用部署流程。参赛展示以实际运行的工具和结果为准。
+- **智能体与项目技能**。团队使用 Codex 辅助开发，在华为云码道 CLI 中调用云服务开通和应用部署两项技能，分别验证资源配置和现网状态。[查看两项技能的运行截图与结果](docs/test_records/integration/2026-12-15-codearts/README.md)
 - **多设备现场网关**：当前主用 Windows x64 3.1.1（含蜂鸣器告警联动与多上行），支持 macOS 3.0.1，并在 [multi-platform](mini-pc-gateway/multi-platform/README.md) 建有国产 Linux 边缘板（RK3568/RK3588、RDK X5、LoongArch/RISC-V）适配框架（初赛阶段标为 `TODO_HARDWARE_TEST`）。
 
 ## 当前验证进度
 
 | 环节 | 已有依据 | 仍需现场验证 |
 | --- | --- | --- |
+| 华为云码道 | 2026-12-15，Terraform 模拟测试 4 项通过、0 项失败。公网首页和健康接口正常，独立四站页尚未发布。[码道运行记录](docs/test_records/integration/2026-12-15-codearts/README.md) | RDS 和 DCS 托管实例开通、内网联调和四站页发布。 |
 | Windows 小主机 ↔ 华为云 | 2026-12-11，`LAB-MINI-01`（Windows 3.1.1）完成心跳和连续上传测试。仅阻断网关 HTTPS，热点与 MQTT 保持在线。重启后 12 条缓存全部补传，确认数从 10,368 增至 10,380，待传和隔离均为 0。一次测试中，从网页点击消音到主板关闭蜂鸣器约 2.13 秒，到网页撤灯约 3.82 秒。[配对与补传](docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md) · [消音时间表](docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md) | 多网卡 4G/5G 户外长测与二期国产 Linux 边缘板真机验收 |
 | ESP32-S3 ↔ Windows 小主机 | 2026-12-11 实板运行 PR #39/#41 联合固件及 MQTT 状态上报修复（`34a66c1`），完成空白库 8 位机器码首次配对（首包 `boot_id=114, seq=360` 入云 `HTTP 200`）、重连自动授权、离线缓存补传与 `GPIO6=0` 消音确认闭环 | 已知角度可控倾转正样本（`≥ 3° / ≥ 6°`）及二期野外长期耐久 |
 | NODE-01 实验室原型硬件与封装 | 已归档实验室直连模块框图（3.3V TFT / 5V 仅 SD、红灯、蜂鸣器 / 无物理按键、无外置保护器件）、v2.2 银白红字 3D 外壳、3 张实拍图、脱敏拆表成本清单（35 项 / `1,017.95` 元，单节点 `633.40` 元）与实板 `GPIO6=0` 消音验证 | 二期定制 PCB 电源防反接/TVS/保险丝与户外防水长期耐候 |
