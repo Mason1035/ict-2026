@@ -1,3 +1,9 @@
+# The handoff validator hashes these sources and the exporter on disk.
+队员B_算法开发交付/risk_algorithm.py text eol=lf
+队员B_算法开发交付/demo_rules.json text eol=lf
+智哨防灾_PRE_B_TRAINING_CONTRACT/synthetic_dataset.py text eol=lf
+adapters/export_training_fixture.py text eol=lf
+
 # manifest.json hashes the original bytes, including CSV record terminators.
 artifacts/rule_distillation_demo/* -text
 artifacts/rule_distillation_demo/*.csv whitespace=cr-at-eol

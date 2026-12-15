@@ -76,7 +76,7 @@ jobs:
           ai_training/tests/test_b_handoff_integration.py
           ai_training/tests/test_node01_contract_csv.py
       - name: Windows cloud CLI locking and temporary files
-        if: runner.os == 'Windows'
+        if: always() && runner.os == 'Windows'
         run: python -B -m pytest -q deploy/huaweicloud/tests/test_cli.py deploy/huaweicloud/tests/test_inventory.py
       - name: Multi-device gateway framework tests
         if: always()
