@@ -230,6 +230,25 @@ def test_output_guard_and_cli_json(tmp_path, capsys):
         convert(p, tmp_path / "other", pair_tolerance_us=-1)
 
 
+def test_publish_failure_leaves_empty_target_ready_for_retry(tmp_path, monkeypatch):
+    source = triplet(tmp_path)
+    target = tmp_path / "out"
+    target.mkdir()
+
+    def fail_publish(self, destination):
+        assert destination == target.resolve()
+        raise PermissionError("publish failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "rename", fail_publish)
+        with pytest.raises(ConversionError, match="publish failed"):
+            convert(source, target)
+    assert target.is_dir() and not any(target.iterdir())
+    assert not list(tmp_path.glob(".node01-*"))
+    convert(source, target)
+    assert (target / "handoff.json").is_file()
+
+
 def test_session_full_identity_selection(tmp_path):
     p = triplet(tmp_path)
     s = p.parent / "session.json"

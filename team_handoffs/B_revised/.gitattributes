@@ -1,0 +1,3 @@
+# manifest.json hashes the original bytes, including CSV record terminators.
+artifacts/rule_distillation_demo/* -text
+artifacts/rule_distillation_demo/*.csv whitespace=cr-at-eol

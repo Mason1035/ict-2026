@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -342,7 +343,17 @@ def convert(csv_path, output_dir, *, beg=None, end=None, session=None, run_id=No
             for info in sources.values():
                 require(sha(Path(info["path"]).read_bytes()) == info["sha256"], "SOURCE_CHANGED_DURING_CONVERSION")
             require(not output.is_symlink(), "OUTPUT_SYMLINK")
-            stage.rename(output)
+            # Windows refuses to rename a directory onto even an empty directory.
+            # rmdir fails safely if another writer has populated it since validation.
+            if os.name == "nt" and output.exists():
+                output.rmdir()
+                try:
+                    stage.rename(output)
+                except OSError:
+                    output.mkdir(exist_ok=True)
+                    raise
+            else:
+                stage.rename(output)
         finally:
             if stage.exists():
                 shutil.rmtree(stage)
