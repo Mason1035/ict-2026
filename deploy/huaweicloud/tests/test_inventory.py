@@ -81,6 +81,29 @@ def test_reject_duplicate_creation_before_saving_or_applying(conflict, planning)
     assert not cli.PLAN.exists() and not any(call[0] == "apply" for call in calls)
 
 
+def test_new_plan_waits_for_clock_tick(planning, monkeypatch):
+    _, calls = planning
+    cli.plan_services(request_for("plan"))
+    modified = cli.PLAN.stat().st_mtime
+    clock = iter([modified - 0.01, modified + 0.09])
+    waits = []
+    monkeypatch.setattr(cli, "time", Namespace(time=lambda: next(clock), sleep=waits.append))
+    cli.apply_services(True)
+    assert len(waits) == 1
+    assert [call[0] for call in calls].count("apply") == 1
+
+
+@pytest.mark.parametrize("age", [-60, -0.01, 3601])
+def test_reject_future_or_expired_plan(planning, monkeypatch, age):
+    _, calls = planning
+    cli.plan_services(request_for("plan"))
+    now = cli.PLAN.stat().st_mtime + age
+    monkeypatch.setattr(cli, "time", Namespace(time=lambda: now, sleep=lambda _: None))
+    with pytest.raises(ValueError, match="一小时"):
+        cli.apply_services(True)
+    assert not any(call[0] == "apply" for call in calls)
+
+
 def test_explicit_apply_only_once_and_only_on_demand(planning, capsys):
     data, calls = planning
     cli.plan_services(request_for("plan"))

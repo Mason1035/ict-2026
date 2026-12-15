@@ -138,10 +138,23 @@ def plan_services(args):
             print("无新增资源，无需付费创建。可用 check 验收。")
 
 
+def plan_is_current() -> bool:
+    if not PLAN.is_file():
+        return False
+    modified = PLAN.stat().st_mtime
+    age = time.time() - modified
+    # NTFS can timestamp a new file just ahead of the last Windows clock tick.
+    # Recheck after the tick rather than accepting future-dated plans.
+    if -0.1 <= age < 0:
+        time.sleep(0.1)
+        age = time.time() - modified
+    return 0 <= age <= 3600
+
+
 def apply_services(confirmed: bool):
     if not confirmed:
         raise ValueError("开通会产生费用。请先核对计划并明确同意，再使用 apply --confirm-cost。")
-    if not PLAN.is_file() or not 0 <= time.time() - PLAN.stat().st_mtime <= 3600:
+    if not plan_is_current():
         raise ValueError("请先用 plan 创建一小时内的开通计划。")
     count = review(terraform("show", "-json", PLAN.name, capture=True))
     try:
