@@ -1,0 +1,8 @@
+terraform 可用
+node 可用
+npm 未找到
+ssh 可用
+scp 可用
+SSH 目标 zhishao-fangzai
+华为云身份环境变量 未设置，其他认证方式需实际盘点验证
+本地 Terraform 状态 未找到

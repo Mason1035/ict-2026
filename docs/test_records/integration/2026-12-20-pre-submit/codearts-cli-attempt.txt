@@ -1,0 +1,4 @@
+|
+•  认证失败，没有设置环境变量CODEARTS_CLI_AK/CODEARTS_CLI_SK
+|  请在华为云统一身份认证页面申请AK/SK，通过配置环境变量的方式使用cli命令。
+|  具体操作请参考以下指引：https://codearts.huaweicloud.com/portal/settings/cli-auth

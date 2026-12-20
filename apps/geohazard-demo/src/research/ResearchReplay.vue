@@ -7,7 +7,7 @@ import ResearchCurve from "./ResearchCurve.vue";
 defineEmits<{ back: [] }>();
 const sessions = ref<Session[]>([]), selected = ref("");
 const detail = ref<Detail | null>(null), rules = ref<Rules | null>(null);
-const loading = ref(false), listing = ref(false), error = ref("");
+const loading = ref(false), listing = ref(false), error = ref(""), researchUnavailable = ref(false);
 const showConnection = ref(false), base = ref(connectionSettings.base), token = ref(connectionSettings.token);
 let listRequest: AbortController | undefined, detailRequest: AbortController | undefined;
 const sensorNames: Record<string, string> = { imu_top: "TOP IMU", imu_toe: "TOE IMU", soil_top: "AIN0 · TOP", soil_middle: "AIN1 · MIDDLE", soil_toe: "AIN2 · TOE" };
@@ -23,27 +23,44 @@ function decode(codes: string[]) { return codes.map((code) => rules.value?.reaso
 async function loadSessions() {
   listRequest?.abort(); detailRequest?.abort();
   const request = listRequest = new AbortController();
-  sessions.value = []; selected.value = ""; detail.value = null; rules.value = null; error.value = ""; listing.value = true;
+  sessions.value = []; selected.value = ""; detail.value = null; rules.value = null; error.value = ""; researchUnavailable.value = false; listing.value = true;
   try {
     const data = await researchGet<Boundary & { items: Session[] }>("/sessions", request.signal);
     if (request.signal.aborted) return;
     sessions.value = data.items;
     selected.value = data.items[0]?.experiment_id || "";
-  } catch (cause) { if (!request.signal.aborted) error.value = errorMessage(cause); }
+  } catch (cause) {
+    if (!request.signal.aborted) {
+      const message = errorMessage(cause);
+      researchUnavailable.value = /\b404\b|\b503\b|Not Found|Service Unavailable/i.test(message);
+      error.value = researchUnavailable.value
+        ? "研究登记库尚未部署到当前公网实例，研究回放暂不可用。生产监测与三维演示不受影响。"
+        : message;
+    }
+  }
   finally { if (listRequest === request) listing.value = false; }
 }
 async function loadDetail(id: string) {
   detailRequest?.abort(); detail.value = null; rules.value = null; loading.value = false;
   if (!id) return;
   const request = detailRequest = new AbortController();
-  error.value = ""; loading.value = true;
+  error.value = ""; researchUnavailable.value = false; loading.value = true;
   try {
     const path = `/sessions/${encodeURIComponent(id)}`;
     const [data, result] = await Promise.all([researchGet<Detail>(`${path}?max_points=600`, request.signal), researchGet<Rules>(`${path}/rules`, request.signal)]);
     if (request.signal.aborted || selected.value !== id) return;
     if (data.session.experiment_id !== id || result.experiment_id !== id || data.provenance.config_sha256 !== result.config_sha256) throw new Error("会话或冻结配置来源不一致，已拒绝展示");
     detail.value = data; rules.value = result;
-  } catch (cause) { if (!request.signal.aborted) { error.value = errorMessage(cause); request.abort(); } }
+  } catch (cause) {
+    if (!request.signal.aborted) {
+      const message = errorMessage(cause);
+      researchUnavailable.value = /\b404\b|\b503\b|Not Found|Service Unavailable/i.test(message);
+      error.value = researchUnavailable.value
+        ? "研究登记库尚未部署到当前公网实例，研究会话详情暂不可用。"
+        : message;
+      request.abort();
+    }
+  }
   finally { if (detailRequest === request) loading.value = false; }
 }
 function applyConnection() {
@@ -60,7 +77,7 @@ onBeforeUnmount(() => { listRequest?.abort(); detailRequest?.abort(); });
     <header class="research-header"><div><span class="eyebrow">智哨防灾 / 阶段 I</span><h1>研究回放</h1></div><nav aria-label="研究导航"><button @click="$emit('back')">返回生产监控</button><button @click="showConnection = !showConnection">后端连接</button><button :disabled="listing" @click="loadSessions">重新读取</button></nav></header>
     <div class="research-banner" role="note"><strong>研究结果 · 未标定 · 非生产预警</strong><p>只读消费已登记的 SD 研究会话。结果不进入生产告警、当前态或风险融合；无触发不代表边坡安全。</p></div>
     <form v-if="showConnection" class="research-card connection" @submit.prevent="applyConnection"><label>后端 API 地址<input v-model="base" placeholder="/api/v1" /></label><label>API Token<input v-model="token" type="password" autocomplete="off" /></label><button type="submit">应用连接</button></form>
-    <p v-if="error" class="research-error" role="alert">{{ error }}</p>
+    <p v-if="error" :class="['research-error', { 'research-info': researchUnavailable }]" role="alert">{{ error }}</p>
     <p v-if="listing" role="status">正在读取研究登记库…</p><p v-else-if="!sessions.length && !error" class="research-card">尚无已登记研究会话。请先离线通过 WP2 CLI 登记原件。</p>
     <div v-if="sessions.length" class="research-layout">
       <aside class="research-card session-list"><h2>研究会话</h2><button v-for="session in sessions" :key="session.experiment_id" :class="{ selected: selected === session.experiment_id }" :aria-pressed="selected === session.experiment_id" @click="selected = session.experiment_id"><strong>{{ session.label }} · {{ session.type_label }}</strong><span>{{ session.duration_s.toFixed(2) }} s · RESEARCH</span><small>{{ session.experiment_id }}</small><span v-for="flag in session.quality_flags" :key="flag" class="quality">{{ qualityNames[flag] || flag }}</span><span v-for="(count, sensor) in session.channels" :key="sensor">{{ sensorNames[sensor] || sensor }}：{{ count.valid_count }} 有效 / {{ count.invalid_count }} 无效</span></button></aside>
@@ -99,6 +116,7 @@ button:disabled { opacity: .5; }
 small, .mono { overflow-wrap: anywhere; font-family: var(--font-data); font-size: 12px; color: var(--text-secondary); }
 .quality { color: var(--status-warn); font-size: 12px; }
 .research-error { border: 1px solid var(--status-danger-border); background: var(--status-danger-bg); color: var(--status-danger); padding: 14px 16px; border-radius: var(--radius-control); }
+.research-error.research-info { border-color: var(--status-warn-border); background: var(--status-warn-bg); color: var(--text-primary); }
 dl { display: grid; grid-template-columns: 135px minmax(0, 1fr); gap: 10px; }
 dt { color: var(--text-muted); }
 dd { margin: 0; color: var(--text-primary); }
