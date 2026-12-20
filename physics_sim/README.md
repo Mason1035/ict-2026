@@ -10,7 +10,7 @@
 ## 项目基线与约束
 
 当前已按 `docs/00_TEAM_SHARED_CONTRACT.pdf`（Single Source of Truth）、负责人 A/B/C 文档及
-[V0.1.0 Contract Alignment Review](../outputs/Contract_Alignment_Review_v0.1.0_2026-09-25.md)
+V0.1.0 Contract Alignment Review（本地记录 `../outputs/Contract_Alignment_Review_v0.1.0_2026-09-25.md`，公开基线见[参考资料](../docs/reference/README.md)）
 核对职责和数据边界。V0.1.1 仍是工作站上的独立模拟器；B 尚未发布可接纳这些观测代理的正式 Training Contract。
 原 V0.1.0 开发时缺少上述项目文档的事实保留在 CHANGELOG 的历史记录中。
 

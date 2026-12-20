@@ -2,7 +2,7 @@
 
 **2026-10-19：新增[土壤＋运动双模型与规则融合](MULTIMODAL.md)研究入口。**
 `scripts/train_multimodal.py`可用真实公开传感器数据拟合两个轻量预测器，并保存可加载JSON模型。
-本项目尚无自采CSV，融合阈值与本地滑移分类未训练。此入口独立于下述正式契约骨架，
+该研究入口未使用自采 CSV 训练融合阈值或本地滑移分类器。[12 月沙盘记录](../docs/experiments/README.md)用于工程复验，正式训练数据仍待准备。此入口独立于下述正式契约骨架，
 不会把公开数据、无标签序列或规则摘要冒充正式灾害模型。
 本次功能与实际评价见 [MULTIMODAL.md](MULTIMODAL.md) 和 [预训练产物](pretrained/public_sensor_v1/README.md)。
 
@@ -24,7 +24,7 @@ production-ready 或 deployment-ready 声明。正式训练仍被 A 的真实数
 2. [A 开发文档](../docs/01_硬件嵌入式与系统负责人开发文档.pdf)、
    [B 开发文档](../docs/02_算法与数据负责人开发文档.pdf)、
    [C 开发文档](../docs/03_AI应用云与昇腾负责人开发文档.pdf)。
-3. [V0.1.0 Contract Alignment Review](../outputs/Contract_Alignment_Review_v0.1.0_2026-09-25.md)。
+3. V0.1.0 Contract Alignment Review（本地记录 `../outputs/Contract_Alignment_Review_v0.1.0_2026-09-25.md`，公开基线见[参考资料](../docs/reference/README.md)）。
 4. [physics_sim 当前说明](../physics_sim/README.md)、CHANGELOG、源码、配置和测试。
 
 | 负责人 | 本模块消费的交付 / 边界 |

@@ -1,8 +1,12 @@
 # 智哨防灾
 
-**基于昇腾与边缘计算的地质灾害多模态早期预警系统** · 华为 ICT 大赛创新赛项目
+**基于昇腾与边缘计算的地质灾害多模态早期预警系统 · GEO-SENTRY**
+
+[项目进度](PROJECT_STATUS_AND_READINESS.md) · [仓库导航](#仓库导航) · [工程文档](docs/README.md) · [实验与测试](docs/test_records/README.md) · [竞赛资料](docs/competitions/README.md) · [本机运行](#在本机运行)
 
 降雨入渗时，坡顶、坡腰和坡脚的土壤读数怎样变化？地表开始倾斜时，两枚惯性传感器记录到的运动是否一致？智哨防灾把这些观测按设备和时间保存下来，让实验人员可以对照原始遥测、地形示意、图像和历史记录，追查一次异常从哪里开始。项目目前用于边坡沙盘实验、设备联调和算法研究，页面中的演示分数尚未经过现场灾害预警标定。
+
+V1 已完成实验室原型验证。[华为 ICT 创新赛初赛材料](docs/ict-2026-preliminary/README.md)已于 2026 年 12 月 15 日提交。[2027 年挑战杯](challengecup-2027/README.md)提供公开脱敏版，报送要求见[交付清单](challengecup-2027/PROGRESS.md)。[V2 野外组网](docs/decisions/ADR-0003-v2-distributed-field-architecture.md)处于方案阶段。
 
 **[打开在线监测平台](https://123.249.30.2/)　·　[体验三维仿真沙盘](https://123.249.30.2/?mode=local)　·　[进入设备与网关管理](https://123.249.30.2/gateway-keys)**
 
@@ -110,7 +114,8 @@ Get-FileHash -Algorithm SHA256 .\Zhishao-FieldGateway-3.1.1-Windows-x64.7z
 | Windows 小主机 ↔ 华为云 | 2026-12-11，`LAB-MINI-01`（Windows 3.1.1）完成心跳和连续上传测试。仅阻断网关 HTTPS，热点与 MQTT 保持在线。重启后 12 条缓存全部补传，确认数从 10,368 增至 10,380，待传和隔离均为 0。一次测试中，从网页点击消音到主板关闭蜂鸣器约 2.13 秒，到网页撤灯约 3.82 秒。[配对与补传](docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md) · [消音时间表](docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md) | 多网卡 4G/5G 户外长测与二期国产 Linux 边缘板真机验收 |
 | ESP32-S3 ↔ Windows 小主机 | 2026-12-11 实板运行 PR #39/#41 联合固件及 MQTT 状态上报修复（`34a66c1`），完成空白库 8 位机器码首次配对（首包 `boot_id=114, seq=360` 入云 `HTTP 200`）、重连自动授权、离线缓存补传与 `GPIO6=0` 消音确认闭环 | 已知角度可控倾转正样本（`≥ 3° / ≥ 6°`）及二期野外长期耐久 |
 | NODE-01 实验室原型硬件与封装 | 已归档实验室直连模块框图（3.3V TFT / 5V 仅 SD、红灯、蜂鸣器 / 无物理按键、无外置保护器件）、v2.2 银白红字 3D 外壳、3 张实拍图、脱敏拆表成本清单（35 项 / `1,017.95` 元，单节点 `633.40` 元）与实板 `GPIO6=0` 消音验证 | 二期定制 PCB 电源防反接/TVS/保险丝与户外防水长期耐候 |
-| 算法与边缘推理 | 已完成 Atlas 200I DK A2 公开数据土壤与运动模型 `pyACL` 离线推理及 OpenCV 图像变化分析。12 月完成 5 次沙盘测试，其中 4 场按 PR #41 的新规则复验。32 组回放中，无雨对照未触发，三场降雨均由土壤变化触发。[新旧规则对照](docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md) | 二期跨土样正式科学标定、独立真实测试集预警指标与现场实时视觉联动 |
+| 沙盘土壤门槛 | 12 月共测试 5 场，12 月 15 日用其中 4 场对照新旧规则。每版 32 组、38,402 个判定时点。无雨对照未触发，三场降雨均由土壤触发，双 IMU 未触发。50%、70%、100% 档首次蜂鸣分别提前 0.5、6.4–6.5、14.0 秒。[对照报告](docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md) · [逐组数据](docs/experiments/NODE01_SANDBOX_REPLAY_2026-12-15.json) | 差值只反映程序触发时间。还需跨土样标定和独立滑移真值，才能评价预警提前量。 |
+| 算法与边缘推理 | 已完成 [Atlas 200I DK A2 公开数据土壤与运动模型离线推理](experiments/atlas_public_sensor_v1/README.md)及 OpenCV 图像变化分析 | 独立真实测试集评价、现场实时视觉联动 |
 
 公开现场页在 2026-12-06 截图核对时显示「暂无可见现场数据」。这反映的是访客可查看的样本范围；实验室的接入进度以设备日志、云端回执和实验记录为准。[工程交接日志](docs/engineering-handover-log.md) · [TinyQuake 实验记录](docs/team_handoffs/TINYQUAKE_PROGRESS_2026-10-20.md)
 
@@ -199,18 +204,22 @@ npm run build
 
 后端、算法与浏览器测试的环境和命令分别见[软件验收说明](docs/SOFTWARE_ACCEPTANCE_20261123.md)和[GitHub Actions 工作流](.github/workflows/software-acceptance.yml)。复查早期实验时，可以查阅[原版 README 中的回归命令与结果](https://github.com/Mason1035/ict-2026/blob/5fb0a4a269394e8c51eef622d4e15848ce171439/README.md#验证)。
 
+暂存文档后，在仓库根目录执行 `python scripts/check_repo_links.py`，检查 Git 暂存区中的 Markdown 相对链接和标题锚点。挑战杯另有[公开版校验说明](challengecup-2027/README.md)，包括文件指纹、报送字段和数据核对。
+
 ## 仓库导航
 
-| 想做什么 | 从这里开始 |
+| 用途 | 入口 |
 | --- | --- |
-| 修改采集、Wi-Fi 或 MQTT 固件 | [固件工程](firmware/node01/README.md) · [网络通信组件](firmware/node01/components/node_comm/) |
-| 查阅主板接线图、3D 外壳与实物照 | [NODE-01 模块接线与电气边界](docs/wiring/NODE-01/README.md) · [NODE-01 v2.2 3D 外壳模型](hardware/node01_enclosure/README.md) · [实验室实物照片](hardware_images/README.md) |
-| 操作沙盘水路或复核降雨档位 | [SANDBOX-01 水路控制器](firmware/SANDBOX01_Rain_Controller/README.md) |
-| 开发 Windows / macOS / 多设备现场网关 | [现场网关](mini-pc-gateway/README.md) · [多设备网关框架（含国产边缘板）](mini-pc-gateway/multi-platform/README.md) · [网关服务](mini-pc-gateway/cloud/) |
-| 修改监测页面、沙盘或平台 API | [前端](apps/geohazard-demo/README.md) · [独立演示候选](apps/geohazard-demo-dark/README.md) · [后端](platform_backend/README.md) |
-| 核对遥测身份、数据协议与接收边界 | [遥测 v2 说明](docs/protocols/telemetry_v2_edge_intake.md) · [边缘接入](edge_intake/README.md) |
-| 研究特征、模拟数据或训练模型 | [算法参考实现](algorithm/B_revised/README.md) · [物理模拟](physics_sim/README.md) · [训练框架](ai_training/README.md) |
-| 查阅约定、决策、初赛资料或实验依据 | [华为 ICT 初赛资料索引](docs/ict-2026-preliminary/README.md) · [沙盘实验总索引](docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md) · [初赛偏离说明 ADR-0002](docs/decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md) · [多设备网关 ADR-0001](docs/decisions/ADR-0001-multi-device-gateway-architecture.md) · [V2 野外演进 ADR-0003](docs/decisions/ADR-0003-v2-distributed-field-architecture.md) · [实验室硬件 BOM 与实付成本清单](docs/reference/04_实验室硬件BOM与实付成本清单.md) · [团队共享契约 PDF](docs/00_TEAM_SHARED_CONTRACT.pdf) · [文档索引](docs/README.md) · [工程交接日志](docs/engineering-handover-log.md) |
+| 核对当前进度与约定 | [阶段报告](PROJECT_STATUS_AND_READINESS.md) · [机器可读状态](project_status.json) · [共享契约](00_TEAM_SHARED_CONTRACT.pdf) · [工程决策](docs/decisions/README.md) |
+| 准备参赛材料 | [两项竞赛对照](docs/competitions/README.md) · [华为 ICT 创新赛](docs/ict-2026-preliminary/README.md) · [挑战杯公开材料](challengecup-2027/README.md) |
+| 装配与采购 | [硬件总览](hardware/README.md) · [主板接线](docs/wiring/NODE-01/README.md) · [外壳和打印文件](hardware/node01_enclosure/README.md) · [实物照片](hardware_images/README.md) · [实付清单](docs/reference/04_实验室硬件BOM与实付成本清单.md) |
+| 开发设备固件 | [三个固件工程](firmware/README.md) · [NODE-01](firmware/node01/README.md) · [联网组件](firmware/node01/components/node_comm/) · [降雨控制器](firmware/SANDBOX01_Rain_Controller/README.md) |
+| 接入与管理设备 | [现场网关](mini-pc-gateway/README.md) · [宿主适配](mini-pc-gateway/multi-platform/README.md) · [网关服务](mini-pc-gateway/cloud/) · [遥测协议](docs/protocols/telemetry_v2_edge_intake.md) · [边缘接入](edge_intake/README.md) |
+| 修改监测平台 | [前端项目](apps/README.md) · [主界面](apps/geohazard-demo/README.md) · [独立演示候选](apps/geohazard-demo-dark/README.md) · [后端 API](platform_backend/README.md) |
+| 运行与部署 | [脚本用途](scripts/README.md) · [板端与华为云部署](deploy/README.md) · [软件验收工作流](.github/workflows/software-acceptance.yml) |
+| 研究模型与数据 | [算法和实验设计](algorithm/README.md) · [当前算法实现](algorithm/B_revised/README.md) · [物理仿真](physics_sim/README.md) · [训练框架](ai_training/README.md) · [软件实验](experiments/README.md) |
+| 复核实测结论 | [沙盘实验](docs/experiments/README.md) · [实板与云端测试](docs/test_records/README.md) · [协议与回放](docs/protocols/README.md) |
+| 追溯版本和分工 | [文档索引](docs/README.md) · [团队交接](team_handoffs/README.md) · [工程交接日志](docs/engineering-handover-log.md) · [基线与参考资料](docs/reference/README.md) |
 
 硬件、固件、网关、前端与模型分别管理版本。跨模块接口和职责以团队共享契约为准，具体实验结论以对应日期的测试记录为准。
 

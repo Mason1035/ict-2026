@@ -1,5 +1,7 @@
 # wiring
 
+现有资料见 [NODE-01 模块接线、GPIO 映射与电气边界](NODE-01/README.md)、[外壳模型](../../hardware/node01_enclosure/README.md)和[降雨控制器](../../firmware/SANDBOX01_Rain_Controller/README.md)。下方目录结构供后续记录使用。
+
 本目录保存硬件连接、GPIO、总线、电气约束和接线图。
 
 推荐结构：

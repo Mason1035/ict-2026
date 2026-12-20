@@ -1,5 +1,15 @@
 # PROJECT-WIDE ADAPTATION AND READINESS REPORT
 
+[项目首页](README.md) · [状态数据](project_status.json) · [实测索引](docs/test_records/README.md) · [竞赛资料](docs/competitions/README.md)
+
+本报告按日期记录进展。较早章节保留当时的结论和待办。文末 2026 年 9 月的审计按当时的输入编写。
+
+## 2026-12-15 沙盘同场复验与挑战杯资料
+
+- [新旧规则对照](docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md)复用 4 场采集记录。每版规则各回放 32 组、38,402 个判定时点。PR #41 将土壤增幅门槛从 +15 / +55 调至 +20 / +50 个百分点。无雨对照未触发，三场降雨均由土壤触发。双 IMU 均未触发。
+- 按[逐组数据](docs/experiments/NODE01_SANDBOX_REPLAY_2026-12-15.json)和对照报告核对，70% 档首次闪灯较旧版推迟 0.4–0.5 秒。50%、70%、100% 档首次蜂鸣分别提前 0.5、6.4–6.5、14.0 秒。差值按同组配对计算，不能用来估计灾害预警提前量。
+- [挑战杯公开材料](challengecup-2027/README.md)已纳入土壤复验和码道实测。学院收件情况须单独核实。
+
 ## 2026-12-15 华为云码道技能实测与初赛提交
 
 团队已确认上传华为 ICT 大赛创新赛赛题 1 的初赛材料，包含作品信息收集表、团队分工和演示视频。作品信息收集表第 10 页收录了[两项码道技能的运行截图和结果](docs/test_records/integration/2026-12-15-codearts/README.md)。
@@ -447,13 +457,15 @@ group、teacher/label source 均不自动进入 X。B CSV 四列白名单与 C t
 同本机环境 toy 全量重跑与epoch2→4恢复的artifact hash/last checkpoint bytes完全一致。
 这是本机确定性证据，不承诺跨硬件/软件版本 bitwise guarantee。
 
-本次新证据目录：[PROJECT_AUDIT_7rasdry4](ai_training/outputs/PROJECT_AUDIT_7rasdry4/)。
+当时的本地审计目录为 `ai_training/outputs/PROJECT_AUDIT_7rasdry4/`。以下文件未随仓库发布，路径仅供追溯。公开资料见[训练框架](ai_training/README.md)和[物理仿真](physics_sim/README.md)。
 
-- [B→C结果](ai_training/outputs/PROJECT_AUDIT_7rasdry4/b_integration.json)：含四特征单位、10成员hash、readiness20项未决。
-- [Toy运行/恢复](ai_training/outputs/PROJECT_AUDIT_7rasdry4/toy_cli.stdout.json)：仅软件验证checkpoint/manifest。
-- [Physics三场景](ai_training/outputs/PROJECT_AUDIT_7rasdry4/physics_validation.json)：含新CSV/图目录，旧outputs不覆盖。
-- [正式拒绝](ai_training/outputs/PROJECT_AUDIT_7rasdry4/formal_rejection.json)：exit2，A/B/calibration blockers。
-- [验证总记录](ai_training/outputs/PROJECT_AUDIT_7rasdry4/verification.json)：测试分项、保护文件hash、编译/导入。
+| 本地审计文件 | 记录内容 |
+| --- | --- |
+| `b_integration.json` | B 向 C 交付的四项特征单位、10 个成员的哈希值及 20 项待核查条件 |
+| `toy_cli.stdout.json` | Toy 运行与恢复，仅验证软件检查点和清单 |
+| `physics_validation.json` | 三个物理仿真场景的新 CSV 与图片目录，旧输出保留 |
+| `formal_rejection.json` | 正式训练被拒绝，退出码为 2，尚缺 A、B 交付与标定条件 |
+| `verification.json` | 测试分项、受保护文件的哈希值、编译与导入结果 |
 
 fixture fingerprint：`988e58bf3a4f8857cf32ec6a7e7f93740ccadbc00a8ce25e7afa2d2abadd3dfe`。
 toy checkpoint hash：`285184331ccc4ac753b29fd2f8a0865f56c05e49bd293bde3c408e9223debd71`。

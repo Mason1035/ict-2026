@@ -43,3 +43,15 @@ field-profile.private.json
 **/*binding.private.json
 /deploy/huaweicloud/*.env
 /.codeartsdoer/skills/ProjectSkillStatus.txt
+
+# Competition working copies can contain personal data, signatures and raw footage.
+*本地填报底稿*
+*院赛提交材料*
+*正式交稿包*
+*院赛正式交稿*
+*挑战杯*已填报*
+*挑战杯*含隐私*
+/challengecup-2027/private/
+/challengecup-2027/local-only/
+/challengecup-2027/**/*.zip
+/challengecup-2027/**/~$*

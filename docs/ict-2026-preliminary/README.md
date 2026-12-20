@@ -1,5 +1,7 @@
 # 华为 ICT 大赛创新赛 · 初赛实验室阶段资料索引（2026-12-15）
 
+[竞赛资料总览](../competitions/README.md) · [初赛实验室范围](../decisions/ADR-0002-lab-preliminary-scope-and-contract-deviations.md) · [实测记录](../test_records/README.md)
+
 团队已于 12 月 15 日提交赛题 1 初赛材料。作品信息收集表第 10 页的[码道技能运行记录](../test_records/integration/2026-12-15-codearts/README.md)包含两项技能的选择、执行命令和结果，共 6 张截图。
 
 本索引汇总「智哨防灾——基于昇腾与边缘计算的地质灾害多模态早期预警系统」参加**华为 ICT 大赛创新赛初赛（实验室阶段）**的核心介绍、华为全栈技术体现、演示脚本与一键复现验证命令，所有内容严格对齐仓库实测证据与诚实边界。

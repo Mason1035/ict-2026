@@ -1,5 +1,7 @@
 # Changelog
 
+> 历史记录中的 `outputs/` 文件由本地运行生成，未随仓库发布。以下保留原文件名和相对路径。复现实验请查阅[训练框架说明](README.md)。
+
 ## [node01-contract-csv-v1] - 2026-11-12
 
 - 新增纯标准库 NODE01 工程诊断长表只读转换器与 CLI，严格验证 BEG/CSV/END 的身份、
@@ -80,8 +82,8 @@
 - 前后 SHA-256 对照：`physics_sim/`、`docs/`、根目录 `outputs/` 共 **109 个已有文件**，
   **0 changed / 0 added / 0 removed**。
 
-证据：[软件自检](outputs/TEST_ONLY_validation_jckfmwlh/validation_summary.json)、
-[只读接口检查](outputs/INTERFACE_ONLY_xn9jwr3u/interface_summary.json)。
+证据：软件自检（`outputs/TEST_ONLY_validation_jckfmwlh/validation_summary.json`）、
+只读接口检查（`outputs/INTERFACE_ONLY_xn9jwr3u/interface_summary.json`）。
 这些本地 outputs 不属于版本控制中的正式训练 artifact。
 
 ### Assumptions
@@ -141,9 +143,9 @@
 - 三physics场景重跑一致、1803行C lineage检查、三份plot CLI成功；Inf=0，仅保留约定首行rate null。
 - 负向测试包括伪ready/版本、hash与rehashed语义篡改、来源/用途冒充、provenance入X、非有限数、Test封存。
 
-证据：[本轮总记录](outputs/PROJECT_AUDIT_7rasdry4/verification.json)、
-[B接入](outputs/PROJECT_AUDIT_7rasdry4/b_integration.json)、
-[toy重跑/恢复](outputs/PROJECT_AUDIT_7rasdry4/toy_cli.stdout.json)。旧记录保持原样。
+证据：本轮总记录（`outputs/PROJECT_AUDIT_7rasdry4/verification.json`）、
+B 接入（`outputs/PROJECT_AUDIT_7rasdry4/b_integration.json`）、
+Toy 重跑与恢复（`outputs/PROJECT_AUDIT_7rasdry4/toy_cli.stdout.json`）。旧记录保持原样。
 
 ### Assumptions
 
