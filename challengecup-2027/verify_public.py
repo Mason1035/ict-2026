@@ -183,7 +183,7 @@ def require(p, *values):
 def spreadsheets(git):
     sheet = books[get(2,'*.xlsx')][0].active
     check(sheet.dimensions=='A1:AA7' and len(sheet.merged_cells.ranges)==20 and sheet.data_validations.count==2, '汇总表结构')
-    for addr,v in {'C3':'智哨防灾——基于昇腾与边缘计算的地质灾害多模态早期预警系统','D3':'科技发明制作A类','E3':'B信息技术','F3':'集体','AA3':'本科作品'}.items():
+    for addr,v in {'C3':'智哨防灾——基于昇腾与边缘计算的地质灾害多模态早期预警系统','D3':'科技发明制作A类','E3':'B 信息技术','F3':'集体','AA3':'本科作品'}.items():
         check(sheet[addr].value==v, '汇总表 '+addr)
     for row in range(3,8):
         for col in [*range(7,24),25,26]:
