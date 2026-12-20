@@ -133,7 +133,7 @@ def office(p):
         check(doc.paragraphs and doc.sections, rel(p))
     elif p.suffix == '.pptx':
         slides = Presentation(p).slides
-        check(len(slides) == (24 if 'ICT' in p.name else 17), rel(p)+' 页数')
+        expected_pages = 24 if 'ICT' in p.name else (20 if '院赛空地协同备查版' in p.name else 17)\n        check(len(slides) == expected_pages, rel(p)+' 页数')
         for s in slides:
             check(len(s.shapes)>0, rel(p)+' 空页')
             if 'ICT' not in p.name:
