@@ -1,6 +1,6 @@
 # 智哨防灾硬件 BOM 与成本分析报告
 
-2026-12-12  /  1183c6e
+2026-12-15  /  eaccd34
 
 V1 实付共 35 项，合计 1,017.95 元。NODE-01 本体 16 项为 633.40 元。沙盘与工具共 384.55 元，其中实验台 10 项为 233.71 元，通用工具和耗材 9 项为 150.84 元。
 
@@ -14,7 +14,7 @@ V1 实付共 35 项，合计 1,017.95 元。NODE-01 本体 16 项为 633.40 元�
 
 B 为两个子项的小计。总额按 A + B 计算，逐项实付已排除未成交和重复记录。已有网关、Atlas、网络和云服务未纳入 35 项。
 
-依据  [35 项实付明细](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/reference/04_%E5%AE%9E%E9%AA%8C%E5%AE%A4%E7%A1%AC%E4%BB%B6BOM%E4%B8%8E%E5%AE%9E%E4%BB%98%E6%88%90%E6%9C%AC%E6%B8%85%E5%8D%95.md)
+依据  [35 项实付明细](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/reference/04_%E5%AE%9E%E9%AA%8C%E5%AE%A4%E7%A1%AC%E4%BB%B6BOM%E4%B8%8E%E5%AE%9E%E4%BB%98%E6%88%90%E6%9C%AC%E6%B8%85%E5%8D%95.md)
 
 ## 表 A  NODE-01 本体
 
@@ -74,4 +74,10 @@ B 为两个子项的小计。总额按 A + B 计算，逐项实付已排除未�
 
 V2-Lite 目标为 300–600 元。由双 IMU、三探针改为单 IMU、单探针可减少重复部件，新增 LoRa、电源管理、防护 PCB 与密封件会增加成本。应先按同等功能打样，再按实付对照。远距相机、网关分摊和维护单独列账。
 
-依据  [35 项实付明细](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/reference/04_%E5%AE%9E%E9%AA%8C%E5%AE%A4%E7%A1%AC%E4%BB%B6BOM%E4%B8%8E%E5%AE%9E%E4%BB%98%E6%88%90%E6%9C%AC%E6%B8%85%E5%8D%95.md)、[野外提案](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/decisions/ADR-0003-v2-distributed-field-architecture.md)
+依据  [35 项实付明细](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/reference/04_%E5%AE%9E%E9%AA%8C%E5%AE%A4%E7%A1%AC%E4%BB%B6BOM%E4%B8%8E%E5%AE%9E%E4%BB%98%E6%88%90%E6%9C%AC%E6%B8%85%E5%8D%95.md)、[野外提案](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/decisions/ADR-0003-v2-distributed-field-architecture.md)
+
+## 按 12 月 15 日记录复核
+
+码道运行了 Terraform 模拟和公网只读检查。该次检查没有创建托管资源，未向硬件实付表增加云端费用。云端费用应另行核对。
+
+依据  [码道双技能记录](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/integration/2026-12-15-codearts/README.md)。

@@ -4,7 +4,7 @@
 
 适用作品  智哨防灾——基于昇腾与边缘计算的地质灾害多模态早期预警系统
 
-版本 V1  编制日期 2026-12-12  /  1183c6e
+版本 V1  编制日期 2026-12-15  /  eaccd34
 
 ## 已留证的工程试验与待测条件
 
@@ -14,20 +14,42 @@
 | D02 | Atlas 联网 | 实板累计入库 18,567 条，quarantine=0。仅限该库。 | 耐久与恢复 |
 | D03 | 崩溃与升级 | Core Dump 定位 ota.cpp:151。A/B OTA 升级与坏包回滚通过。 | 耐久与恢复 |
 | D04 | 水路称重 | N0001560 中雨档为 70% PWM。30 秒内水箱称量从 5,262 g 降至 4,566 g，按水的密度约 1 g/mL 折算为 1.392 L/min。实验台未装流量传感器，供水流量不能直接换算为坡面雨强。 | 实验批次 |
-| D05 | 沙盘审计 | 12 月完成 5 次沙盘测试，4 场纳入离线审计。每场按 4 个轮询相位和 2 种加速度输入回放，共 32 组、38,402 个判定时点。无雨对照未触发，三场降雨均由土壤湿润增幅触发。最大相对倾角 2.17°，两枚 IMU 均未触发。N0001561 回放将接触可疑的 AIN0 按缺测隔离，原始数据保留。 | 回放规则 |
+| D05 | 沙盘审计 | 12 月完成 5 次沙盘测试。12 月 15 日对其中 4 场分别回放新旧两版规则。每版 4 场 × 4 个轮询相位 × 2 种加速度输入，共 32 组、38,402 个判定时点。无雨对照未触发，三场降雨均由土壤湿润增幅触发。最大相对倾角 2.17°，两枚 IMU 均未触发。N0001561 回放将接触可疑的 AIN0 按缺测隔离，原始数据保留。 | 回放规则 |
 | D06 | 首次配对 | 12 月 11 日，LAB-MINI-01 空白库发现待配对的 NODE-01。输入 8 位机器码后 MQTT 已连接并获批准。首包 boot_id=114、seq=360 获 HTTP 200，按 SHA-256 核对并恢复原库后继续上传。 | 网关验收 |
 | D07 | 上行恢复 | 只阻断网关到云端的 HTTPS，热点与 MQTT 保持在线。网关将 12 条记录写入 bbolt，重启后逐条匹配 boot_id=114、seq=941–952，确认数 10,368→10,380，pending=0、rejected=0。 | 补传明细 |
-| D08 | 按次消音 | USB 串口 ALARM TEST 触发测试告警。网页点击“立即消音”后，主板回报 ACKED、buzzer=0、GPIO6=0。蜂鸣器关闭至网页撤灯约 1.7 s，浏览器收到回执至移除红灯约 0.8 ms。消音后遥测继续上传。 | 消音实测 |
+| D08 | 按次消音 | 串口 ALARM TEST 触发测试告警。点击“立即消音”后，主板回报 ACKED、buzzer=0、GPIO6=0。点击至网页撤灯约 3.82 s，其中蜂鸣器关闭至撤灯约 1.7 s。回执到达浏览器至撤灯约 0.8 ms。消音后遥测正常。 | 消音实测 |
+| D09 | PR #41 同场复验 | 对同一批 4 场记录复验 PR #41，每版 32 组、38,402 个判定时点。50%、70%、100% 档首次蜂鸣分别提前 0.5、6.4–6.5、14.0 秒。70% 档首次闪灯推迟 0.4–0.5 秒，另两档不变。时间差只描述程序触发，缺少独立滑移真值，无法估计灾害预警提前量。 | [新版逐组结果](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/experiments/NODE01_SANDBOX_REPLAY_2026-12-15.json) |
+| D10 | 码道云服务技能 | zhishao-cloud-services 执行 doctor 和 validate。Terraform 模拟 4 项通过、0 项失败，创建资源数为 0。 | [码道双技能记录](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/integration/2026-12-15-codearts/README.md) |
+| D11 | 码道部署技能 | zhishao-cloud-deploy 执行 doctor 和 status。首页、健康接口、独立四站页依次为 HTTP 200、200、404。未发布。 | [码道双技能记录](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/integration/2026-12-15-codearts/README.md) |
 
-12 月 9 日回放使用 +15 / +55 个百分点。PR #41 改为 +20 / +50 个百分点，至少两路探针各自独立保持 2 秒或 3 秒。上述 32 组结果只对应旧门槛。
+PR #41 将土壤两档门槛由 +15 / +55 调至 +20 / +50 个百分点。至少两路分别持续达标，闪灯需 2 秒，蜂鸣需 3 秒。12 月 15 日已用相同输入对照两版。
+
+旧版 baaf69d 与新版 5005d52 使用同一批记录。下表单位为秒，首次触发时间从采集开始计算。末列按相同相位与输入逐组配对，未用跨组极值相减。
+
+| 场次 | 泵档 | 新版闪灯 | 旧版蜂鸣 | 新版蜂鸣 | 蜂鸣提前 |
+| --- | --- | --- | --- | --- | --- |
+| N0001557 | 无雨 | 未触发 | 未触发 | 未触发 | 不适用 |
+| N0001559 | 50% | 61.625–61.700 | 65.600–65.675 | 65.100–65.175 | 0.5 |
+| N0001560 | 70% | 38.600–38.675 | 77.100–77.175 | 70.625–70.700 | 6.4–6.5 |
+| N0001561 | 100% | 40.100–40.175 | 58.600–58.675 | 44.600–44.675 | 14.0 |
+
+50%、70%、100% 档首次蜂鸣分别提前 0.5、6.4–6.5、14.0 秒。70% 档首次闪灯推迟 0.4–0.5 秒，另两档不变。时间差只描述程序触发，缺少独立滑移真值，无法估计灾害预警提前量。
+
+两版均为无雨未触发、三场降雨由土壤触发，双 IMU 未触发。N0001561 的 AIN0 在两版回放中均按缺测处理。
+
+codearts_agent_run = verified。rds_dcs_provisioning、ecs_candidate、cloud_showcase_release 仍为 pending。
+
+码道执行已验证。此次未创建 RDS 或 DCS，未切换现网。托管实例开通、托管服务候选版联调和独立四站页发布仍待完成。
+
+依据  [回放规则](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md)、[新版逐组结果](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/experiments/NODE01_SANDBOX_REPLAY_2026-12-15.json)、[码道双技能记录](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/integration/2026-12-15-codearts/README.md)、[六图校验清单](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/integration/2026-12-15-codearts/SHA256SUMS)、[状态快照](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/project_status.json)
 
 dry_water_20261202 采用 2.0 cm 原样干土与 19.8℃ 自来水端点，供平台展示和暂定风险分析。正式 calibration_version 仍为 null。
 
 仍需补采带独立量具的 ≥3° 与 ≥6° 双 IMU 倾转正样本，完成跨土样标定、独立真实测试集评价和野外多节点验证。现有资料不能估计滑坡检出率、误报率或预警提前量。
 
-D01–D08 为已有归档索引。后文列出的扩展试验保留各自的评价条件，未按完整方案执行的项目不计通过。
+D01–D11 为已有归档索引。后文列出的扩展试验保留各自的评价条件，未按完整方案执行的项目不计通过。
 
-依据  [实验批次](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md)、[耐久与恢复](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/devlog/%E6%9D%8E%E9%9D%92%E5%8E%9F/evidence/2026-12-02-node01-reliability-atlas-e2e/README.md)、[回放规则](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md)、[湿润判据](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/firmware/node01/components/node_runtime/include/node/sandbox_wetting.hpp)、[网关验收](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md)、[补传明细](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/verification.json)、[消音实测](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md)
+依据  [实验批次](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md)、[耐久与恢复](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/devlog/%E6%9D%8E%E9%9D%92%E5%8E%9F/evidence/2026-12-02-node01-reliability-atlas-e2e/README.md)、[回放规则](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md)、[湿润判据](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/firmware/node01/components/node_runtime/include/node/sandbox_wetting.hpp)、[网关验收](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md)、[补传明细](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/verification.json)、[消音实测](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md)
 
 | 场次 | 泵档 | 坡顶最大 | 坡脚最大 | 提示来源 |
 | --- | --- | --- | --- | --- |
@@ -398,17 +420,17 @@ node_cleanup_authorized当前应保持false，禁止因一次平台事务成功�
 
 技术状态以本页标注的固定版本为准。外部方法资料保留原检索日期。
 
-[S1] 智哨防灾项目组. PROVISIONAL v1研究规则协议. 因果窗口、质量中断、确认时刻与用途隔离. [固定版本](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/protocols/research_rules.md)
+[S1] 智哨防灾项目组. PROVISIONAL v1研究规则协议. 因果窗口、质量中断、确认时刻与用途隔离. [固定版本](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/protocols/research_rules.md)
 
-[S2] 智哨防灾项目组. SD原始回放与内部分析格式. 三件套、身份、CRC及通道语义. [固定版本](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/protocols/sd_replay_analysis.md)
+[S2] 智哨防灾项目组. SD原始回放与内部分析格式. 三件套、身份、CRC及通道语义. [固定版本](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/protocols/sd_replay_analysis.md)
 
-[S3] 智哨防灾项目组. 当前接口会签状态 2026年11月27日. 雨量采集范围和设备门槛. [固定版本](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/algorithm/B_revised/hardware_handoff/interface_review_20261125/CURRENT_REVIEW_STATUS_20261127.md)
+[S3] 智哨防灾项目组. 当前接口会签状态 2026年11月27日. 雨量采集范围和设备门槛. [固定版本](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/algorithm/B_revised/hardware_handoff/interface_review_20261125/CURRENT_REVIEW_STATUS_20261127.md)
 
-[S4] 智哨防灾项目组. 2026年11月26至27日UART诊断归档. [固定版本](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/docs/devlog/%E6%9D%8E%E9%9D%92%E5%8E%9F/evidence/2026-11-26-live-sd-decoupled/README.md)
+[S4] 智哨防灾项目组. 2026年11月26至27日UART诊断归档. [固定版本](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/docs/devlog/%E6%9D%8E%E9%9D%92%E5%8E%9F/evidence/2026-11-26-live-sd-decoupled/README.md)
 
-[S5] 智哨防灾项目组. 平台实现与数据边界说明. [固定版本](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/platform_backend/README.md)
+[S5] 智哨防灾项目组. 平台实现与数据边界说明. [固定版本](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/platform_backend/README.md)
 
-[S6] 智哨防灾项目组. 研究报告初稿 第七至九章. 2026年11月30日归档复核与适用边界. [已提交文稿](https://github.com/Mason1035/ict-2026/blob/1183c6e9b4e981aef8f2861d85716f3ae55028de/challengecup-2027/04_research/04_%E6%99%BA%E5%93%A8%E9%98%B2%E7%81%BE_%E7%A0%94%E7%A9%B6%E6%8A%A5%E5%91%8A_%E5%88%9D%E7%A8%BF.docx)
+[S6] 智哨防灾项目组. 研究报告初稿 第七至九章. 2026年11月30日归档复核与适用边界. [已提交文稿](https://github.com/Mason1035/ict-2026/blob/eaccd34ec2d691c38dc8f37382621a18185a546c/challengecup-2027/04_research/04_%E6%99%BA%E5%93%A8%E9%98%B2%E7%81%BE_%E7%A0%94%E7%A9%B6%E6%8A%A5%E5%91%8A_%E5%88%9D%E7%A8%BF.docx)
 
 [M1] Scikit-learn developers. GroupKFold. 不重叠分组交叉验证. [官方文档](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.GroupKFold.html)
 

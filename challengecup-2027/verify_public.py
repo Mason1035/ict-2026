@@ -24,13 +24,15 @@ from pptx import Presentation
 from pypdf import PdfReader
 
 ROOT = Path(__file__).resolve().parent
-REV = '1183c6e9b4e981aef8f2861d85716f3ae55028de'
+REV = 'eaccd34ec2d691c38dc8f37382621a18185a546c'
 OLD = '8a650eb7bea84fc7965f6a5083fcb006d6967ac3'
 MANIFEST = ROOT / 'SHA256SUMS.txt'
 counts = Counter()
 failures = []
 texts, images, books, csvs = {}, {}, {}, {}
 private = {
+    '私人邮箱': r'[\w.+%-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}',
+    '链接凭据': r'bearer\s+[a-z0-9_.=-]{18,}|[?&](?:access_token|secret|signature|password|key|token)=[a-z0-9_.%-]{10,}',
     '手机号': r'(?<![a-zA-Z0-9.])(?:\+?86[- ]?)?1[3-9]\d[- ]?\d{4}[- ]?\d{4}(?![0-9A-Za-z])',
     '身份证': r'(?<!\d)[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[012])(?:0[1-9]|[12]\d|3[01])\d{3}[\dXx](?!\d)',
     '学号或订单': r'(?:学号|订单号|交易号|机器码)[ \t:：为#]*\d{7,}|(?<![\d.a-zA-Z])20(?:1|2)\d{7,10}(?![\da-zA-Z])|(?<![\da-zA-Z.])\d{15,24}(?![\da-zA-Z])',
@@ -82,6 +84,9 @@ def office(p):
         for name in sorted(entries):
             if name.endswith('/'):
                 continue
+            check(not name.lower().endswith(('.bin','.xlsm','.zip','.exe','.docm')) and
+                  not any(v in name for v in ('/embeddings/','/comments','/persons/','/people.')),
+                  rel(p)+' 嵌入文件、批注或人员记录')
             buf = z.read(name)
             if '/media/' in name or name.startswith('docProps/thumbnail.'):
                 if name.lower().endswith(('.png','.jpg','.jpeg','.gif','.bmp','.tif','.tiff','.webp')):
@@ -138,6 +143,8 @@ def office(p):
         cache = load_workbook(p, data_only=True)
         books[p] = workbook, cache
         for s in workbook:
+            check(s.sheet_state=='visible' and not any(d.hidden for d in s.row_dimensions.values())
+                  and not any(d.hidden for d in s.column_dimensions.values()), rel(p)+' 隐藏内容')
             for row in s:
                 for cell in row:
                     val = cache[s.title][cell.coordinate]
@@ -157,8 +164,9 @@ def parse(p):
         t = office(p)
     elif suffix=='.pdf':
         pdf = PdfReader(p, strict=True)
-        check(len(pdf.pages)==12 and not pdf.metadata.author, rel(p)+' 页数或作者')
+        check(len(pdf.pages)==13 and not pdf.metadata.author, rel(p)+' 页数或作者')
         t = '\n'.join(q.extract_text() for q in pdf.pages)
+        check(not pdf.attachments, rel(p)+' 附件')
         scan(p, str(pdf.metadata))
         check(sum(len(q.images) for q in pdf.pages)>=5, rel(p)+' 图片')
     else:
@@ -179,6 +187,57 @@ def parse(p):
 def require(p, *values):
     for value in values:
         check(compact(value) in texts[p], rel(p)+' 缺少 '+value)
+
+def check_replay(data):
+    runs = data['runs']
+    check(data['scope']=='TEST_ONLY' and data['source_bits']['SOIL']==4, '回放范围')
+    check(set(runs)=={'N0001557','N0001559','N0001560','N0001561'}, '回放场次')
+    keys = {f'{mode}_{phase}ms' for mode in ('firmware_mps2','six_face_offline')
+            for phase in (0,25,50,75)}
+    for row in csvs[get(9,'12*.csv')][1:]:
+        run = row[0]
+        record = runs[run]
+        pwm = record['rain_pwm']
+        check(row[1]==(f'{pwm}%' if pwm else '无雨') and
+              record['ain0_masked_in_replay']==(run=='N0001561'), run+' 档位或缺测处理')
+        check(set(record['cases'])==keys, run+' 相位与输入组合')
+        cases = record['cases'].values()
+        for ch,angle in zip(('TOP','TOE'),row[2:4]):
+            peak = max(case['peak_relative_tilt'][ch]['degrees'] for case in cases)
+            check(f'{peak:.2f}°'==angle, run+' '+ch+' 峰值')
+        times = {'LED': [], 'BUZZER': []}
+        for case in cases:
+            counts['samples'] += case['samples']
+            counts['cases'] += 1
+            check(case['imu_alarm_ticks']=={'TOP':0,'TOE':0}, run+' IMU 告警')
+            for state in times:
+                found = [t for t in case['output_transitions'] if t['state']==state]
+                check(bool(found)==bool(pwm) and all(t['sources']==4 for t in found),
+                      run+' '+state+' 触发来源')
+                if found:
+                    times[state].append(found[0]['time_ms']/1000)
+        for state,idx in [('LED',7),('BUZZER',9)]:
+            values = times[state]
+            span = f'{min(values):.3f}–{max(values):.3f}' if values else '未触发'
+            check(span==row[idx], run+' 首次 '+state)
+    check((counts['cases'],counts['samples'])==(32,38402), '回放组合与时点数')
+
+def check_cloud(status, evidence):
+    flags = ['rds_dcs_provisioning','ecs_candidate','cloud_showcase_release']
+    check(status['scope']=='MOCK / TEST_ONLY only' and status['codearts_agent_run']=='verified'
+          and all(status[k]=='pending' for k in flags), '云服务状态')
+    verify = status['codearts_verification']
+    check(verify['date']=='2026-12-15' and verify['cli_version']=='26.12.5' and
+          verify['revision']=='e5f5b270dfd436821722245761b74a2bf979c6ce' and
+          verify['evidence']==evidence, '码道实测版本与证据')
+    check(verify['zhishao-cloud-services']=={
+        'commands':['doctor','validate'], 'mode':'terraform_mock',
+        'passed':4, 'failed':0, 'provisioned_resources':0}, '码道云服务模拟')
+    check(verify['zhishao-cloud-deploy']=={
+        'commands':['doctor','status'], 'mode':'public_https_read_only', 'published':False,
+        'http_status':{'/':200,'/api/v1/health':200,'/assets/zhishao-cloud/index.html':404}},
+        '码道部署只读检查')
+    require(ROOT/'PROJECT_FACTS.md',*flags,'pending','codearts_agent_run=verified')
 
 def spreadsheets(git):
     sheet = books[get(2,'*.xlsx')][0].active
@@ -203,13 +262,13 @@ def spreadsheets(git):
         check(overview[f'C{j}'].value==qty and round(overview[f'D{j}'].value,2)==v and math.isclose(overview[f'E{j}'].value,v/1017.95), f'成本表概览 {j}')
     check(round(shared['B6'].value,2)==633.4 and math.isclose(ref['G12'].value,3*ref['G6'].value+ref['G7'].value), '跨页与参考报价')
     evid,src = books[get(5,'*.xlsx')][0].worksheets
-    check(evid.max_row==42 and src.max_row==74, '台账行数')
-    for i in range(1,36):
+    check(evid.max_row==45 and src.max_row==89, '台账行数')
+    for i in range(1,39):
         row = evid[i+7]
         check(row[0].value==f'E{i:02}' and row[6].value, f'E{i} 编号或来源')
         if i>=17:
-            check(re.search('L[0-3]',row[2].value) and '1183c6e' in row[7].value,f'E{i} 复核与版本')
-    for i in range(1,70):
+            check(re.search('L[0-3]',row[2].value) and REV[:7] in row[7].value,f'E{i} 复核与版本')
+    for i in range(1,85):
         ident,path,kind,h,url,date = [x.value for x in src[i+5]]
         ref = REV if i>=37 else OLD
         typ = 'tree' if kind=='Git tree SHA-1' else 'blob'
@@ -239,14 +298,36 @@ def spreadsheets(git):
                 check(seq==[(10369+j,114,941+j) for j in range(12)],'补传逐条匹配')
             if path=='project_status.json':
                 status = json.loads(buf.decode('utf-8-sig'))['huaweicloud_showcase']
-                flags = ['codearts_agent_run','rds_dcs_provisioning','ecs_candidate','cloud_showcase_release']
-                check(status['scope']=='MOCK / TEST_ONLY only' and all(status[k]=='pending' for k in flags),'云服务状态')
-                require(ROOT/'PROJECT_FACTS.md',*flags,'pending')
+                check_cloud(status,src['B76'].value)
+            if path.endswith('NODE01_SANDBOX_REPLAY_2026-12-15.json'):
+                check_replay(json.loads(buf))
+            if path.endswith('2026-12-15-codearts/SHA256SUMS'):
+                expected = sorted(src[f'D{j}'].value+'  '+posixpath.basename(src[f'B{j}'].value)
+                                  for j in range(78,84))
+                check(sorted(buf.decode().splitlines())==expected, '码道六张截图与原清单')
             if path.endswith('NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md'):
                 raw = buf.decode('utf-8-sig')
-                for run,pwm,top,toe,*_ in csvs[get(9,'12*.csv')][1:]:
+                for row in csvs[get(9,'12*.csv')][1:]:
+                    run,pwm,top,toe = row[:4]
+                    times = ' | '.join(row[7:11]).replace('–',' 至 ')
+                    check(f'| {run} {pwm} | {times} |' in raw, run+' 两版时间对照')
                     check(f'| {run} {pwm} | {top} | {toe} |' in raw, run+' 原始角度')
             counts['git'] += 1
+    pins = {src[f'B{j}'].value:src[f'D{j}'].value for j in range(42,90)}
+    records = csvs[get(10,'12*.csv')][1:]
+    catalog = [row for row in csvs[get(10,'case_catalog.csv')][1:] if row[0].startswith('D')]
+    check([row[0] for row in records]==[f'D{i:02}' for i in range(1,12)],'验收记录编号')
+    check([[row[0],row[2],row[3],row[6]] for row in records]==
+          [[row[0],row[3],row[5],row[6]] for row in catalog], '验收记录与用例目录')
+    for ident,_,_,_,_,version,path,h in records:
+        check(version==REV[:7] and pins.get(path)==h, ident+' 来源版本与指纹')
+    lab = csvs[get(9,'12*.csv')][1:]
+    check([row[0] for row in lab]==['N0001557','N0001559','N0001560','N0001561'],'沙盘索引编号')
+    for row in lab:
+        check(row[5:7]==['+15 / +55','+20 / +50'] and
+              row[12:]==[REV[:7],records[4][6],records[8][6]], row[0]+' 门槛与来源')
+    check([r[10] for r in lab]==['不适用','0.5','6.4–6.5','14.0'] and
+          [r[11] for r in lab]==['不适用','不变','推迟 0.4–0.5 秒','不变'], '同组时间差')
     if git:
         repo = set(subprocess.check_output(['git','--no-lazy-fetch','-C',str(ROOT.parent),'ls-tree','-r','-t','--name-only','-z',REV]).decode().split('\0'))
         urls = set()
@@ -262,12 +343,16 @@ def spreadsheets(git):
 def crosscheck():
     app,spec,pdf,study,slides = get(1,'*.docx'),get(3,'*.docx'),get(3,'*.pdf'),get(4,'*.docx'),get(13,'13*.pptx')
     facts,progress = ROOT/'PROJECT_FACTS.md',ROOT/'PROGRESS.md'
-    base = ('2026-12-12',REV[:7])
+    base = ('2026-12-15',REV[:7])
     for p in texts:
         if p.suffix in ('.docx','.pdf','.md','.xlsx','.pptx') and 'ICT' not in p.name and p!=get(2,'*.xlsx'):
             require(p,*base)
     require(app,'☑ A. 实验室阶段','A2','B3','D 第一指导教师','本人填写','E 参赛作品打印处','专业全称20XX级')
     form = Document(app)
+    check(all('待' in form.tables[1].cell(i,1).text for i in (1,3,4,6,7,8)), 'A2 待填字段')
+    check(all('待' in cell.text or '填写' in cell.text or not cell.text.strip()
+              for i in (2,3,11,12) for row in form.tables[i].rows[1:] for cell in row.cells[1:]),
+          'A2 成员与 D 表须留空或保留填报提示')
     check(all(not row.cells[-1].text.strip() for row in form.tables[12].rows[1:]), 'D 表意见必须空白')
     check(all('第一指导教师填写' in row.cells[-1].text for row in form.tables[11].rows[1:]), 'D 表待填')
     cost = ('633.4','233.71','150.84','384.55','1017.95')
@@ -281,6 +366,9 @@ def crosscheck():
     for p in (facts,app,spec,pdf,study,slides,get(5,'*.xlsx'),get(9,'*.docx'),get(10,'*.docx'),get(13,'讲稿*.md')):
         require(p,'1.392L/min','53.97MB','CSV','0.8ms')
         check(re.search(r'1\.7(?:s|秒)',texts[p]),rel(p)+' 撤灯单位')
+    for p in (app,spec,pdf,study,slides,facts,progress,get(5,'*.xlsx'),get(9,'*.docx'),
+              get(10,'*.docx'),get(13,'讲稿*.md'),get(15,'*.docx')):
+        require(p,'码道','404','6.4–6.5','14.0','3.82')
     for p,s in texts.items():
         if 'ICT' in p.name or p.suffix=='.py':
             continue
@@ -304,7 +392,7 @@ def crosscheck():
     gaps = csvs[get(16,'*跟进表.csv')]
     check([r[0] for r in gaps[1:]]==[f'G{i:02d}' for i in range(1,19)],'G01–G18')
     check(all(not v for row in csvs[get(16,'*基础*.csv')][1:] for v in row),'基础信息表必须全空')
-    check(len(csvs[get(10,'12*.csv')])==9 and len(csvs[get(9,'12*.csv')])==5,'实测索引')
+    check(len(csvs[get(10,'12*.csv')])==12 and len(csvs[get(9,'12*.csv')])==5,'实测索引')
     timeline = json.loads(get(14,'*.json').read_text(encoding='utf-8-sig'))
     shots = timeline['shots']
     check(timeline['duration_s']==120 and timeline['status']=='待实拍' and [i['duration_s'] for i in shots]==[15,15,25,30,20,15],'分镜')
@@ -322,10 +410,13 @@ def crosscheck():
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--git',action='store_true',help='离线复核指定 Git 提交的 69 个来源，须具备新旧对象')
+    ap.add_argument('--git',action='store_true',help='离线复核指定 Git 提交的 84 个来源，须具备新旧对象')
     args = ap.parse_args()
     paths = sorted(p for p in ROOT.rglob('*') if p.is_file() and '__pycache__' not in p.parts and p!=MANIFEST)
     for p in paths:
+        check(p.suffix in {'.csv','.json','.md','.py','.srt','.pdf','.docx','.pptx','.xlsx'}
+              or p.name=='.gitattributes', rel(p)+' 未预期的文件类型')
+        scan(p, rel(p), prose=False)
         parse(p)
     crosscheck()
     spreadsheets(args.git)

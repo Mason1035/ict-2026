@@ -1,6 +1,6 @@
 {
-  "baseline": "1183c6e",
-  "date": "2026-12-12",
+  "baseline": "eaccd34",
+  "date": "2026-12-15",
   "duration_s": 120,
   "status": "待实拍",
   "shots": [
@@ -47,18 +47,21 @@
       "end_s": 55,
       "duration_s": 25,
       "title": "配对及首包",
-      "shot": "拍 TFT 自动采集，录屏显示“待配对”，输入环节整段遮挡，切回“已批准”，最后核对云端样本。不得为拍摄清空在用网关库。",
-      "overlay": "显示本次真实编号，历史数据角标为 12 月 11 日验收",
+      "shot": "拍 TFT 自动采集，录屏显示“待配对”，输入环节整段遮挡，切回“已批准”，最后核对云端样本。不得为拍摄清空在用网关库。 末尾短暂切入 12 月 15 日码道只读检查截图，标明历史记录。",
+      "overlay": "首包核对后切历史截图。码道模拟 4 项通过，首页和健康接口 200，独立四站页 404",
       "narration": [
         "主机提供热点，监测节点上电后自动采集。",
         "网关发现节点后，操作员用八位机器码批准接入。",
         "连接成功还要核对样本。",
         "我们在云端查看设备、启动编号和采样序号。",
-        "这三项可以把一条观测追溯到主板。"
+        "码道还验证了四项模拟测试和三个网页入口。"
       ],
       "evidence": [
         "docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/README.md",
-        "docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/verification.json"
+        "docs/test_records/NODE-01/2026-12-11-field-pairing-offline-replay/verification.json",
+        "docs/test_records/integration/2026-12-15-codearts/README.md",
+        "docs/test_records/integration/2026-12-15-codearts/services-result.png",
+        "docs/test_records/integration/2026-12-15-codearts/deploy-result.png"
       ]
     },
     {
@@ -67,10 +70,10 @@
       "end_s": 85,
       "duration_s": 30,
       "title": "降雨与独立测试告警",
-      "shot": "先拍水泵与湿润度变化。明确切画面至 USB 串口 ALARM TEST，保留蜂鸣声。并排拍网页点击、主板 ACKED 与红灯消失。",
-      "overlay": "前段为模拟降雨，后段为串口测试。历史计时从主板关闭开始",
+      "shot": "拍喷水和湿润度变化，插入 12 月 15 日同场复验数据。再单独拍 USB 串口 ALARM TEST，保留蜂鸣原声，记录网页、主板 ACKED 与撤灯。",
+      "overlay": "同场回放，70% 档蜂鸣提前 6.4–6.5 秒，仅为规则差值。另拍串口测试，点击至撤灯约 3.82 秒",
       "narration": [
-        "降雨时，三处探针记录湿润变化。",
+        "同场复验中，三场降雨都由土壤变化触发。",
         "接下来单独触发一次测试告警。",
         "蜂鸣器响起，现场页同步亮灯。",
         "点击立即消音，等待主板返回确认。",
@@ -79,7 +82,9 @@
       ],
       "evidence": [
         "docs/experiments/LAB_SANDBOX_EXPERIMENTS_INDEX_2026-12-10.md",
-        "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md"
+        "docs/test_records/NODE-01/2026-12-11-field-cloud-mute/README.md",
+        "docs/NODE01_SANDBOX_SOIL_IMU_TEST_ONLY.md",
+        "docs/experiments/NODE01_SANDBOX_REPLAY_2026-12-15.json"
       ]
     },
     {
